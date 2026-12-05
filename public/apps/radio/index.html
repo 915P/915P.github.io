@@ -1411,7 +1411,7 @@ function renderAbout(){
         dt = DATA.dtmb.meta, sh = DATA.local._meta, N = DATA.nrta.meta;
   $("#aboutBody").innerHTML = `
     <h2 style="margin-top:0">数据源与更新方式</h2>
-    <table><thead><tr><th>数据</th><th>来源</th><th>有效期 / 更新</th><th>条数</th></tr></thead><tbody>
+    <div class="tw"><table><thead><tr><th>数据</th><th>来源</th><th>有效期 / 更新</th><th>条数</th></tr></thead><tbody>
       <tr><td>EiBi 短波总表</td><td class="src">${esc(e.source)}<br>${esc(e.file)}</td>
           <td>${esc(e.season)}<br>末次更新 ${esc(e.last_update)}（UTC）</td><td>${baseTotal()}</td></tr>
       <tr><td>Xiaomage 对华频率表</td><td class="src">${esc(x.source)}<br>md 下载：${esc(x.download)}</td>
@@ -1428,7 +1428,7 @@ function renderAbout(){
           <td>${dt.count} 行 / ${Object.keys(DATA.dtmb.cities).length} 城</td></tr>
       <tr><td>持证名录</td><td class="src"><a href="${esc(N.url)}" target="_blank">${esc(N.title)}</a></td>
           <td>${esc(N.published)} 发布</td><td>地市 ${N.city_count} / 县级 ${N.county_count}</td></tr>
-    </tbody></table>
+    </tbody></table></div>
 
     <div class="dl">
       <a href="${esc(x.download)}" target="_blank">Xiaomage 原始 md</a>
