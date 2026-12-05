@@ -343,20 +343,20 @@ a { color: rgb(var(--mdui-color-primary)); text-decoration: none; }
 
 		<div class="panel">
 			<h2 class="r-h2">FM 调频</h2>
-			<table id="tbFm"><thead><tr>
+			<div class="tw"><table id="tbFm"><thead><tr>
 				<th data-sort="khz" class="sorted">频率 MHz</th><th data-sort="prog">节目</th>
 				<th data-sort="st">现状</th><th data-sort="tx">发射台</th>
 				<th data-sort="prov">省</th><th data-sort="place">市/县</th><th data-sort="kw">功率 kW</th>
-			</tr></thead><tbody></tbody></table>
+			</tr></thead><tbody></tbody></table></div>
 		</div>
 
 		<div class="panel">
 			<h2 class="r-h2">中波 MW</h2>
-			<table id="tbMw"><thead><tr>
+			<div class="tw"><table id="tbMw"><thead><tr>
 				<th data-sort="khz" class="sorted">频率 kHz</th><th data-sort="prog">节目</th>
 				<th data-sort="st">现状</th>
 				<th data-sort="prov">省</th><th data-sort="place">市/县</th><th data-sort="kw">功率 kW</th>
-			</tr></thead><tbody></tbody></table>
+			</tr></thead><tbody></tbody></table></div>
 		</div>
 	</section>
 
@@ -1512,7 +1512,7 @@ const NOT_NAME = new Map([[AFR, "非洲各区"], [EUR, "欧洲各区"], [EUNAM, 
 const REGIONS = [
   ["",     "全部（不限目标区 / 语言）", [], [], []],
   ["CHN",  "中国",       ["CHN","Tib"], CNL, []],
-  ["FE",   "东亚（中日韩朝台）", ["FE"], CNL.concat(["J","K"]), []],
+  ["FE",   "东亚",         ["FE"], CNL.concat(["J","K"]), []],
   ["J",    "日本",       ["J"], ["J"], []],
   ["KRE",  "朝鲜",       ["KRE"], ["K"], []],
   ["KOR",  "韩国",       ["KOR"], ["K"], []],
