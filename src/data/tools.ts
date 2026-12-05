@@ -96,6 +96,15 @@ export const builtinTools: Tool[] = [
 		href: '/tools/morse/',
 	},
 	{
+		slug: 'radio',
+		name: '广播电视频道频率表',
+		desc: '短波总表（EiBi 时刻表）、全国 FM/中波、DTMB 参数与持证名录，多维筛选 + 频率×时间交互图',
+		icon: 'podcasts',
+		category: '工具',
+		status: 'app',
+		href: '/apps/radio/index.html',
+	},
+	{
 		slug: 'barcode',
 		name: '条码 / 二维码',
 		desc: 'QR 码与 20 种一维条码，前景/背景色与纠错等级可调，可下载 SVG/PNG',

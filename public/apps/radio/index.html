@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="mdui-theme-auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>广播电视频道频率表</title>
+<meta name="description" content="短波总表（EiBi 时刻表）、全国 FM/中波、地面数字电视 DTMB 参数与持证电台名录的频率查询：多维筛选、可排序表格、频率×时间交互图，全部在浏览器本地完成。">
+<link rel="icon" href="/favicon.svg">
+<!-- MDUI 运行时：与站内共用同一份 /vendor/mdui（同源，命中同一份 HTTP 缓存）。
+     刻意不加 defer —— 页面末尾的内联 JS 会读写 mdui 组件的属性与 .value。 -->
+<link rel="stylesheet" href="/vendor/mdui/mdui.css">
+<script src="/vendor/mdui/mdui.global.js"></script>
+<!-- 图标：apps/ 页面不经过 Astro 构建，图标用 esbuild 打成单文件（入口 .icons-entry-radio.mjs） -->
+<script type="module" src="./icons.bundle.js"></script>
+<style>
+
+/* ── app 外壳：站内走 Page.astro + global.css，这里按需内联等价的几条 ── */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragin Sans GB',
+    'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  font-size: var(--mdui-typescale-body-medium-size);
+  line-height: var(--mdui-typescale-body-medium-line-height);
+  background: rgb(var(--mdui-color-background));
+  color: rgb(var(--mdui-color-on-surface));
+}
+a { color: rgb(var(--mdui-color-primary)); text-decoration: none; }
+/* 顶栏默认 position:fixed，组件会自己给 body 加 padding-top，不用手写 */
+/* 顶栏：mdui 只给一条 slot，子元素顺序即布局（图标 → 标题 → 占位 → 信息按钮） */
+.app-bar { display: flex; align-items: center; gap: .5rem; }
+.app-bar mdui-icon-podcasts { font-size: 24px; }
+.page { width: 100%; max-width: 72rem; margin-inline: auto; padding: 2rem 1.25rem 2.5rem; }
+@media (min-width: 840px) { .page { padding: 2.5rem 2rem 3rem; } }
+.tool-head { margin-bottom: 1.75rem; }
+.tool-head h1 {
+  font-size: var(--mdui-typescale-headline-small-size);
+  line-height: var(--mdui-typescale-headline-small-line-height);
+  font-weight: var(--mdui-typescale-headline-small-weight);
+}
+.tool-head p { margin-top: .35rem; color: rgb(var(--mdui-color-on-surface-variant)); }
+.panel { background: rgb(var(--mdui-color-surface-container-low)); border-radius: var(--mdui-shape-corner-medium); padding: 1.15rem; }
+.panel > :first-child { margin-top: 0; }
+.panel > :last-child { margin-bottom: 0; }
+
+/*
+ * 频率表页面样式。所有选择器都挂在 #radio 下（页面私有），颜色一律从 mdui
+ * 设计令牌推导 —— 主题色一换、明暗一切，表格与图表跟着变（同 moping 的做法）。
+ * 画布里的结构色在 JS 里也用 cssv() 读同一套令牌。
+ */
+#radio{
+	--bg: rgb(var(--mdui-color-surface));
+	--card: rgb(var(--mdui-color-surface-container));
+	--line: rgb(var(--mdui-color-outline-variant));
+	--tx: rgb(var(--mdui-color-on-surface));
+	--mut: rgb(var(--mdui-color-on-surface-variant));
+	--acc: rgb(var(--mdui-color-primary));
+	--acc2: rgb(var(--mdui-color-secondary));
+	--warn: rgb(var(--mdui-color-tertiary));
+	--bad: rgb(var(--mdui-color-error));
+	--ok: rgb(var(--mdui-color-primary));
+	--mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	color: var(--tx);
+}
+
+#radio .r-meta{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:.65rem}
+#radio .r-grow{flex:1}
+#radio .mut{color:var(--mut);font-size:12px}
+
+/* 分栏显隐（原站 section{display:none} / section.on{display:block}） */
+#radio #radioMain > section{display:none}
+#radio #radioMain > section.on{display:block}
+
+/* 两级导航：mdui-tabs full-width */
+#radio #navTop{margin-bottom:.35rem}
+#radio #navSub{margin-bottom:1rem}
+
+/* 筛选行：标签在上、控件在下，窄屏自动换行。控件一律定宽 14rem —— 不写死
+   宽度的话 mdui-select 的 width:100% 会让每个下拉占满整行，面板高得离谱。 */
+#radio .filters{display:flex;flex-wrap:wrap;gap:.6rem .7rem;align-items:flex-end}
+#radio .filters .fl{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--mut);
+	width:14rem;max-width:100%}
+#radio .filters .fl mdui-select{width:100%;min-width:0;max-width:none}
+#radio .filters mdui-text-field.r-kw{flex:1 1 16rem;min-width:13rem;max-width:26rem}
+#radio .filters mdui-checkbox{white-space:nowrap}
+#radio .fl-inline{display:flex;flex-direction:row;align-items:center;gap:6px;flex:none}
+#radio .note{font-size:12px;color:var(--mut);margin-top:.5rem;line-height:1.7}
+#radio .panel{border:1px solid var(--line);margin-bottom:12px}  /* 站内 .panel 只给底色与圆角，补回原站的描边与间距 */
+#radio .r-h2{font-size:15px;margin:0 0 .6rem}
+
+/* 表格 */
+#radio table{width:100%;border-collapse:collapse;font-size:13px}
+#radio th,#radio td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+#radio th{position:sticky;top:var(--hh,0px);background:var(--card);z-index:5;font-size:12px;color:var(--mut);
+	cursor:pointer;user-select:none;white-space:nowrap}
+#radio th.sorted{color:var(--acc)}
+#radio th.sorted::after{content:" ▲"}
+#radio th.sorted.desc::after{content:" ▼"}
+#radio tbody tr:hover{background:color-mix(in srgb, var(--acc) 7%, transparent)}
+#radio td.khz,#radio td.time{font-family:var(--mono);white-space:nowrap}
+/* 短内容列不许换行：CJK 的 min-content 是一个汉字，auto 布局会把「星期/ITU」挤成
+   一列一字（th 已 nowrap，td 还没有）。窄内容列占不了多少地方，给它们固定下来。 */
+#radio #tbEibi td:nth-child(2),
+#radio #tbEibi td:nth-child(4),
+#radio #tbEibi td:nth-child(5),
+#radio #tbEibi td:nth-child(7),
+#radio #tbEibi td:nth-child(8),
+#radio #tbDtmb td:nth-child(4){white-space:nowrap}
+/* 宽表容器：桌面宽屏不建滚动上下文（会把表头 sticky 的参照换成它自己，反而不吸顶），
+   表格放不下时（≤1100px：min-content ≈ 904px + 面板留白）改成容器内横滚 + 表头不吸顶。 */
+#radio .tw{padding:0}
+@media (max-width:1100px){
+	#radio .tw{overflow-x:auto}
+	#radio th{position:static}
+}
+
+/* 状态标签 */
+#radio .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:20px;border:1px solid var(--line);
+	color:var(--mut);margin-right:4px;white-space:nowrap}
+#radio .tag.ch{border-color:var(--acc);color:var(--acc)}
+#radio .tag.warn{border-color:var(--warn);color:var(--warn)}
+#radio .tag.bad{border-color:var(--bad);color:var(--bad)}
+#radio .tag.ok{border-color:var(--ok);color:var(--ok)}
+/* DTMB 类型标签：底色沿用原站“颜色代表”图例 */
+#radio .tag.t-sd{background:#808000;border-color:#808000;color:#fff}
+#radio .tag.t-sdl{background:#666666;border-color:#666666;color:#fff}
+#radio .tag.t-hd{background:#339966;border-color:#339966;color:#fff}
+#radio .tag.t-hdl{background:#6666FF;border-color:#6666FF;color:#fff}
+#radio .tag.t-dat{background:#9933FF;border-color:#9933FF;color:#fff}
+#radio .tag.t-tsp{background:#C0C0C0;border-color:#C0C0C0;color:#333}
+#radio .xmg{color:var(--acc2);font-size:12px}
+#radio .land{color:var(--acc);font-weight:600;white-space:nowrap}
+#radio .pill{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:1px 7px;color:var(--mut)}
+
+/* 分页 */
+#radio .pager{display:flex;gap:.6rem;align-items:center;padding-top:.7rem;flex-wrap:wrap}
+#radio .pager .fl-inline mdui-select{width:6rem}
+
+/* 名录卡片 */
+#radio .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+#radio .card{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px}
+#radio .card-head{cursor:pointer}
+#radio .card-head:active{opacity:.75}
+#radio .card-detail{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;
+	/* 卡片只有 280~400px，明细表（尤其机构聚合的 7 列）放不下：给它自己横向滚动，
+	   免得撑破卡片边界（名录的 5 列表同理受益） */
+	overflow-x:auto}
+#radio .prog-full{white-space:pre-wrap;font-size:12px;color:var(--mut);max-height:180px;overflow:auto}
+#radio .card-detail table{font-size:12px}
+#radio .card-detail th{position:static}
+#radio .src{font-family:var(--mono);font-size:12px}
+
+#radio h2{font-size:15px;margin:14px 0 8px}
+#radio h3{font-size:14px;margin:12px 0 6px;color:var(--acc)}
+#radio .dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#radio .dl a{font-size:12px;color:var(--acc);text-decoration:none;border:1px solid var(--line);
+	border-radius:7px;padding:5px 9px}
+#radio code{font-family:var(--mono);background:var(--bg);border:1px solid var(--line);
+	border-radius:5px;padding:1px 5px;font-size:12px}
+
+[hidden]{display:none !important}   /* F12 才看得见的控件 */
+
+/* 频率 × 时间交互图 */
+#radio #chartPanel[hidden],#radio #tblPanel[hidden],#radio #pagerBar[hidden]{display:none}
+#radio #chartWrap{position:relative;user-select:none}
+#radio #chart{display:block;width:100%;height:520px;cursor:crosshair;touch-action:pan-y;
+	border:1px solid var(--line);border-radius:8px;background:var(--card)}
+@media (max-width:760px){#radio #chart{height:400px}}
+#radio #cTip{position:absolute;display:none;pointer-events:none;z-index:6;max-width:360px;
+	background:rgba(17,20,25,.95);color:#f3f4f6;border-radius:8px;padding:7px 10px;
+	font-size:12px;line-height:1.6;white-space:pre-line;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#radio #chartLegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;align-items:center}
+#radio #chartLegend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* 短波收听条件（说明页）：图由 hamqsl 实时生成，<img> 不受 CORS 限制 */
+#solarBox .solar-link{display:inline-block;line-height:0;margin:.2rem 0 .3rem}
+#solarBox .solar-img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+#solarBox .solar-map{margin:.3rem 0 .5rem;padding-left:1.2rem;font-size:13px;line-height:1.9;color:var(--tx)}
+#solarBox .solar-map b{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<mdui-top-app-bar class="app-bar">
+  <mdui-icon-podcasts></mdui-icon-podcasts>
+  <mdui-top-app-bar-title>广播电视频道频率表</mdui-top-app-bar-title>
+  <div style="flex-grow: 1"></div>
+  <mdui-button-icon id="btnInfo" selectable title="说明与数据源">
+    <mdui-icon-info></mdui-icon-info>
+  </mdui-button-icon>
+</mdui-top-app-bar>
+
+<div class="page">
+<div id="radio">
+
+	<div class="tool-head">
+		<p>短波 · 调频 · 中波 · 地面数字电视的频率与时刻总表，支持多维筛选、可排序表格与频率×时间交互图；查询全部在浏览器本地完成，不上传任何数据。</p>
+		<div class="r-meta">
+			<span class="mut" id="genat">数据加载中…</span>
+			<span class="r-grow"></span>
+		</div>
+	</div>
+
+	<mdui-tabs id="navTop" full-width value="intl" aria-label="一级分类">
+		<mdui-tab value="local">区域广播</mdui-tab>
+		<mdui-tab value="intl">广域广播</mdui-tab>
+	</mdui-tabs>
+	<mdui-tabs id="navSub" full-width value="eibi" aria-label="二级分类"></mdui-tabs>
+
+	<main id="radioMain">
+	<!-- ===================== EiBi ===================== -->
+	<section id="tab-eibi" class="on">
+		<div class="panel">
+			<div class="filters">
+				<mdui-text-field id="f_kw" variant="outlined" class="r-kw"
+					placeholder="关键词：台名 / 语言 / ITU / 发射站 / 频率"></mdui-text-field>
+				<label class="fl" title="按地区预设筛选 = 目标码集合 ∪ 该区语言（判据显示在下方统计行，记住选择）">
+					目标区
+					<mdui-select id="g_country" variant="outlined" value=""></mdui-select>
+				</label>
+				<label class="fl" id="domWrap" hidden
+					title="只在「目标区 = 中国」时出现：按发射台所在国分（ITU=CHN 为国内，其余含国别未标为境外）">
+					国内/境外
+					<mdui-select id="f_dom" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+						<mdui-menu-item value="dom">国内（发射台在境内）</mdui-menu-item>
+						<mdui-menu-item value="for">境外（境外台对华广播）</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl" title="按 EiBi readme 语言码筛选（悬停看原码）">
+					语言
+					<mdui-select id="f_lng" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl">
+					波段
+					<mdui-select id="f_band" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl">
+					星期
+					<mdui-select id="f_day" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl" title="原始数据为 UTC，此处仅换算显示">
+					时间
+					<mdui-select id="f_tz" variant="outlined" value="loc">
+						<mdui-menu-item value="loc">本地时间</mdui-menu-item>
+						<mdui-menu-item value="utc">UTC</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<mdui-checkbox id="f_now"
+					title="按当前时刻（UTC）比对各行的时段与星期规则，非常规日程（irr/alt 等）不计">只看正在播出</mdui-checkbox>
+				<mdui-button variant="outlined" id="cToggle"
+					title="频率×时间交互图：横轴频率、纵轴时段（随上方筛选联动）">图表</mdui-button>
+				<mdui-checkbox id="f_jam"
+					title="隐藏干扰台（Jammer / Firedrake 之类欺台）">隐藏干扰台</mdui-checkbox>
+				<mdui-checkbox id="f_soh" hidden
+					title="该台默认不收录，界面上不显示任何痕迹。F12 控制台执行 document.getElementById('f_soh').click() 可切换显示">希望之声</mdui-checkbox>
+				<mdui-button variant="text" id="btnReset">重置</mdui-button>
+			</div>
+			<div class="note" id="eibiStat"></div>
+		</div>
+
+		<div class="panel" id="chartPanel" hidden>
+			<div class="filters">
+				<label class="fl">
+					着色
+					<mdui-select id="c_color" variant="outlined" value="station">
+						<mdui-menu-item value="station">电台</mdui-menu-item>
+						<mdui-menu-item value="band">波段</mdui-menu-item>
+						<mdui-menu-item value="lang">语言</mdui-menu-item>
+						<mdui-menu-item value="region">地区（同「目标区」口径）</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<mdui-button variant="outlined" id="zIn" title="放大频率轴（触屏没有滚轮时用）">+</mdui-button>
+				<mdui-button variant="outlined" id="zOut" title="缩小频率轴">−</mdui-button>
+				<mdui-button variant="outlined" id="cReset">重置视图</mdui-button>
+				<span class="mut" id="cStat"></span>
+			</div>
+			<div id="chartWrap"><canvas id="chart"></canvas><div id="cTip"></div></div>
+			<div id="chartLegend"></div>
+			<div class="mut" id="cHelp">横轴 = 频率(kHz)，纵轴 = 时段（00:00 在上，按上方「时间」下拉换算，虚线=当前时刻）；
+				着色「电台」= 按台名取色（灰条 = 星期码无法判定的非常规日程 irr/alt/spur/LSB…）；
+				桌面：滚轮缩放频率、Shift+滚轮缩放时间、按住拖动平移、双击复位；手机：上下滑动翻页、左右拖动平移频率、双指缩放、点色块钉详情（再点或 Esc 取消）。</div>
+		</div>
+
+		<div class="panel tw" id="tblPanel">
+			<table id="tbEibi">
+				<thead><tr>
+					<th data-sort="0">kHz</th><th data-sort="1">波段</th><th data-sort="2">时段</th>
+					<th data-sort="3">星期</th>
+					<th data-sort="4" title="ITU 国家码，已译中文（悬停看原码）">ITU</th>
+					<th data-sort="5">台名</th>
+					<th data-sort="6" title="语言已按 EiBi readme 码表译中文（悬停看原码）">语言</th>
+					<th data-sort="7" title="目标区已译中文（悬停看原码）">目标区</th>
+					<th data-sort="8" title="EiBi 发射站（Transmitter-site，readme D-IV）：英文站名，悬停看原代码；空=未知">发射站</th>
+					<th>Xiaomage 备注</th>
+				</tr></thead>
+				<tbody></tbody>
+			</table>
+		</div>
+		<div class="pager" id="pagerBar">
+			<mdui-button variant="outlined" id="pPrev">上一页</mdui-button>
+			<span class="mut" id="pInfo"></span>
+			<mdui-button variant="outlined" id="pNext">下一页</mdui-button>
+			<label class="mut fl-inline">每页
+				<mdui-select id="pSize" variant="outlined" value="100">
+					<mdui-menu-item value="100">100</mdui-menu-item>
+					<mdui-menu-item value="200">200</mdui-menu-item>
+					<mdui-menu-item value="500">500</mdui-menu-item>
+				</mdui-select>
+			</label>
+		</div>
+	</section>
+
+	<!-- ===================== 区域 FM / 中波 ===================== -->
+	<section id="tab-local">
+		<div class="panel">
+			<div class="filters">
+				<label class="fl">省
+					<mdui-select id="l_prov" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl">市/区
+					<mdui-select id="l_city" variant="outlined" value="" disabled>
+						<mdui-menu-item value="">先选省</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<mdui-text-field id="l_kw" variant="outlined" class="r-kw"
+					placeholder="关键词：频率 / 节目 / 发射台"></mdui-text-field>
+				<mdui-checkbox id="l_hist">显示历史数据（停播/失效）</mdui-checkbox>
+				<span class="mut" id="lStat"></span>
+			</div>
+			<div class="note">2018 核准表全国数据；<b>默认只显示现役</b>，停播/失效频点勾选“显示历史数据”查看。
+				点表头排序（默认按频率，可按功率）。现状列<b>只标有据可查的结论</b>：
+				2026 总局名录“台”的在册情况（频率全表均无 2026 官方源，故不标）；
+				“—”= 无可核结论，以实搜为准。</div>
+		</div>
+
+		<div class="panel">
+			<h2 class="r-h2">FM 调频</h2>
+			<table id="tbFm"><thead><tr>
+				<th data-sort="khz" class="sorted">频率 MHz</th><th data-sort="prog">节目</th>
+				<th data-sort="st">现状</th><th data-sort="tx">发射台</th>
+				<th data-sort="prov">省</th><th data-sort="place">市/县</th><th data-sort="kw">功率 kW</th>
+			</tr></thead><tbody></tbody></table>
+		</div>
+
+		<div class="panel">
+			<h2 class="r-h2">中波 MW</h2>
+			<table id="tbMw"><thead><tr>
+				<th data-sort="khz" class="sorted">频率 kHz</th><th data-sort="prog">节目</th>
+				<th data-sort="st">现状</th>
+				<th data-sort="prov">省</th><th data-sort="place">市/县</th><th data-sort="kw">功率 kW</th>
+			</tr></thead><tbody></tbody></table>
+		</div>
+	</section>
+
+	<!-- ===================== 区域 DTMB ===================== -->
+	<section id="tab-dtmb">
+		<div class="panel">
+			<div class="filters">
+				<label class="fl">省
+					<mdui-select id="t_prov" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl">城市
+					<mdui-select id="t_city" variant="outlined" value="" disabled>
+						<mdui-menu-item value="">先选省</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<mdui-text-field id="t_kw" variant="outlined" class="r-kw"
+					placeholder="关键词：频道 / 发射基站 / 频率 / 署名"></mdui-text-field>
+				<span class="mut" id="tStat"></span>
+			</div>
+			<div class="note">数据来自 <b>中文寻星 · 地面数字电视参数表</b>（<a class="src" href="http://dtmb.saoing.com/"
+				target="_blank" rel="noopener">dtmb.saoing.com</a>），转载按该站公告注明出处；每行“来源”列即提供参数的发烧友署名。
+				<b>类型列配色沿用原站图例</b>：橄榄=标清开锁、灰=标清锁码、绿=高清开锁、蓝=高清锁码、紫=广播&amp;数据。
+				<b>省/地区归属取自该站各省页面</b>（港澳台与直辖市按其城市页归类），先选省再选市。
+				新增 / 遗漏城市请上原站查询。</div>
+		</div>
+		<div class="panel tw">
+			<table id="tbDtmb">
+				<thead><tr>
+					<th>城市</th><th>频率 MHz</th><th>频道名称</th><th>类型</th><th>加密（锁码系统）</th>
+					<th>SID</th><th>发射基站</th><th>视频/音频</th><th>高阶参数</th><th>来源</th>
+				</tr></thead>
+				<tbody></tbody>
+			</table>
+		</div>
+	</section>
+
+	<!-- ===================== 区域 持证名录 ===================== -->
+	<section id="tab-nrta">
+		<div class="panel">
+			<div class="filters">
+				<label class="fl">省
+					<mdui-select id="n_prov" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<mdui-text-field id="n_kw" variant="outlined" class="r-kw"
+					placeholder="关键词：台名 / 节目"></mdui-text-field>
+				<mdui-checkbox id="n_county">显示县级融媒体中心</mdui-checkbox>
+				<span class="mut" id="nStat"></span>
+			</div>
+			<div class="note" id="nNote"></div>
+		</div>
+		<div class="panel">
+			<div class="cards" id="nrtaCards"></div>
+		</div>
+	</section>
+
+	<!-- ===================== 区域 广电频道（播出机构 → 频道） ===================== -->
+	<!-- ===================== 广域 按机构聚合（短波总表 → 广播机构卡片） ===================== -->
+	<section id="tab-stations">
+		<div class="panel">
+			<div class="filters">
+				<label class="fl">目标区
+					<mdui-select id="s_tgt" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl">电台
+					<mdui-select id="s_org" variant="outlined" value="" disabled>
+						<mdui-menu-item value="">先选目标区</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl">语种
+					<mdui-select id="s_lng" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl" title="原始数据为 UTC，此处仅换算显示（与短波总表的时间选择联动）">
+					时间
+					<mdui-select id="s_tz" variant="outlined" value="loc">
+						<mdui-menu-item value="loc">本地时间</mdui-menu-item>
+						<mdui-menu-item value="utc">UTC</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<mdui-text-field id="s_kw" variant="outlined" class="r-kw"
+					placeholder="关键词：台名 / 频率 / 目标区"></mdui-text-field>
+				<span class="mut" id="sStat"></span>
+			</div>
+			<div class="note">一张卡片 = 一家电台（<b>照「持证名录」的卡片形式</b>），卡上先看频段 / 目标区 / 语种数，
+				<b>点卡片展开该台的全部频率档</b>（频点 / 时段 / 星期 / 语种 / 目标区 / 发射站），并可一键跳到短波总表按台名筛。
+				口径：短波总表<b>全表聚合</b>（境内外都算）；EiBi 原表里唯一带 <code>#</code> 前缀的 <code>#KBS World Radio</code> 已并进同名台。</div>
+		</div>
+		<div class="panel">
+			<div class="cards" id="stationCards"></div>
+		</div>
+
+		<!-- 在线收听：与机构卡同页（能对上号的台，展开卡片即可直接看到串流） -->
+		<div class="panel">
+			<h2 class="r-h2">在线收听</h2>
+			<div class="filters">
+				<mdui-text-field id="st_kw" variant="outlined" class="r-kw"
+					placeholder="关键词：电台 / 频道 / 地区 / 备注"></mdui-text-field>
+				<label class="fl">分组
+					<mdui-select id="st_grp" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<span class="mut" id="stStat"></span>
+			</div>
+			<div class="note">串流清单整理自
+				<a href="https://blog.xmgspace.me/swdx.html" target="_blank" rel="noopener">Xiaomage's Blog · Shortwave DXing &amp; Radio Listening</a>
+				（CC BY-NC-SA 4.0，禁止商用，转载请保留出处与同一许可）；串流均由电台官方或公开第三方提供，
+				官方可能随时更换链接，仅供收听学习与频率比对之用。
+				<b>.m3u8 / .m3u 为 HLS 播放列表</b>，Chrome/Edge 不能直接播 —— 点串流链接跳转（装了 HLS 插件即可播）或复制到 VLC。
+				能与机构对上号的台，展开其卡片即可直接看到该台的串流。</div>
+		</div>
+		<div class="panel tw">
+			<table id="tbStream">
+				<thead><tr>
+					<th>分组</th><th>电台 / 频道</th><th>串流</th><th>播出时间 · 备注</th>
+				</tr></thead>
+				<tbody></tbody>
+			</table>
+		</div>
+		<div class="panel" id="stPlayer" hidden>
+			<audio id="stAudio" controls preload="none" style="width:100%"></audio>
+			<div class="note" id="stNow"></div>
+		</div>
+	</section>
+
+	<!-- ===================== 国内短波 ===================== -->
+	<section id="tab-domestic">
+		<div class="panel">
+			<div class="filters">
+				<mdui-text-field id="d_kw" variant="outlined" class="r-kw"
+					placeholder="关键词：台名 / 分区 / 语言 / 频率 / 备注"></mdui-text-field>
+				<label class="fl">电台
+					<mdui-select id="d_st" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<label class="fl">波段
+					<mdui-select id="d_band" variant="outlined" value="">
+						<mdui-menu-item value="">全部</mdui-menu-item>
+					</mdui-select>
+				</label>
+				<mdui-checkbox id="d_mw">只看中波</mdui-checkbox>
+				<span class="mut" id="dStat"></span>
+			</div>
+			<div class="note">北京时间(UTC+8)；境内台功率小，非覆盖区收听效果差；周二下午发射机检修。数据来自 Xiaomage
+				国内短波频率表（B25 数据，CC BY-NC-SA 4.0，禁止商用）。</div>
+		</div>
+		<div class="panel tw">
+			<table id="tbDm">
+				<thead><tr>
+					<th>电台</th><th>分区 / 服务</th><th>时段(北京)</th>
+					<th>频率 kHz</th><th>波段</th><th>语言 / 备注</th>
+				</tr></thead>
+				<tbody></tbody>
+			</table>
+		</div>
+	</section>
+
+	<!-- ===================== 说明 ===================== -->
+	<section id="tab-about">
+		<div class="panel" id="aboutBody"></div>
+		<div class="panel" id="solarBox">
+			<h2>短波收听条件（太阳活动）</h2>
+			<a class="solar-link" href="https://www.hamqsl.com/solar.html" target="_blank" rel="noopener">
+				<img class="solar-img" src="https://www.hamqsl.com/solarbc.php"
+					alt="N0NBH 短波波段条件图：白天与夜间的 好 / 中 / 差" loading="lazy" referrerpolicy="no-referrer"
+					onerror="this.closest('.solar-link').style.display='none'">
+			</a>
+			<div class="note">
+				图为 <b>hamqsl.com（N0NBH）实时生成</b> 的波段条件表（白天 / 夜间 × 好·中·差），点图去源站看更多。
+				它按业余波段分组，与本表广播波段的对应关系是：
+			</div>
+			<ul class="solar-map">
+				<li><b>80m-40m</b> ≈ 本表 120m / 90m / 75m / 60m / 49m</li>
+				<li><b>30m-20m</b> ≈ 41m / 31m / 25m / 22m / 19m</li>
+				<li><b>17m-15m</b> ≈ 16m / 15m</li>
+				<li><b>12m-10m</b> ≈ 13m / HF 其余</li>
+			</ul>
+			<div class="note">
+				该站不返回 CORS 头，页面取不到它的数值，所以这里只放实时图。条件只作收听前的粗略参考，实际以现场信号为准。
+			</div>
+		</div>
+	</section>
+	</main>
+
+</div>
+</div>
+
+<script>
+
+"use strict";
+let DATA = null;
+const S = { grp:"intl", tab:"eibi", page:1, size:100, sortKey:0, sortAsc:true,
+            fmSort:{k:"khz",asc:true}, mwSort:{k:"khz",asc:true} };
+/* 频率×时间图状态（渲染在 S 之前初始化，避免 TDZ） */
+const CS = { on:false, color:"station", x0:null, x1:null, y0:0, y1:1440,
+             segs:[], geo:null, hover:null, pin:null, items:[],
+             off:0, n:0, skipF:0, skipT:0, tg:[], kmin:Infinity, kmax:-Infinity };   // tg = 图例组 [[label,color,count]]
+let HIDE_N = 0;                                      // 本轮被隐藏的干扰台行数（希望之声的隐藏不计、不显示）
+
+/* ---------- 两级导航 ---------- */
+const GROUPS = {
+  local: [["local","FM / 中波"],
+          ["dtmb","地面数字电视 DTMB"],
+          ["nrta","持证名录"]],
+  intl:  [["eibi","短波总表"],
+          ["domestic","国内短波"],
+          ["stations","按机构聚合"]]
+};
+/* 「说明与数据源」不再占一个 tab：它在顶栏用信息按钮打开（tab 上就没有它的位置了） */
+/* 导航项是 <mdui-button>：没有 .on 选中态，选中与否用 variant 表达
+   （filled=选中 / outlined=未选中），其余逻辑与原站一致。 */
+/* <mdui-tabs> 自己维护选中态，这里只把 value 写回去 + 切 section。
+   二级 tab 是动态插进去的，插完要把 value 补回去一次：slotchange 是异步的，
+   组件可能在这之后按自己缓存的值重算选中项。 */
+/* <mdui-tabs> 自己维护选中态，这里只把 value 写回去 + 切 section。
+   二级 tab 是动态插进去的：innerHTML 之后新 <mdui-tab> 还没升级，组件读不到它的
+   value，会把选中项算成空，然后在 emit('change') 里抛
+   "Cannot read properties of null (reading 'value')"。所以选中态等子元素
+   updateComplete 之后再钉一次（section 切换仍然是同步的，不等它）。 */
+function pinNavValue(){
+  const g = $("#navSub");
+  if(!g) return Promise.resolve();
+  return Promise.all([...g.children].map(c => c.updateComplete || Promise.resolve()))
+    .then(()=>{
+      const cur = $("#navSub");
+      const v = S.tab;
+      if(cur && GROUPS[S.grp].some(([id])=>id===v) && cur.value !== v) cur.value = v;
+    }).catch(()=>{});
+}
+function buildNav(){
+  const g = $("#navSub");
+  g.innerHTML = GROUPS[S.grp].map(([id,label])=>`<mdui-tab value="${id}">${label}</mdui-tab>`).join("");
+  pinNavValue();
+}
+function showTab(tab){
+  const sec = $("#tab-"+tab);
+  if(!sec) return;                       // 非法 tab（例如 change 里带进来的空值）不许往下走
+  S.tab = tab;
+  /* 说明页不在二级 tab 里：清空 tab 选中态，由顶栏信息按钮表示当前在看它 */
+  const inGroup = GROUPS[S.grp].some(([id])=>id===tab);
+  const g = $("#navSub");
+  if(!inGroup && g) g.value = "";        // 都是已升级的旧子元素，可以同步写
+  else pinNavValue();
+  document.querySelectorAll("#radioMain section").forEach(x=>x.classList.remove("on"));
+  sec.classList.add("on");
+  const info = $("#btnInfo");
+  if(info) info.selected = (tab === "about");
+  /* 该 tab 的数据可能还没拉（DTMB 单独分片、6.4MB），到位再渲染 */
+  ensureTab(tab).then(renderAll).catch(showLoadErr);
+}
+function showGrp(grp){
+  S.grp = grp;
+  S.tab = GROUPS[grp][0][0];
+  $("#navTop").value = grp;
+  buildNav();
+  showTab(S.tab);
+}
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const BANDS = [
+  [300,"LW/MW <300k"],[1700,"BC 中波/BC"],[3000,"120m"],[4000,"90m"],[5500,"75m"],
+  [7000,"60m"],[8000,"49m"],[10000,"41m"],[11000,"31m"],[13500,"25m"],[15000,"22m"],
+  [17500,"19m"],[21500,"16m"],[26000,"15m"],[30000,"13m"],[1e9,"HF 其余"]
+];
+function band(khz){ if(khz == null) return ""; for(const [lim,name] of BANDS) if(khz<lim) return name; return "VHF+"; }
+function toTZ(t, off){                 // UTC 时段 → 指定时区（分钟偏移，东为正）
+  const m = (t||"").match(/^(\d{2})(\d{2})-(\d{2})(\d{2})$/);
+  if(!m) return t||"";
+  const raw = m[1]+m[2]+"-"+m[3]+m[4];
+  if(raw === "0000-2400") return "全天 24h";
+  const norm = x => ((x % 1440) + 1440) % 1440;
+  const fmt = x => String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
+  const s = norm((+m[1])*60 + (+m[2]) + off);
+  const e = norm((+m[3])*60 + (+m[4]) + off);   // 2400 归一后落到次日凌晨
+  return fmt(s)+"-"+fmt(e) + (e < s ? "(次日)" : "");   // 换算后终点早于起点 = 跨午夜
+}
+const TZ_OFF = (() => { try{ return -new Date().getTimezoneOffset(); }catch(e){ return 480; } })();  // 设备时区（分钟，东为正）
+const TZ_NAME = (() => { try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }catch(e){ return ""; } })();
+
+/* ---- 正在播出判定：当前时刻（UTC）是否落在该行的 时段+星期 规则内 ---- */
+const WD = {Mo:1,Tu:2,We:3,Th:4,Fr:5,Sa:6,Su:7};
+const MON = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+function nowUTC(){ const d = new Date();
+  return {mins:d.getUTCHours()*60+d.getUTCMinutes(), wd:d.getUTCDay()||7,
+          dom:d.getUTCDate(), mon:d.getUTCMonth()+1, yr:d.getUTCFullYear()}; }
+function dayOn(code, n){          // EiBi 天码 → 今天是否播；null = 无法判定（irr/alt/LSB…），按“不播”处理
+  if(!code) return true;          // 空 = 每天
+  let m = code.match(/^(\d{1,2})(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/);
+  if(m) return +m[1]===n.dom && MON[m[2]]===n.mon;                    // 3Nov 这种指定日期
+  m = code.match(/^(\d)\.(Mo|Tu|We|Th|Fr|Sa|Su)$/);                   // 1.Sa 每月第 N 个周几
+  if(m) return WD[m[2]]===n.wd && Math.floor((n.dom-1)/7)+1 === +m[1];
+  if(code === "Last7"){                                               // 每月最后一个周日
+    if(n.wd !== 7) return false;
+    const dim = new Date(Date.UTC(n.yr, n.mon, 0)).getUTCDate();
+    return n.dom + 7 > dim;
+  }
+  const set = new Set();
+  for(const part of code.split(",")){
+    if(/^\d+$/.test(part)){ [...part].forEach(ch => set.add(+ch)); continue; }  // 1235 = 1·2·4·5(周一~周日)
+    const wds = part.match(/Mo|Tu|We|Th|Fr|Sa|Su/g);
+    if(!wds) return null;                                              // irr / alt / spur / LSB / USB…
+    if(part.includes("-") && wds.length === 2){                        // We-Mo 这类跨周圈区间
+      let a = WD[wds[0]]; const b = WD[wds[1]];
+      while(true){ set.add(a); if(a === b) break; a = a % 7 + 1; }
+    }else wds.forEach(w => set.add(WD[w]));                            // SaSu 这类直接连写
+  }
+  return set.has(n.wd);
+}
+function isOnAir(time, days, n){
+  if(!dayOn(days, n)) return false;
+  const m = (time||"").match(/^(\d{2})(\d{2})-(\d{2})(\d{2})$/);
+  if(!m) return false;
+  const s = (+m[1])*60 + (+m[2]);
+  const e = (+m[3])*60 + (+m[4]);            // 2400 → 1440
+  return e <= s ? (n.mins >= s || n.mins < e) : (n.mins >= s && n.mins < e);
+}
+function uniq(a){ return [...new Set(a)].sort((a,b)=>a.localeCompare(b,"zh")); }
+function opts(sel, arr, labelOf){
+  // 保留原有的“全部”占位项；labelOf 可选：value 保持原码、显示文本另映射
+  /* 读 value 属性而非 .value：自定义元素未升级时 .value 是 undefined，
+     会把"全部"占位项静默丢掉（AGENT §3.14 铁律 4 的同型坑）。 */
+  const first = sel.firstElementChild;
+  const keep = (first && first.getAttribute("value") === "") ? first.outerHTML : "";
+  sel.innerHTML = keep + arr.map(v=>{
+    const t = labelOf ? labelOf(v) : v;
+    return t === v ? `<mdui-menu-item value="${esc(v)}">${esc(v)}</mdui-menu-item>`
+                   : `<mdui-menu-item value="${esc(v)}">${esc(t)}</mdui-menu-item>`;
+  }).join("");
+}
+
+/* ---------- xmg ↔ EiBi 关联 ---------- */
+const ALIAS = { /* EiBi 台名 → 用于在 xmg 台名里做子串匹配的关键字 */
+  "China Radio Int.":["CRI","CGTN"], "China Radio Int.DIGITAL":["CGTN","CRI"],
+  "KBS World Radio":["KBS"], "KBS Hanminjok":["KBS"], "#KBS World Radio":["KBS"],
+  "NHK Radio Japan":["NHK"], "Radio Vaticana":["RV 梵蒂冈","Vaticana"],
+  "Radio Romania Int.":["RRI 罗马尼亚"], "Radio Romania DIGITAL":["RRI 罗马尼亚"],
+  "Radio Exterior España":["REE"], "Radio Exterior":"REE",
+  "Voice of Vietnam":["VOV","Voice of Vietnam"], "Voice of Vietnam 1":["VOV"],
+  "Voice of Vietnam 3":["VOV"], "Voice of Vietnam 4":["VOV"], "Voice of Vietnam 5":["VOV"],
+  "Voice of Korea":["VOK","Voice of Korea"], "Voice of Korea KCBS":["VOK","Voice of Korea"],
+  "Voice of Mongolia":["VOM","Voice of Mongolia"],
+  "Voice of Turkey":["TRT","Voice of Türkiye"],
+  "Voice of Indonesia":["RRI-VOI","印度尼西亚之声"],
+  "Radio Taiwan Int.":["RTІ","RTI","中央⼴播电台"],
+  "Trans World Radio":["TWR","Trans World"], "Trans World R. DIGITAL":["TWR"],
+  "FEBC Manila":["FEBC"], "FEBC Radio Liangyou":["FEBC"], "FEBC Radio Liangyou 1":["FEBC"],
+  "FEBC Radio Liangyou 3":["FEBC"], "FEBC i-Radio Liangyou":["FEBC"],
+  "Reach Beyond Australia":["Reach Beyond"], "RNZ Pacific":["RNZ"], "RNZ Pacific DIGITAL":["RNZ"],
+  "BBC":["BBC"], "BBC DIGITAL":["BBC"],
+  "AIR Akashvani Ext.Sce":["Akashvani"],
+  "Radyo Pilipinas":["Radyo Pilipinas"], "RTM Sabah V FM":["RTM"], "RTM Nasional FM":["RTM"],
+  "Bible Voice":["Bible Voice"], "Adventist World Radio":["AWR"],
+  "Voice of Martyrs":["TVOM", "殉道者"],
+  "Myanma Radio":["MRTV"], "Xizang RTV":["China Xizang","西藏广播"],
+  "Star-Star Bc.Station":["星星"], "Beibu Bay Radio":["南海之声"],
+  "Radio Exterior":"REE", "Telenor Kystradio North":[], "Voice of America":[]
+};
+/* xmg 台名归一化（西里尔混排 → 拉丁，去符号），用于同名互含匹配 */
+const CYR = {а:"a",в:"v",г:"g",д:"d",е:"e",ё:"e",з:"z",и:"i",й:"i",к:"k",л:"l",
+  м:"m",н:"n",о:"o",п:"p",р:"r",с:"c",т:"t",у:"u",ф:"f",х:"h",ц:"c",ч:"c",
+  ш:"s",щ:"s",ъ:"",ы:"y",ь:"",э:"e",ю:"u",я:"a",і:"i",ї:"i"};
+const nrm = s => String(s||"").toLowerCase()
+  .replace(/[а-яёії]/g, c => CYR[c] ?? c)
+  .replace(/[^a-z0-9一-鿿]/g, "");
+
+function buildXmgIndex(){
+  const byKhz = new Map();          // khz -> [entry]
+  const notesByStation = new Map(); // station -> [注 text]
+  for(const e of DATA.xmg.entries)
+    for(const f of e.freqs){
+      if(!byKhz.has(f.khz)) byKhz.set(f.khz,[]);
+      byKhz.get(f.khz).push(e);
+    }
+  for(const n of DATA.xmg.notes){
+    if(!notesByStation.has(n.station)) notesByStation.set(n.station,[]);
+    notesByStation.get(n.station).push(n.text);
+  }
+  return {byKhz, notesByStation};
+}
+let XI = null;
+
+/* 挂注必须台名对得上（ALIAS 关键字 或 归一化互含 ≥4 字符），
+   再按时段重叠匹配：xmg 是北京时间、EiBi 行是 UTC，换算后取重叠最大的条目，
+   重叠 <30 分钟视为不同时段 → 不挂（不再“同台就挂”的兜底）。 */
+function xmgNoteFor(station, khz, time){
+  const list = XI.byKhz.get(khz); if(!list || !list.length) return "";
+  const keys = ALIAS[station];
+  if(Array.isArray(keys) && keys.length === 0) return "";   // 明确标注不挂的台
+  const nS = nrm(station);
+  const hit = list.filter(e=>{
+    if(Array.isArray(keys)){
+      if(keys.some(k=>e.station.includes(k))) return true;
+    }else if(keys && e.station.includes(keys)) return true;
+    const nE = nrm(e.station);
+    const [a,b] = nS.length <= nE.length ? [nS,nE] : [nE,nS];
+    return a.length >= 4 && b.includes(a);
+  });
+  if(!hit.length) return "";
+  // 行区间（UTC 分钟，跨零点展开到 >1440）
+  const hm = s => (+s.slice(0,2))*60 + (+s.slice(2));
+  const tm = String(time||"");
+  const rs = hm(tm.slice(0,4)); let re_ = hm(tm.slice(5,9)); if(re_ <= rs) re_ += 1440;
+  if(!(re_ > rs)) return "";
+  // xmg 条目区间：北京时间 → UTC（-480）。起点归一化到 [0,1440)，终点用时长延展
+  const span = e => {
+    const a0 = hm(e.t0), b0 = hm(e.t1) + (e.nxt ? 1440 : 0);
+    const dur = (b0 <= a0 ? b0 + 1440 : b0) - a0;   // 跨日/次日 → 时长
+    const a = ((a0 - 480) % 1440 + 1440) % 1440;
+    return [a, a + dur];
+  };
+  const ovl = ([as,ae],[bs,be]) => {          // 循环日轴上取最大重叠（分钟）
+    let m = 0;
+    for(const k of [-1440, 0, 1440])
+      m = Math.max(m, Math.min(ae, be+k) - Math.max(as, bs+k));
+    return m;
+  };
+  let best = null, bestOv = 0, bestSpan = 0;
+  for(const e of hit){
+    const sp = span(e);
+    const ov = ovl([rs, re_], sp);
+    const dur = sp[1] - sp[0];
+    // 重叠更大者优先；并列时取时段更贴合（更短）的条目，避免大段节目盖住精确小段
+    if(ov > bestOv || (ov === bestOv && ov > 0 && dur < bestSpan)){
+      best = e; bestOv = ov; bestSpan = dur;
+    }
+  }
+  // 重叠须过半且 ≥5 分钟，否则不是同一时段 → 不挂
+  if(!best || bestOv < Math.max(5, Math.min(30, bestSpan / 2))) return "";
+  const e = best;
+  const svc = [e.service, e.group, e.label].filter(Boolean).join(" / ");
+  const tag = (e.freqs.find(f=>f.khz===khz)||{}).tag;
+  const tn = (XI.notesByStation.get(e.station)||[])[0] || "";
+  return {txt:`Xiaomage: ${e.station}｜${svc}｜${e.t0}-${e.t1}${e.nxt?"(次日)":""}${tag?" ("+tag+")":""}（京）`,
+          tip: tn, alt: 0};
+}
+
+/* ---------- 状态标记（FM/MW，2018 核准表 × 2026 总局名录自动核对） ---------- */
+const STATUS = {
+  fm: k => ({
+    "87.9":"现为 CGTN Radio（2025-12-23 起，原 HIT FM）",
+    "89.9":"现为 长三角之声（2020-10-28 起，原东方都市）",
+    "90.9":"已停播（2020-10-28 并入长三角之声）",
+    "107.2":"已停播（2025-01-01 故事广播）",
+    "94.0":"已停播（2025-01-01 五星体育广播）",
+    "98.1":"已停播（2025-01-01 爱乐时尚广播）",
+    "100.1":"轻松调频上海转播频率已取消；今为南汇区级播出"
+  }[k] || null),
+  mw: k => ({
+    "792":"现为 长三角之声（四六级听力频点）",
+    "1296":"已停播（2020-10-28 东广并入长三角之声）",
+    "1422":"已停播（2025-01-01 浦江之声/原故事广播）",
+    "990":"现役 · 上海新闻广播",
+    "648":"现役 · 上海交通广播",
+    "855":"现役 · 中央电台经济之声",
+    "900":"现役 · 上海第一财经广播",
+    "1197":"现役 · 上海戏剧曲艺广播",
+    "540":"现役 · 中央电台中国之声"
+  }[k] || null),
+  dtmb: () => null
+};
+// ---- 2026 总局名录索引：台名（含旧称/行政字变体）→ 是否在册 ----
+let NR_SET = null;
+const RE_TAI = /((?:中央广播电视总台)?[\u4e00-\u9fff]{2,12}?(?:融媒体中心|广播电视台|广播电台|人民广播电台))/;
+const TAILS = ["融媒体中心", "广播电视台", "人民广播电台", "广播电台"];
+function nrtaSet(){
+  if(NR_SET) return NR_SET;
+  const set = new Set();
+  DATA.nrta.city.forEach(r=>set.add(r.name));
+  DATA.nrta.county.forEach(r=>{
+    set.add(r.name);
+    const m = r.name.match(/^(.*)融媒体中心$/);
+    if(m){ set.add(m[1]+"广播电视台"); set.add(m[1]+"人民广播电台"); }
+  });
+  NR_SET = set;
+  return set;
+}
+// 返回 true=在册 / false=名录无此台名（或已撤并） / null=提不出台名
+function inRegister(prog, prov){
+  const m = RE_TAI.exec(prog);
+  if(!m) return null;
+  const t = m[1], set = nrtaSet();
+  if(/中央人民广播电台|中国国际广播电台/.test(t)) return set.has("中央广播电视总台");
+  const bases = new Set([t, prov + t]);
+  for(const tail of TAILS) if(t.endsWith(tail)) bases.add(t.slice(0, -tail.length));
+  for(const b of bases){
+    const bb = b.replace(/[市区县]$/, "");
+    if(set.has(b) || set.has(bb)) return true;
+    for(const tail of TAILS)
+      if(set.has(b+tail) || set.has(bb+tail)) return true;
+  }
+  return false;
+}
+// 统一状态：只标有据可查的结论（正向事实），没结论的留白——
+//   1. 变更记录核实过的频率级事件（上海状态表，均有来源）
+//   2. 2026 总局名录在册（核实的是“台”，中央台与地方台同一口径；频率全表均无 2026 源，不标）
+//   3. 2026 名录查无此台（多为区划撤并/县级台改名）
+function localStatus(r, precise){
+  if(r.prov === "上海市"){
+    const s = precise(String(r.khz)) || precise(String(r.khz) + ".0");
+    if(s) return s;
+  }
+  const reg = inRegister(r.prog, r.prov);
+  if(reg === true)  return "2026 名录在册";
+  if(reg === false) return "2026 名录无此台（或已撤并）";
+  return "";
+}
+const fmStatus = r => localStatus(r, k => STATUS.fm(k));
+const mwStatus = r => localStatus(r, k => STATUS.mw(k));
+const stCls = st => !st ? "" : /停播|已取消/.test(st) ? "bad"
+  : /(在册|现役|现为)/.test(st) ? "ok" : "warn";
+const stCell = st => st
+  ? `<span class="tag ${stCls(st)}">${esc(st)}</span>`
+  : `<span class="mut">—</span>`;
+
+/* ---------- 渲染：EiBi ---------- */
+function eibiFiltered(){
+  const D = DATA.eibi;
+  const CD = D.codes || {lng:{},itu:{},tgt:{},site:{}};
+  const kw = $("#f_kw").value.trim().toLowerCase();
+  const lngsel = $("#f_lng").value,
+        bnd = $("#f_band").value, day = $("#f_day").value;
+  const region = $("#g_country").value;
+  const domsel = $("#f_dom").value;                 // 中国判据下才有值：dom=发射台在境内 / for=境外
+  const RG = region ? REG_BY_ID[region] : null;      // 区域预设：目标区集 ∪ 语言集
+  const soh = $("#f_soh").checked;                   // 希望之声：默认不收，界面不留任何痕迹（勾选框本身也是 hidden）
+  const jam = $("#f_jam").checked;                    // 干扰台：按需隐藏（有可见勾选框）
+  const onair = $("#f_now").checked, N = onair ? nowUTC() : null;
+  const out = [];
+  HIDE_N = 0;
+  for(const r of D.rows){
+    const khz = r[0];
+    const station = D.dicts.Station[r[4]]; // r=[khz,Time,Days,ITU,Station,Lng,Target,Remarks,P,Start,Stop,Src]
+    const time = D.dicts["Time(UTC)"][r[1]], days = D.dicts.Days[r[2]],
+          itu = D.dicts.ITU[r[3]], lang = D.dicts.Lng[r[5]],
+          tgtv = D.dicts.Target[r[6]], rem = D.dicts.Remarks[r[7]],
+          src = D.dicts.Src[r[11]];          // Src=补入来源（发射站列只放 EiBi 代码）
+    // 码 → 人话（README 码表翻译）：语言/ITU/目标区中文，发射站英文站名；查不到回落原码
+    const langZ = CD.lng[lang] || lang, ituZ = CD.itu[itu] || itu,
+          tgtZ = CD.tgt[tgtv] || tgtv,
+          remZ = rem ? (CD.site[itu + "|" + rem] || rem) : "";
+    const xm = !!src;                         // 对华表/国内短波补入行（EiBi 没有的条目）
+    if(lngsel && !(lang === lngsel || lang.split(",").includes(lngsel))) continue;  // 语言优先于目标区：选 M 也能命中 “M,AM”
+    if(bnd && band(khz) !== bnd) continue;
+    if(day && days !== day) continue;
+    if(onair && !isOnAir(time, days, N)) continue;   // 正在播出：当前 UTC 时刻 vs 该行时段+星期
+    // 区域预设：目标区 ∈ 集合  或  （语言 ∈ 集合 且 目标区不在串区排除表里）
+    if(RG && !(RG[2].includes(tgtv) ||
+               (lang.split(",").some(p => RG[3].includes(p)) && !(RG[4]||[]).includes(tgtv)))) continue;
+    let xn = null;
+    if(xm){
+      const ns = (XI && XI.notesByStation.get(station)) ||
+                 ((DATA.eibi.meta.xmg_station_notes||{})[station]) || [];
+      xn = {txt:src, tip:[src].concat(ns).join("\n"), alt:0};
+    }else{
+      xn = xmgNoteFor(station, khz, time);
+    }
+    if(kw){
+      const hay = ((khz??"")+" "+station+" "+dispName(station)+" "+lang+" "+langZ+" "+itu+" "+ituZ+" "+tgtv+" "+tgtZ+
+                   " "+rem+" "+remZ+" "+src+" "+time+" "+days+" "+(xn?xn.txt:"")).toLowerCase();
+      if(!hay.includes(kw)) continue;
+    }
+    // 放在其它筛选之后，统计行报的才是“当前条件下本应显示的行数”
+    if(domsel && ((domsel==="dom") !== (itu==="CHN"))) continue;   // 国内 = 发射台 ITU 为 CHN
+    if(!soh && /^Sound of Hope/i.test(station)) continue;          // 静默丢弃，不计数、不显示
+    if(jam && /jammer/i.test(station)){ HIDE_N++; continue; }      // 干扰台（含 Firedrake 欺台）
+    out.push({khz, time, days, itu, ituZ, station, lang, langZ, tgt:tgtv, tgtZ, rem, remZ,
+              band:band(khz), xn});
+  }
+  const k = S.sortKey, asc = S.sortAsc?1:-1;
+  const keyOf = x => [x.khz,x.band,x.time,x.days,x.ituZ,dispName(x.station),x.langZ,x.tgtZ,x.remZ][k];
+  out.sort((a,b)=>{
+    if(k === 0 && (a.khz == null || b.khz == null)){   // 无频率条目固定排最后
+      if(a.khz == null && b.khz == null) return 0;
+      return a.khz == null ? 1 : -1;
+    }
+    const A=keyOf(a),B=keyOf(b);
+    return (typeof A==="number" ? A-B : String(A).localeCompare(String(B),"zh"))*asc;
+  });
+  return out;
+}
+/* 统计行的「共 X 条」基数：**不含被静默排除的那批台**（它的数量不进任何界面文案）；
+   F12 把那个开关打开时基数才是全表行数。 */
+function baseTotal(){
+  const all = DATA.eibi.rows.length;
+  if($("#f_soh").checked) return all;
+  if(baseTotal.n === undefined){
+    let n = 0;
+    for(const r of DATA.eibi.rows)
+      if(/sound of hope/i.test(DATA.eibi.dicts.Station[r[4]])) n++;
+    baseTotal.n = n;
+  }
+  return all - baseTotal.n;
+}
+function renderEibi(){
+  const rows = eibiFiltered();
+  const tz = $("#f_tz").value;
+  const domsel = $("#f_dom").value;                 // 中国判据下的 国内/境外 选择（统计行要用）
+  const total = baseTotal();
+  const pages = Math.max(1, Math.ceil(rows.length / S.size));
+  if(S.page > pages) S.page = pages;
+  const slice = rows.slice((S.page-1)*S.size, S.page*S.size);
+  const html = slice.map(x=>{
+    const off = tz==="utc" ? 0 : TZ_OFF;            // 默认=设备本地时区
+    const t = toTZ(x.time, off);
+    const xn = x.xn;
+    return `<tr>
+      <td class="khz">${x.khz==null ? '<span class="tag warn">频率未提供</span>' : x.khz}</td>
+      <td>${x.band ? `<span class="tag">${x.band}</span>` : '<span class="mut">—</span>'}</td>
+      <td class="time">${esc(t)}</td>
+      <td>${esc(x.days)||"每天"}</td>
+      <td title="${x.itu!==x.ituZ?esc(x.itu):""}">${esc(x.ituZ)}</td>
+      <td${x.station === dispName(x.station) ? "" : ` title="${esc(x.station)}"`}>${esc(dispName(x.station))}</td>
+      <td title="${x.lang!==x.langZ?esc(x.lang):""}">${esc(x.langZ)}</td>
+      <td>${x.tgt?`<span class="tag ${/CHN/.test(x.tgt)?"ch":""}" title="${x.tgt!==x.tgtZ?esc(x.tgt):""}">${esc(x.tgtZ)}</span>`:""}</td>
+      <td class="mut" title="${x.rem?("代码 "+esc(x.rem)):""}">${esc(x.remZ)}</td>
+      <td class="xmg">${xn?`<span title="${esc(xn.tip)}">${esc(xn.txt)}</span>`:""}</td>
+    </tr>`;
+  }).join("");
+  $("#tbEibi").tBodies[0].innerHTML = html || `<tr><td colspan="10" class="mut">没有匹配的条目</td></tr>`;
+  const head = rows.length === total ? `共 ${total} 条`
+                                            : `匹配 ${rows.length} / 共 ${total} 条`;
+  $("#eibiStat").textContent = head +
+    `（时段已按「${tz==="utc"?"UTC":(TZ_NAME?("本地 "+TZ_NAME):"本地时间")}」显示，原始数据为 UTC` +
+    regionLabel($("#g_country").value) +
+    (domsel ? `；只看${domsel==="dom" ? "国内（发射台在境内 CHN）" : "境外（境外台对华广播，含国别未标）"}` : "") +
+    (HIDE_N ? `；已隐藏干扰台 ${HIDE_N} 行` : "") +
+    ($("#f_now").checked ? (()=>{ const n = nowUTC();
+        const p = x => String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
+        return `；正在播出：现在 UTC ${p(n.mins)}（周${"日一二三四五六"[n.wd%7]}），irr/alt 等非常规日程不计`;
+      })() : "") + `）`;
+  $("#pInfo").textContent = `第 ${S.page} / ${pages} 页 · ${rows.length} 条`;
+  $("#pPrev").disabled = S.page<=1; $("#pNext").disabled = S.page>=pages;
+  if(CS.on && !$("#chartPanel").hidden) drawChart();   // 图表开着 → 同步重画
+}
+
+/* ---------- 渲染：国内短波 ---------- */
+function renderDomestic(){
+  const D = DATA.domestic;
+  const kw = $("#d_kw").value.trim().toLowerCase();
+  const st = $("#d_st").value, bd = $("#d_band").value;
+  const onlyMW = $("#d_mw").checked;
+  const noteOf = s => (D.notes.find(n=>n.scope===s)||{}).text || "";
+  const rows = D.entries.filter(e=>{
+    const bands = e.freqs.map(f=>band(f.khz));
+    if(st && e.station !== st) return false;
+    if(bd && !bands.includes(bd)) return false;
+    if(onlyMW && !(e.mw || e.freqs.some(f=>f.khz < 1700))) return false;
+    if(kw){
+      const hay = [e.station, e.svc, e.t0, e.t1, e.lang, e.raw,
+        ...e.freqs.map(f=>f.khz+" "+f.tag)].join(" ").toLowerCase();
+      if(!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+  const fmtT = t => t ? t.slice(0,2)+":"+t.slice(2) : t;
+  $("#tbDm").tBodies[0].innerHTML = rows.map(e=>{
+    const freq = e.freqs.map(f=>{
+      const mw = (f.khz < 1700 && !/^mw$/i.test(f.tag)) ? ' <span class="tag warn">MW</span>' : "";
+      return `${f.khz}${f.tag?`<span class="mut">(${esc(f.tag)})</span>`:""}${mw}`;
+    }).join(", ");
+    const sn = noteOf(e.station);
+    return `<tr>
+      <td>${sn?`<span title="${esc(sn)}">${esc(e.station)}</span>`:esc(e.station)}</td>
+      <td>${esc(e.svc)}</td>
+      <td class="time">${fmtT(e.t0)}-${fmtT(e.t1)}${e.nxt?'<span class="mut">(次日)</span>':""}</td>
+      <td class="khz">${freq}</td>
+      <td class="mut">${esc(uniq(e.freqs.map(f=>band(f.khz))).join("/"))}</td>
+      <td class="mut">${esc(e.lang)}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="6" class="mut">没有匹配的条目</td></tr>`;
+  $("#dStat").textContent = `匹配 ${rows.length} / 共 ${D.meta.count} 条 · ${new Set(D.entries.map(e=>e.station)).size} 个台`;
+}
+
+/* ---------- 渲染：区域 FM / 中波（全国，默认只看现役，表头可排序） ---------- */
+const isMuni = p => /^(北京市|上海市|天津市|重庆市)$/.test(p);
+function sortRows(rows, st){
+  const dir = st.asc ? 1 : -1;
+  return rows.sort((a,b)=>{
+    const A = a[st.k], B = b[st.k];
+    if(typeof A === "number" && typeof B === "number") return (A - B) * dir;
+    return String(A).localeCompare(String(B), "zh") * dir;
+  });
+}
+function markSort(tbl, st){
+  tbl.querySelectorAll("th[data-sort]").forEach(th=>{
+    const on = th.dataset.sort === st.k;
+    th.classList.toggle("sorted", on);
+    th.classList.toggle("desc", on && !st.asc);
+  });
+}
+function renderLocal(){
+  const D = DATA.local;
+  const prov = $("#l_prov").value, city = $("#l_city").value;
+  const muni = prov && isMuni(prov);
+  const cityOK = r => !city || (muni ? r.dist === city : r.city === city);
+  const kw = $("#l_kw").value.trim().toLowerCase();
+  const showHist = $("#l_hist").checked;
+  const hit = s => !kw || String(s).toLowerCase().includes(kw);
+  const place = r => muni || isMuni(r.prov) ? r.dist : r.city;
+
+  let fm = D.fm.filter(r=>{
+    if(prov && r.prov !== prov) return false;
+    if(!cityOK(r)) return false;
+    const st = fmStatus(r);
+    if(!showHist && /停播/.test(st)) return false;
+    return hit(r.khz+" "+r.prog+" "+r.tx+" "+r.prov+" "+r.city+" "+r.dist+" "+st);
+  }).map(r=>({khz:r.khz, prog:r.prog, st:fmStatus(r), tx:r.tx,
+              prov:r.prov, place:place(r), kw:r.kw}));
+  fm = sortRows(fm, S.fmSort);
+  markSort($("#tbFm"), S.fmSort);
+  $("#tbFm").tBodies[0].innerHTML = fm.slice(0, 500).map(r=>
+    `<tr><td class="khz">${r.khz}</td><td>${esc(r.prog)}</td>
+      <td>${stCell(r.st)}</td>
+      <td>${esc(r.tx)}</td><td>${esc(r.prov)}</td><td>${esc(r.place)}</td><td>${r.kw}</td></tr>`
+  ).join("") || `<tr><td colspan="7" class="mut">无</td></tr>`;
+
+  let mw = D.mw.filter(r=>{
+    if(prov && r.prov !== prov) return false;
+    if(!cityOK(r)) return false;
+    const st = mwStatus(r);
+    if(!showHist && /停播/.test(st)) return false;
+    return hit(r.khz+" "+r.prog+" "+r.prov+" "+r.city+" "+r.dist);
+  }).map(r=>({khz:r.khz, prog:r.prog, st:mwStatus(r),
+              prov:r.prov, place:place(r), kw:r.kw}));
+  mw = sortRows(mw, S.mwSort);
+  markSort($("#tbMw"), S.mwSort);
+  $("#tbMw").tBodies[0].innerHTML = mw.slice(0, 500).map(r=>
+    `<tr><td class="khz">${r.khz}</td><td>${esc(r.prog)}</td>
+      <td>${stCell(r.st)}</td>
+      <td>${esc(r.prov)}</td><td>${esc(r.place)}</td><td>${r.kw}</td></tr>`
+  ).join("") || `<tr><td colspan="6" class="mut">无</td></tr>`;
+
+  const hist = showHist ? "（含历史）" : "";
+  $("#lStat").textContent =
+    `FM ${fm.length}/${D.fm.length} 行 · MW ${mw.length}/${D.mw.length} 行${hist}` +
+    (fm.length > 500 || mw.length > 500 ? "（各显示前 500，缩小筛选看更多）" : "");
+}
+
+/* ---------- 渲染：DTMB（中文寻星数据，须署名） ---------- */
+function renderDtmb(){
+  const D = DATA.dtmb, P = D.prov || {};
+  const prov = $("#t_prov").value, city = $("#t_city").value;
+  const kw = $("#t_kw").value.trim().toLowerCase();
+  const rows = [];
+  let cityN = 0;
+  for(const [c, list] of Object.entries(D.cities)){
+    if(prov && P[c] !== prov) continue;     // 先按省收口，再看有没有选具体城市
+    if(city && c !== city) continue;
+    cityN++;
+    for(const r of list) rows.push({city: c, ...r});
+  }
+  const hit = r => !kw || [r.city, r.freq, r.name, r.tx, r.src, r.sid, r.cls, r.lock]
+    .join(" ").toLowerCase().includes(kw);
+  const out = rows.filter(hit).sort((a,b)=>
+    a.city.localeCompare(b.city,"zh") ||
+    (parseFloat(a.freq)||0) - (parseFloat(b.freq)||0) ||
+    a.name.localeCompare(b.name,"zh"));
+  // 类型标签底色 = 原站“颜色代表”图例色
+  const CLS_CLS = {"标清开锁":"t-sd","标清锁码":"t-sdl","高清开锁":"t-hd",
+                   "高清锁码":"t-hdl","广播数据":"t-dat","传送":"t-tsp"};
+  $("#tbDtmb").tBodies[0].innerHTML = out.slice(0, 600).map(r=>{
+    const lk = (r.lock||"").trim();
+    const enc = (lk && lk!=="开锁" && lk!=="锁码")
+      ? `<span class="tag warn" title="锁码系统">${esc(lk)}</span>`
+      : '<span class="mut">—</span>';
+    return `
+    <tr><td>${esc(r.city)}</td>
+      <td class="khz">${esc(r.freq)}</td>
+      <td>${esc(r.name)}</td>
+      <td>${r.cls ? `<span class="tag ${CLS_CLS[r.cls]||""}">${esc(r.cls)}</span>` : '<span class="mut">—</span>'}</td>
+      <td>${enc}</td>
+      <td class="khz">${esc(r.sid)}</td>
+      <td>${esc(r.tx)}</td>
+      <td class="mut">${esc(r.v)}/${esc(r.a)}</td>
+      <td class="mut">${esc(r.hi)}</td>
+      <td class="mut">${esc(r.src)}</td></tr>`;
+  }).join("")
+    || `<tr><td colspan="10" class="mut">没有匹配的条目</td></tr>`;
+  $("#tStat").textContent =
+    `匹配 ${out.length} / 共 ${D.meta.count} 行 · ${cityN} 城` +
+    (prov ? `（${prov}）` : "") +
+    (out.length > 600 ? "（显示前 600）" : "");
+}
+
+/* ---------- 渲染：持证名录（全国，点卡片展开节目设置 + 频率反查） ---------- */
+function stripTail(name){
+  for(const t of TAILS) if(name.endsWith(t)) return name.slice(0, -t.length);
+  return name;
+}
+// 台名变体（旧称/行政字/去省市前缀），用于在频率表里反查该台的行
+function taiVariants(name){
+  const base = stripTail(name), bare = base.replace(/[市区县]$/, "");
+  // 剥一级行政前缀："北京市大兴区"→"大兴区"、"河北省保定市"→"保定市"（末尾行政字不剥）
+  const short = base.replace(/^.*?(?:省|市|自治区)(?=.)/, "") || base;
+  const shortBare = short.replace(/[市区县]$/, "") || short;
+  const vs = new Set([name, base, bare, short, shortBare]);
+  for(const t of TAILS){
+    vs.add(base+t); vs.add(bare+t); vs.add(short+t); vs.add(shortBare+t);
+  }
+  if(name.includes("中央广播电视总台")){
+    ["中央人民广播电台","中国国际广播电台","中央电台","中央电视台"].forEach(x=>vs.add(x));
+  }
+  return [...vs].filter(v=>v.length >= 2);
+}
+function gotoWord(name){
+  if(name.includes("中央广播电视总台")) return "中央";
+  const base = stripTail(name);
+  return base.replace(/^.*?(?:省|市|自治区)(?=.)/, "") || base;
+}
+function freqLookup(name){
+  const vs = taiVariants(name);
+  const hit = r => vs.some(v => r.prog.includes(v));
+  return { fm: DATA.local.fm.filter(hit), mw: DATA.local.mw.filter(hit) };
+}
+function detailHTML(key){
+  const r = DATA.nrta.city.find(x=>x.lic===key);
+  const c = r ? null : DATA.nrta.county.find(x=>x.lic===key.replace(/^c\|/, ""));
+  const name = r ? r.name : (c ? c.name : "");
+  if(!name) return "";
+  const { fm, mw } = freqLookup(name);
+  let h = "";
+  if(r && r.prog)
+    h += `<div class="mut" style="margin:4px 0">节目设置（${esc(r.prov)}${esc(r.level)} · 许可证 ${esc(r.lic)}）</div>
+          <div class="prog-full">${esc(r.prog)}</div>`;
+  h += `<div class="mut" style="margin:8px 0 3px">频率反查（2018 核准表）：FM ${fm.length} 行 · 中波 ${mw.length} 行</div>`;
+  const fmt = (row, band) => `<tr><td>${band}</td><td class="khz">${row.khz}</td>
+    <td>${esc(row.prog)}</td><td>${esc(row.prov)} ${esc(isMuni(row.prov)?row.dist:row.city)}</td><td>${row.kw}</td></tr>`;
+  if(fm.length || mw.length){
+    h += `<table><thead><tr><th>波段</th><th>频率</th><th>节目</th><th>位置</th><th>功率 kW</th></tr></thead><tbody>`
+      + fm.slice(0,50).map(r=>fmt(r,"FM")).join("")
+      + mw.slice(0,50).map(r=>fmt(r,"MW")).join("")
+      + `</tbody></table>`;
+    if(fm.length + mw.length > 50) h += `<div class="note">仅显示前 50 行</div>`;
+  }else{
+    h += `<div class="note">频率表中未匹配到该台（台名可能已变更，或该台无 FM/中波频率）。</div>`;
+  }
+  h += `<div class="dl"><mdui-button variant="outlined" data-goto="${esc(gotoWord(name))}">在频率表中筛选此台 →</mdui-button></div>`;
+  return h;
+}
+function renderNrta(){
+  const D = DATA.nrta;
+  const prov = $("#n_prov").value;
+  const kw = $("#n_kw").value.trim().toLowerCase();
+  const showCounty = $("#n_county").checked;
+  const hit = s => !kw || String(s).toLowerCase().includes(kw);
+  const city = D.city.filter(r =>
+    (!prov || r.prov === prov) &&
+    hit(r.name + " " + r.prog + " " + r.level + " " + r.prov));
+  const county = showCounty ? D.county.filter(r =>
+    (!prov || r.prov === prov) && hit(r.name)) : [];
+  const lv = { "国家":"ch", "省":"ok", "地市":"" };
+  let html = city.map(r=>`
+    <div class="card">
+      <div class="card-head" data-key="${esc(r.lic)}">
+        <h3 style="margin-top:0">${esc(r.name)} <span class="tag ${lv[r.level]||""}">${esc(r.level)}</span></h3>
+        <div><span class="tag ok">广播 ${r.radio} 套</span><span class="tag">电视 ${r.tv} 套</span>
+          <span class="mut">${esc(r.prov)} · 许可证 ${esc(r.lic)}</span></div>
+        <div class="note" style="margin-top:4px">点开：节目设置全文 + 频率反查 ▾</div>
+      </div>
+      <div class="card-detail" data-detail="${esc(r.lic)}" hidden></div>
+    </div>`).join("");
+  if(showCounty){
+    html += `<div class="card" style="grid-column:1/-1">
+      <h3 style="margin-top:0">县级融媒体中心 ${county.length} 家<span class="mut" style="font-weight:400">（点名称可反查频率）</span></h3>
+      <div class="card-detail" data-detail="c|" hidden></div>
+      <div style="margin-top:6px">${county.slice(0,600).map(r=>
+        `<span class="tag" data-key="c|${esc(r.lic)}" style="cursor:pointer">${esc(r.name)}</span>`).join("")}
+      ${county.length>600?"<span class='mut'>（显示前 600，缩小筛选看更多）</span>":""}</div></div>`;
+  }
+  $("#nrtaCards").innerHTML = html || `<div class="mut">无匹配</div>`;
+  $("#nStat").textContent = `地市级 ${city.length}/${D.city.length} 家` +
+    (showCounty ? ` · 县级 ${county.length}/${D.county.length} 家` : "");
+  $("#nNote").textContent = D.meta.title + "（" + D.meta.published.replace(/-\d\d$/,"") +
+    " 发布）；名录只给台名与套数，频率见 FM/中波表。";
+}
+/* 台名简称：**只给被干扰台盖住的台换短名**（点名过的 VOA / RFA / RTI 这类），
+   没被干扰的一律原名不动 —— 不做"同频即被盖"的数据推算（那会把
+   China Radio Int. 这种自己人的台也算进去）。简称表没有的台也保持原名。
+   显示层替换：原名留在 title、搜索 hay 里两者都收，颜色分组仍按原名取色。 */
+function dispName(n){
+  const M = dispName.m || (dispName.m = {
+    "Voice of America":   "VOA",
+    "VoA Radio Ashna":    "VOA Ashna",
+    "Radio Free Asia":    "RFA",
+    "Radio Free Europe":  "RFE",
+    "Radio Liberty":      "RL",
+    "Radio Taiwan Int.":  "RTI",
+  });
+  return (n && M[n]) || n;
+}
+/* 机构聚合的口径：短波总表全表都进，只有希望之声不进（它在短波总表里也是默认
+   不收）；EiBi 原表里唯一带 "#" 前缀的 "#KBS World Radio" 并进同名台，不单开一卡。
+   交互照 FM 的「先选省」：先选目标区，电台下拉才列出打向该区的机构。 */
+function stSkip(name){ return /sound of hope/i.test(name); }
+function stName(name){ return name && name[0] === "#" ? name.slice(1) : name; }
+function orgOpts(){
+  const sel = $("#s_org"), tg = $("#s_tgt").value;
+  if(!tg){
+    sel.innerHTML = `<mdui-menu-item value="">先选目标区</mdui-menu-item>`;
+    sel.value = ""; sel.disabled = true; return;
+  }
+  const D = DATA.eibi, set = new Set();
+  for(const r of D.rows){
+    const raw = D.dicts.Station[r[4]];
+    if(stSkip(raw)) continue;
+    const t = D.dicts.Target[r[6]];
+    if(t === tg || t.split(",").includes(tg)) set.add(stName(raw));
+  }
+  sel.innerHTML = `<mdui-menu-item value="">全部</mdui-menu-item>` +
+    [...set].sort((a,b)=>a.localeCompare(b,"zh"))
+      .map(o=>`<mdui-menu-item value="${esc(o)}">${esc(o)}</mdui-menu-item>`).join("");
+  sel.value = "";          // 换目标区后旧台还挂在组件上，不重置会显示一个不存在的电台
+  sel.disabled = false;
+}
+/* 当前筛选下 电台 → 频率档，给卡片展开用（每次渲染重建，和屏幕上的卡片一致） */
+let ST_ROWS = new Map();
+/* 卡片展开：该台的频率档明细（照持证名录的 detail 形式） */
+function stationDetailHTML(name){
+  const rs = ST_ROWS.get(name) || [];
+  const tzv = $("#f_tz") ? $("#f_tz").value : "loc";        // 与短波总表同一个时间选择
+  const off = tzv === "utc" ? 0 : TZ_OFF;
+  const tzLab = tzv === "utc" ? "UTC" : (TZ_NAME ? "本地 " + TZ_NAME : "本地时间");
+  let h = `<div class="mut" style="margin:4px 0">频率档 ${rs.length} 条（按当前筛选条件）</div>`;
+  h += `<table><thead><tr><th>频率 kHz</th><th>波段</th><th>时段（${esc(tzLab)}）</th><th>星期</th><th>语种</th><th>目标区</th><th>发射站</th></tr></thead><tbody>`
+    + rs.slice(0, 200).map(x=>`
+      <tr><td class="khz">${x.khz}</td><td>${esc(band(x.khz))}</td>
+        <td class="time" title="${off ? "UTC " + esc(x.time) : ""}">${esc(toTZ(x.time, off))}</td>
+        <td>${esc(x.days || "—")}</td>
+        <td title="${x.lang !== x.langZ ? esc(x.lang) : ""}">${esc(x.langZ)}</td>
+        <td>${x.tgt ? `<span class="tag ${/CHN/.test(x.tgt) ? "ch" : ""}" title="${esc(x.tgt)}">${esc(x.tgtZ)}</span>` : ""}</td>
+        <td class="mut" title="${x.rem ? "代码 " + esc(x.rem) : ""}">${esc(x.remZ)}</td></tr>`).join("")
+    + `</tbody></table>`;
+  h += `<div class="note">时段按「${esc(tzLab)}」换算显示，原始数据为 UTC（换算用的时间选择与短波总表联动）。</div>`;
+  if(rs.length > 200) h += `<div class="note">仅显示前 200 条，其余到「短波总表」按台名搜。</div>`;
+  /* 网络串流：能与本台对上号的挂在这里，完整清单见同页下方的「在线收听」 */
+  const sts = orgStream(name).map(n=>ST_BY_NAME.get(n)).filter(Boolean);
+  if(sts.length){
+    h += `<div class="mut" style="margin:10px 0 4px">网络串流（${sts.length} 条，完整清单见同页下方的「在线收听」）</div>`
+      + `<div class="src" style="line-height:1.9">`
+      + sts.map(s=>`<div><span class="tag">${stFmt(s[2])}</span> <a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[1])}</a></div>`).join("")
+      + `</div>`;
+  }
+  h += `<div class="dl"><mdui-button variant="outlined" data-goto-st="${esc(name)}">在短波总表中筛选此台 →</mdui-button></div>`;
+  return h;
+}
+function renderStations(){
+  const D = DATA.eibi, CD = D.codes || {lng:{},itu:{},tgt:{},site:{}};
+  const tg = $("#s_tgt").value, org = $("#s_org").value, lngsel = $("#s_lng").value;
+  const kw = $("#s_kw").value.trim().toLowerCase();
+  const out = [];
+  for(const r of D.rows){
+    const itu = D.dicts.ITU[r[3]];
+    const raw = D.dicts.Station[r[4]];
+    if(stSkip(raw)) continue;                      // 希望之声不进本视图（全表其余都进）
+    const station = stName(raw), time = D.dicts["Time(UTC)"][r[1]],
+          days = D.dicts.Days[r[2]], lang = D.dicts.Lng[r[5]], tgtv = D.dicts.Target[r[6]],
+          rem = D.dicts.Remarks[r[7]], khz = r[0];
+    if(tg && !(tgtv === tg || tgtv.split(",").includes(tg))) continue;
+    if(org && station !== org) continue;
+    if(lngsel && !(lang === lngsel || lang.split(",").includes(lngsel))) continue;
+    if(kw){
+      const hay = (station + " " + khz + " " + time + " " + days + " " + lang + " " + (CD.lng[lang]||lang) +
+                   " " + tgtv + " " + (CD.tgt[tgtv]||tgtv) + " " + itu + " " + (CD.itu[itu]||itu) +
+                   " " + rem).toLowerCase();
+      if(!hay.includes(kw)) continue;
+    }
+    out.push({station, khz, time, days, lang, langZ:CD.lng[lang]||lang,
+              tgt:tgtv, tgtZ:CD.tgt[tgtv]||tgtv, rem, remZ: rem ? (CD.site[itu+"|"+rem]||rem) : "",
+              itu, ituZ:CD.itu[itu]||itu});
+  }
+  // 按机构聚合成卡片：一张卡 = 一家电台（照「持证名录」的 .card / .card-head / .card-detail）
+  const by = new Map();
+  for(const x of out){ const a = by.get(x.station); if(a) a.push(x); else by.set(x.station, [x]); }
+  ST_ROWS = by;
+  const names = [...by.keys()].sort((a,b)=>dispName(a).localeCompare(dispName(b),"zh")), CAP = 600;
+  $("#stationCards").innerHTML = names.slice(0, CAP).map(n=>{
+    const rs = by.get(n);
+    const bnds = uniq(rs.map(x=>band(x.khz))), tgts = uniq(rs.map(x=>x.tgtZ)),
+          lngs = uniq(rs.map(x=>x.langZ)), itus = uniq(rs.map(x=>x.ituZ));
+    return `<div class="card">
+      <div class="card-head" data-key="s|${esc(n)}">
+        <h3 style="margin-top:0"${n === dispName(n) ? "" : ` title="${esc(n)}"`}>${esc(dispName(n))} <span class="tag ok">${rs.length} 条频率</span></h3>
+        <div>
+          <span class="tag">${esc(bnds.slice(0,5).join(" · "))}${bnds.length > 5 ? ` 等 ${bnds.length} 段` : ""}</span>
+          <span class="tag">目标区 ${esc(tgts.slice(0,3).join(" / "))}${tgts.length > 3 ? ` 等 ${tgts.length}` : ""}</span>
+          <span class="tag">${lngs.length} 语种</span>
+          <span class="mut" title="发射台所在国">${esc(itus.join(" / "))}</span>
+        </div>
+        <div class="note" style="margin-top:4px">点开：频率档明细（频点 / 时段 / 星期 / 语种 / 目标区 / 发射站）▾</div>
+      </div>
+      <div class="card-detail" data-detail="s|${esc(n)}" hidden></div>
+    </div>`;
+  }).join("") || `<div class="mut">没有匹配的条目</div>`;
+  $("#sStat").textContent = `${names.length} 家电台 · ${out.length} 条频率` +
+    (names.length > CAP ? `（显示前 ${CAP} 家，缩小筛选看更多）` : "");
+}
+/* 名录卡片点击：展开/收起详情（含频率反查） */
+document.addEventListener("click", e=>{
+  const goto = e.target.closest("[data-goto]");
+  if(goto){
+    $("#l_prov").value = ""; cityOpts();
+    $("#l_kw").value = goto.dataset.goto;
+    $("#l_hist").checked = false;
+    showTab("local"); renderLocal();
+    return;
+  }
+  /* 机构聚合卡片：同样用 data-key / data-detail 展开（互不干扰，各自认自己的容器） */
+  const gsts = e.target.closest("[data-goto-st]");
+  if(gsts){
+    const n = gsts.dataset.gotoSt;
+    $("#f_kw").value = n;
+    $("#f_dom").value = "";                        // 短波总表若停在「仅境内/仅境外」会把台筛没
+    S.page = 1; showTab("eibi"); dropCountry(); renderEibi();
+    return;
+  }
+  const shead = e.target.closest("[data-key]");
+  if(shead && $("#stationCards") && $("#stationCards").contains(shead)){
+    const skey = shead.dataset.key, sname = skey.slice(2);
+    const sdet = shead.closest(".card").querySelector("[data-detail]");
+    if(sdet){
+      if(!sdet.hidden && sdet.dataset.for === skey){ sdet.hidden = true; return; }
+      sdet.innerHTML = stationDetailHTML(sname);
+      sdet.dataset.for = skey;
+      sdet.hidden = false;
+    }
+    return;
+  }
+  const head = e.target.closest("[data-key]");
+  if(!head || !$("#nrtaCards").contains(head)) return;
+  const key = head.dataset.key;
+  const det = head.closest(".card").querySelector("[data-detail]");
+  if(!det) return;
+  if(!det.hidden && det.dataset.for === key){ det.hidden = true; return; }
+  det.innerHTML = detailHTML(key);
+  det.dataset.for = key;
+  det.hidden = false;
+});
+
+/* ---------- 渲染：说明（含已核实变更记录） ---------- */
+function renderAbout(){
+  const m = DATA.meta, e = DATA.eibi.meta, x = DATA.xmg.meta, dm = DATA.domestic.meta,
+        dt = DATA.dtmb.meta, sh = DATA.local._meta, N = DATA.nrta.meta;
+  $("#aboutBody").innerHTML = `
+    <h2 style="margin-top:0">数据源与更新方式</h2>
+    <table><thead><tr><th>数据</th><th>来源</th><th>有效期 / 更新</th><th>条数</th></tr></thead><tbody>
+      <tr><td>EiBi 短波总表</td><td class="src">${esc(e.source)}<br>${esc(e.file)}</td>
+          <td>${esc(e.season)}<br>末次更新 ${esc(e.last_update)}（UTC）</td><td>${baseTotal()}</td></tr>
+      <tr><td>Xiaomage 对华频率表</td><td class="src">${esc(x.source)}<br>md 下载：${esc(x.download)}</td>
+          <td>${esc(x.season)}<br>末次更新 ${esc(x.last_update)}（北京时间）<br>${esc(x.license)}<br>
+            独有条目已按 EiBi 格式并入短波总表（${DATA.eibi.meta.xmg_merged} 行），其余由总表“Xiaomage 备注”列按频率挂注</td><td>${x.count}</td></tr>
+      <tr><td>Xiaomage 国内短波频率表</td><td class="src">${esc(dm.source)}</td>
+          <td>${esc(dm.season)}<br>末次更新 ${esc(dm.last_update)}（北京时间）<br>${esc(dm.license)}</td><td>${dm.count}</td></tr>
+      <tr><td>全国 FM / 中波</td><td class="src">经批准可使用频率频道表.zip（阿里云 OSS 镜像）</td>
+          <td>${esc(sh["表内自述数据更新至"])}<br>${esc(sh.note)}</td>
+          <td>FM ${DATA.local.fm.length} / MW ${DATA.local.mw.length}</td></tr>
+      <tr><td>地面数字电视 DTMB</td><td class="src">${esc(dt.source_name)} · <a href="${esc(dt.source)}"
+          target="_blank">${esc(dt.source)}</a><br>${esc(dt.license)}</td>
+          <td>更新 ${esc(dt.fetched)}<br>${esc(String(dt.note || "").replace(/；[^；，]*节奏[^；，]*/g, ""))}</td>
+          <td>${dt.count} 行 / ${Object.keys(DATA.dtmb.cities).length} 城</td></tr>
+      <tr><td>持证名录</td><td class="src"><a href="${esc(N.url)}" target="_blank">${esc(N.title)}</a></td>
+          <td>${esc(N.published)} 发布</td><td>地市 ${N.city_count} / 县级 ${N.county_count}</td></tr>
+    </tbody></table>
+
+    <div class="dl">
+      <a href="${esc(x.download)}" target="_blank">Xiaomage 原始 md</a>
+      <a href="${esc(e.source)}" target="_blank">EiBi 官网</a>
+      <a href="${esc(dt.source)}" target="_blank">中文寻星 DTMB</a>
+      <a href="${esc(N.url)}" target="_blank">总局名录</a>
+    </div>
+
+    <h2>怎么更新数据</h2>
+    <p>数据更新后重新构建并刷新页面即可；站内 Service Worker 会换上新缓存（离线也照常用）。</p>
+    <p class="note">本页由 <code>data.json</code> 驱动，全部本地运行，不联网（只读同目录 JSON）。</p>
+
+    <h2>免责与授权</h2>
+    <p class="note">Xiaomage 频率表为 CC BY-NC-SA 4.0，禁止商业使用，转载请注明永久链接；EiBi 为 “Free to copy + distribute”；
+    DTMB 参数按中文寻星公告转载——须注明出处 dtmb.saoing.com 及各参数提供发烧友（见每行“来源”列）；
+    广电总局名录与核准表为官方公开数据。本页仅作收听学习用途，短波国际广播内容请自行甄别并遵守所在地法律。</p>
+    <p class="note">生成时间：${esc(m.generated_at)}</p>`;
+}
+
+/* ---------- 载入 ---------- */
+/* 数据分三片：首屏只要短波总表那片（0.5MB），DTMB 独立成片（6.8MB），
+   只有点开地面数字电视才拉 —— 原站一次性拉 9.4MB，首屏要等太久。 */
+const BUNDLES = {
+  intl:   ["/data/radio/intl.json",   ["meta","eibi","xmg","domestic","changelog","tips"]],
+  region: ["/data/radio/region.json", ["local","nrta"]],
+  dtmb:   ["/data/radio/dtmb.json",   ["dtmb"]],
+};
+/* 说明页不在表里：它要全部分片，ensureTab 里单独处理 */
+const TAB_BUNDLE = { eibi:"intl", domestic:"intl", stations:"intl",
+                     local:"region", nrta:"region", dtmb:"dtmb" };
+const LOADED = new Set();
+const loading = new Map();
+
+function showLoadErr(err){
+  $("#genat").textContent = "加载失败：" + err;
+}
+async function loadBundle(name){
+  if(LOADED.has(name)) return;
+  if(loading.has(name)) return loading.get(name);
+  const p = (async ()=>{
+    const [url] = BUNDLES[name];
+    const r = await fetch(url + "?_=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    DATA = DATA || {};
+    Object.assign(DATA, d);
+    if(d.eibi) XI = buildXmgIndex();
+    LOADED.add(name);
+    initFilters();
+    if(d.meta) $("#genat").textContent = `数据生成于 ${d.meta.generated_at}`;
+    syncHH();
+  })();
+  loading.set(name, p);
+  try{ await p; }finally{ loading.delete(name); }
+}
+async function ensureTab(tab){
+  /* 说明页要汇总**各分片**的计数（DATA.meta / eibi / dtmb / local / nrta …），
+     少一块就取不到 .meta 直接抛错，所以进它就把三片都拉齐 */
+  if(tab === "about"){
+    await Promise.all(Object.keys(BUNDLES).map(loadBundle));
+    return;
+  }
+  const b = TAB_BUNDLE[tab];
+  if(b && !LOADED.has(b)){
+    if(LOADED.size === 0) $("#genat").textContent = "数据加载中…";
+    await loadBundle(b);
+  }
+}
+/* ---------- 目标区选择（短波总表筛选栏，旧「我的国家/地区」+ 旧「目标区」下拉已合并至此） ---------- */
+/* 「目标区」= 目标码集合 + 语言集合 的并集匹配：
+   目标区用「国家名对应的明确码」（中国=CHN、朝鲜=KRE…）+ 该区地理码；
+   语言用该地区/民族语言（中文= M/CA/AM/HK/TB/AMD/UI）。
+   第 5 项 = 串区排除表（只约束语言命中：语言对了、但目标区明明白白是别家地盘的行不算；
+   目标命中永不受它影响）。英语/法语这类全球通用语无法区分受众地区，故对应地区只按目标区判。 */
+const CNL = ["M","CA","AM","HK","TB","AMD","UI"];   // 中文方言码
+const AFR = ["Af","WAf","EAf","NAf","SAf","CAf","NIG","ETH","AGL","MOZ","SDN","SSD","MDG","SEY","EGY","TUN"];
+const EUR = ["Eu","WEu","EEu","NEu","SEu","CEu","SEE","HNG","ROU","UKR","BLR","BUL","FIN","IRL","HOL"];
+const NAM = ["USA","NAm","ENA","WNA","CNA"];
+const EUNAM = EUR.concat(NAM);
+const NOT_NAME = new Map([[AFR, "非洲各区"], [EUR, "欧洲各区"], [EUNAM, "欧洲/北美各区"]]);
+const REGIONS = [
+  ["",     "全部（不限目标区 / 语言）", [], [], []],
+  ["CHN",  "中国",       ["CHN","Tib"], CNL, []],
+  ["FE",   "东亚（中日韩朝台）", ["FE"], CNL.concat(["J","K"]), []],
+  ["J",    "日本",       ["J"], ["J"], []],
+  ["KRE",  "朝鲜",       ["KRE"], ["K"], []],
+  ["KOR",  "韩国",       ["KOR"], ["K"], []],
+  ["TWN",  "中国台湾",   ["TWN"], CNL, []],
+  ["MNG",  "蒙古",       ["MNG"], ["MO"], []],
+  ["RUS",  "俄罗斯",     ["RUS","Sib"], ["R"], []],
+  ["SEA",  "东南亚",     ["SEA","INS","PHL","MLA","MYA"], CNL, ["CHN","Tib","TWN","FE"]],
+  ["INS",  "印度尼西亚", ["INS"], [], []],
+  ["PHL",  "菲律宾",     ["PHL"], [], []],
+  ["IND",  "印度",       ["IND"], ["HI","TAM","GU","OR","MAL","SI"], []],
+  ["PAK",  "巴基斯坦",   ["PAK"], ["UR"], []],
+  ["AUS",  "澳大利亚",   ["AUS","Tas"], [], []],
+  ["USA",  "美国",       NAM, [], []],
+  ["Eu",   "欧洲",       EUR, [], []],
+  ["ME",   "中东",       ["ME","IRN"], ["A"], AFR],
+  ["Af",   "非洲",       AFR, ["SWA"], []],
+  ["LAm",  "拉丁美洲",   ["LAm","SAm","Car","CAm","B","CUB","PRU","CHL","ARG","BOL","VEN","CLM"], ["S","P"], EUNAM],
+];
+const REG_BY_ID = Object.fromEntries(REGIONS.map(r => [r[0], r]));
+function regionLabel(id){
+  const R = REG_BY_ID[id]; if(!R || !id) return "";
+  const codes = a => a.length <= 6 ? a.join("/")
+    : a.slice(0,6).join("/") + ` 等 ${a.length} 码`;
+  const lng = DATA.eibi.codes.lng;
+  const names = R[3].map(c => lng[c] || c);
+  const ltxt = !names.length ? "—" : names.length <= 4 ? names.join("、")
+    : names.slice(0,4).join("、") + ` 等 ${names.length} 种`;
+  const not = R[4] && R[4].length
+    ? `（语言排除：${NOT_NAME.get(R[4]) || R[4].join("/")}的目标码）` : "";
+  return `；按「${R[1]}」筛选：目标区 ${codes(R[2])}，语言 ${ltxt}${not}`;
+}
+function buildCountry(){
+  const sel = $("#g_country");
+  sel.innerHTML = REGIONS.map(([v,t])=>`<mdui-menu-item value="${v}">${t}</mdui-menu-item>`).join("");
+  let saved = "";
+  try{ saved = localStorage.getItem("rg_country") || ""; }catch(e){}
+  sel.value = REG_BY_ID[saved] ? saved : "";
+  syncDomScope();
+}
+/* 「国内/境外」选择器只在中国判据下出现 */
+function syncDomScope(){
+  const on = $("#g_country").value === "CHN";
+  $("#domWrap").hidden = !on;
+  if(!on) $("#f_dom").value = "";
+}
+function onCountryChange(){
+  const v = $("#g_country").value;
+  try{ localStorage.setItem("rg_country", v); }catch(e){}
+  $("#f_lng").value = "";                          // 区域预设与手动语言下拉二选一，避免叠加出空集
+  syncDomScope();
+  S.page = 1;
+  renderEibi();
+}
+function dropCountry(){                            // 手动改语言时，取消区域预设
+  if($("#g_country").value){
+    $("#g_country").value = "";
+    try{ localStorage.setItem("rg_country", ""); }catch(e){}
+    syncDomScope();
+  }
+}
+
+/* 分片加载：每个数据块各自判重，只重建自己那部分下拉，
+   这样后到的分片不会把用户已选的筛选清掉。 */
+function initFilters(){
+  if(DATA.eibi && initFilters.k1 !== DATA.eibi.meta.count){
+    initFilters.k1 = DATA.eibi.meta.count;
+    initIntlFilters();
+  }
+  if(DATA.local && initFilters.k2 !== DATA.local.fm.length){
+    initFilters.k2 = DATA.local.fm.length;
+    opts($("#l_prov"), uniq([...DATA.local.fm.map(r=>r.prov), ...DATA.local.mw.map(r=>r.prov)]));
+    cityOpts();
+  }
+  if(DATA.dtmb && initFilters.k3 !== Object.keys(DATA.dtmb.cities).length){
+    initFilters.k3 = Object.keys(DATA.dtmb.cities).length;
+    /* 省份来自中文寻星各省页面（dtmb.prov），先选省再选市 —— 332 城塞进一个下拉没法翻 */
+    opts($("#t_prov"), uniq(Object.values(DATA.dtmb.prov || {})));
+    dtmbCityOpts();
+  }
+  if(DATA.nrta && initFilters.k4 !== DATA.nrta.meta.city_count){
+    initFilters.k4 = DATA.nrta.meta.city_count;
+    opts($("#n_prov"), uniq([...DATA.nrta.city.map(r=>r.prov), ...DATA.nrta.county.map(r=>r.prov)]));
+  }
+}
+function initIntlFilters(){
+  const D = DATA.eibi;
+  const lngs = uniq(D.dicts.Lng).filter(Boolean).sort((a, b) =>   // 按中文名排序，好找
+         ((D.codes && D.codes.lng[a]) || a).localeCompare((D.codes && D.codes.lng[b]) || b, "zh"));
+  const lngLabel = v => (D.codes && D.codes.lng[v]) ? `${D.codes.lng[v]}（${v}）` : v;
+  opts($("#f_lng"), lngs, lngLabel);
+  opts($("#f_band"), uniq(D.rows.map(r=>band(r[0]))).filter(Boolean));
+  opts($("#f_day"), uniq(D.dicts.Days).filter(Boolean));
+  /* 机构聚合 tab：目标区 / 语种下拉（全表口径，只跳过希望之声），电台下拉由
+     目标区级联生成，所以这里只把它置成「先选目标区」 */
+  const CD = D.codes || {tgt:{}};
+  const tgts = uniq(D.rows.filter(r => !stSkip(D.dicts.Station[r[4]]))
+                           .flatMap(r => D.dicts.Target[r[6]].split(","))).filter(Boolean);
+  opts($("#s_tgt"), tgts.sort((a,b)=>(CD.tgt[a]||a).localeCompare(CD.tgt[b]||b,"zh")),
+       v => `${CD.tgt[v] || v}（${v}）`);
+  opts($("#s_lng"), lngs, lngLabel);
+  orgOpts();
+  $("#s_tz").value = $("#f_tz").value;              // 本 tab 的时间选择跟短波总表对齐
+  // 时间下拉：默认用设备本地时区，标注 IANA 名与偏移
+  try{
+    const s = TZ_OFF < 0 ? "-" : "+", h = Math.floor(Math.abs(TZ_OFF)/60), mm = Math.abs(TZ_OFF)%60;
+    const locItem = document.querySelector('#f_tz mdui-menu-item[value="loc"]');
+    if(locItem) locItem.textContent =
+      `本地时间（${TZ_NAME || "设备时区"} UTC${s}${h}${mm ? ":"+String(mm).padStart(2,"0") : ""}）`;
+  }catch(e){}
+  opts($("#d_st"), uniq(DATA.domestic.entries.map(e=>e.station)));
+  opts($("#d_band"), uniq(DATA.domestic.entries.flatMap(e=>e.freqs.map(f=>band(f.khz)))));
+  buildCountry();
+}
+/* 省 → 市/区县联动：直辖市（京津沪渝）的 city 列全是"市辖区"无筛选意义，
+   二级筛选改用表里已有的区县列（dist）；地级市按 city */
+function cityOpts(){
+  const sel = $("#l_city"), prov = $("#l_prov").value;
+  const D = DATA.local;
+  const muni = prov && isMuni(prov);
+  const rows = prov ? [...D.fm, ...D.mw].filter(r=>r.prov===prov) : [];
+  const cities = prov ? uniq(rows.map(r=>muni ? r.dist : r.city)) : [];
+  sel.innerHTML = `<mdui-menu-item value="">${prov ? "全部" : "先选省"}</mdui-menu-item>` +
+    cities.map(c=>`<mdui-menu-item value="${esc(c)}">${esc(c)}</mdui-menu-item>`).join("");
+  sel.value = "";          // 换省后旧 value 还挂在组件上，不重置会显示一个不存在的市
+  sel.disabled = !prov;
+}
+/* 省 → 市（DTMB）：城市归属见 dtmb.prov（来自中文寻星各省页） */
+function dtmbCityOpts(){
+  const sel = $("#t_city"), prov = $("#t_prov").value;
+  const D = DATA.dtmb, P = D.prov || {};
+  const cities = prov ? Object.keys(D.cities).filter(c=>P[c]===prov) : [];
+  sel.innerHTML = `<mdui-menu-item value="">${prov ? "全部" : "先选省"}</mdui-menu-item>` +
+    cities.map(c=>`<mdui-menu-item value="${esc(c)}">${esc(c)}</mdui-menu-item>`).join("");
+  sel.value = "";
+  sel.disabled = !prov;
+}
+/* ---------- 在线收听（串流清单） ----------
+   [分组, 电台/频道, 串流地址, 播出时间 · 备注]；来源与许可见本页表头说明。 */
+const STREAMS = [
+ ["国际台（普通话）","CRI 华语环球","https://sk.cri.cn/hyhq.m3u8",""],
+ ["国际台（普通话）","环球资讯广播 CRI News Radio","https://sk.cri.cn/905.m3u8",""],
+ ["国际台（普通话）","CRI 世界华声（粤客闽潮·海峡飞虹）","https://sk.cri.cn/hxfh.m3u8",""],
+ ["国际台（普通话）","南海之声","https://sk.cri.cn/nhzs.m3u8",""],
+ ["国际台（普通话）","南海之声（备用）","https://satellitepull.cnr.cn/live/wxnhzs/playlist.m3u8","延迟更低、音质更好"],
+ ["国际台（普通话）","KBS WORLD Radio 韩国国际广播","https://api.xmgspace.me/api/kbs-stream/","经接口取动态参数后跳官方源；24H 循环，19:30 起比短波早半小时"],
+ ["国际台（普通话）","NHK WORLD-JAPAN 日本国际传媒","https://nhkworld-radio.nhkworld.jp/hls/live/nhkworld-radio-media2/index.m3u8","24H 音频直播"],
+ ["国际台（普通话）","NHK 卫星串流（Encompass 左声道）","http://shoutcast.wrn.org:8025/nhk41left","仅 1410-1430 有中文节目"],
+ ["国际台（普通话）","NHK 卫星串流（Encompass 右声道）","http://shoutcast.wrn.org:8025/nhk41right","仅 2040-2100 有中文节目"],
+ ["国际台（普通话）","RAE 阿根廷面向世界","https://sa.mp3.icecast.magma.edge-access.net/sc_rad35","周一至五 1800-1900、周二至六 0500-0600"],
+ ["国际台（普通话）","REE 西班牙对外广播","https://rtvelivestream.rtve.es/rtvesec/rne/rne_re_main_720.m3u8","与短波同步；周一 1830、周二 0430、周六 1430 起半小时中文"],
+ ["国际台（普通话）","RFI 法国国际广播 华语","https://rfienchinois64k.ice.infomaniak.ch/rfienchinois-64.mp3","24H 循环；每天北京时间 6 点、19 点各更新两轮"],
+ ["国际台（普通话）","RFI 华语 0600 节目","https://api.xmgspace.me/api/rfi-morning/","最新一期，与官网同步"],
+ ["国际台（普通话）","RFI 华语 1900 节目","https://api.xmgspace.me/api/rfi-night/","最新一期，与官网同步"],
+ ["国际台（普通话）","RRI 罗马尼亚国际广播","http://stream2.srr.ro:8052/stream","浏览器可直接播；与短波同步，非播音时段为调谐信号或其他语种"],
+ ["国际台（普通话）","RRI 罗马尼亚国际广播（备用）","http://89.238.227.6:8052/%7CRadio",""],
+ ["国际台（普通话）","RRI 罗马尼亚国际广播（VLC 用）","https://www.rri.ro/live_stream/rri_mp3_128_1.m3u","播放列表，需 VLC 等播放器"],
+ ["国际台（普通话）","印度尼西亚之声 VOI","https://stream-node0.rri.co.id/streaming/25/9125/voi.mp3","1900-2000、2300-0000；建议用 VLC 或 Firefox"],
+ ["国际台（普通话）","SBS Radio 1（澳大利亚）","https://sbs-ice.streamguys1.com/sbs1-sbs-web","普通话 0500-0700、粤语 0700-0900；夏令时提前 1 小时"],
+ ["国际台（普通话）","SBS Radio 1（HLS）","https://sbs-hls.streamguys1.com/hls/sbs1/playlist.m3u8","同上；比上一条略慢"],
+ ["国际台（普通话）","TRT 土耳其之声","https://radio-trtvoteast.medya.trt.com.tr/master.m3u8","与短波同步；其他时段可能为其他语种或无声"],
+ ["国际台（普通话）","朝鲜之声 VOK","https://stream.intchoson.com/vok/index.m3u8","普通话 0500-0700 / 1300-1400 / 2100-2200"],
+ ["国际台（普通话）","朝鲜中央广播 KCBS","https://stream.intchoson.com/kcbs/index.m3u8","第三方源（intchoson），非官方提供"],
+ ["国际台（普通话）","蒙古之声 VOM","https://api.xmgspace.me/api/vom-latest/","最新一期，与官网同步"],
+ ["国际台（普通话）","越南之声 VOV5","https://audio-lss.vov.vn/live/vov5.m3u8","北京时间 1200、1500、2200（与河内 FM105.5 同步）"],
+ ["国际台（普通话）","良友电台·同行频道","https://c23.radioboss.fm/stream/194","24 小时"],
+ ["国际台（普通话）","良友电台·友音乐频道","https://c25.radioboss.fm:8334/stream","24 小时（测试版）"],
+ ["国际台（普通话）","梵蒂冈广播电台 中文","https://radio.vaticannews.va/stream-zh","0600、1430、2030 中文节目"],
+ ["国际台（普通话）","梵蒂冈广播电台 中文（直连）","http://vn-cn-radio-f8esdna7bvakd6f3.a03.azurefd.net/stream-zh","国内备案直连；周六 1900-1945 中文主日弥撒"],
+ ["国际台（普通话）","生命之光（KNLS）","https://stream.radiojar.com/z3ctv2zxm2zuv","24 小时"],
+];
+/* 中央人民广播电台：16 套，地址 https://satellitepull.cnr.cn/live/wx<code>/playlist.m3u8（延迟更低、音质更好） */
+[["zgzs","CNR1 中国之声"],["jjzs","CNR2 经济之声"],["yyzs","CNR3 音乐之声"],
+ ["dszs","CNR4 经典音乐广播"],["zhzs","CNR5 台海之声"],["szzs","CNR6 神州之声"],
+ ["hxzs","CNR7 大湾区之声"],["mzzs","CNR8 民族之声"],["wyzs","CNR9 文艺之声"],
+ ["lnzs","CNR10 老年之声"],["zygb","CNR11 藏语广播"],["wygb","CNR13 维语广播"],
+ ["xgzs","CNR14 香港之声"],["gsgljtgb","CNR15 中国交通广播"],["xczs","CNR16 中国乡村之声"],
+ ["hygb","CNR17 哈萨克语广播"]].forEach(([c,n])=>
+  STREAMS.push(["中央人民广播电台", n, `https://satellitepull.cnr.cn/live/wx${c}/playlist.m3u8`, ""]));
+STREAMS.push(["中央人民广播电台","海峡之声","https://lhttp.qtfm.cn/live/1744/64k.mp3",""]);
+[["国际台（英语）","ABC News Radio","https://streaming.abc-cdn.net.au/audio/hls/newsradio.m3u8",""],
+ ["国际台（英语）","Al Jazeera English（音频）","https://live-hls-audio-web-aje.getaj.net/VOICE-AJE/01.m3u8",""],
+ ["国际台（英语）","BBC World Service","http://stream.live.vc.bbcmedia.co.uk/bbc_world_service",""],
+ ["国际台（英语）","BBC World Service（HLS）","https://as-hls-ww-live.akamaized.net/pool_87948813/live/ww/bbc_world_service/bbc_world_service.isml/bbc_world_service-audio%3d96000.norewind.m3u8",""],
+ ["国际台（英语）","CGTN Radio","https://sk.cri.cn/am846.m3u8",""],
+ ["国际台（英语）","Deutsche Welle（电视直播）","https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8","视频流"],
+ ["国际台（英语）","Radio Thailand FM88","https://cdn-edge.iiptvcdn.com/radio_edge/791e-8878-8b24-1f55-9b23/playlist.m3u8",""],
+ ["国际台（英语）","RFI English","https://rfienanglais64k.ice.infomaniak.ch/rfienanglais-64.mp3",""],
+ ["国际台（英语）","RNZ Pacific（RNZI）","https://stream-ice.radionz.co.nz/international.mp3",""],
+ ["国际台（英语）","VOV World（24×7 英语）","https://audio-lss.vov.vn/live/vov24_7.m3u8",""]].forEach(r=>STREAMS.push(r));
+/* 港台：RTHK 各台（地址形如 <host>-live.akamaized.net/hls/live/<id>/<name>/master.m3u8） */
+[["RTHK 香港电台 第一台","rthkradio1","2035313","radio1","粤语"],
+ ["RTHK 香港电台 第二台","rthkradio2","2040078","radio2","粤语"],
+ ["RTHK 香港电台 第三台","rthkradio3","2040079","radio3","英语"],
+ ["RTHK 香港电台 第四台","rthkradio4","2040080","radio4","古典音乐"],
+ ["RTHK 香港电台 第五台","rthkradio5","2040081","radio5","粤语"],
+ ["RTHK 香港电台 普通话台","rthkradiopth","2040082","radiopth","普通话"],
+ ["RTHK 转播 香港之声","rthkradiocnrhk","2046111","radiocnrhk",""],
+ ["RTHK 转播 大湾区之声","rthkradiocmgrgb","2046112","radiocmgrgb",""]
+].forEach(([n,h,id,p,x])=>
+  STREAMS.push(["港台地区", n, `https://${h}-live.akamaized.net/hls/live/${id}/${p}/master.m3u8`, x]));
+[["香港 渔业广播电台","https://stream.rcs.revma.com/mk0c5vq122hvv",""],
+ ["新加坡 883 JIA","https://playerservices.streamtheworld.com/api/livestream-redirect/883JIAAAC.aac",""],
+ ["新加坡 Capital 958 城市频道","https://playerservices.streamtheworld.com/api/livestream-redirect/CAPITAL958FMAAC.aac",""],
+ ["新加坡 YES 933","https://playerservices.streamtheworld.com/api/livestream-redirect/YES933AAC.aac",""],
+ ["新加坡 LOVE 972","https://playerservices.streamtheworld.com/api/livestream-redirect/LOVE972FMAAC.aac",""]
+].forEach(([n,u,x])=>STREAMS.push(["港台地区", n, u, x]));
+
+/* 串流名 → 条目（机构卡展开时按名字取） */
+const ST_BY_NAME = new Map(STREAMS.map(s=>[s[1], s]));
+/* 机构卡 → 串流：EiBi 台名（含 .DIGITAL 变体）对齐上面清单；对不上的台一律不挂，只在下方清单里 */
+const ORG_MAP = [
+  ["China Radio Int",      ["CRI 华语环球","环球资讯广播 CRI News Radio","CRI 世界华声（粤客闽潮·海峡飞虹）","南海之声","南海之声（备用）"]],
+  ["CGTN Radio",           ["CGTN Radio"]],
+  ["^BBC$",                ["BBC World Service","BBC World Service（HLS）"]],
+  ["KBS",                  ["KBS WORLD Radio 韩国国际广播"]],
+  ["NHK Radio Japan",      ["NHK WORLD-JAPAN 日本国际传媒","NHK 卫星串流（Encompass 左声道）","NHK 卫星串流（Encompass 右声道）"]],
+  ["Radio France",         ["RFI 法国国际广播 华语","RFI 华语 0600 节目","RFI 华语 1900 节目","RFI English"]],
+  ["Radio Romania",        ["RRI 罗马尼亚国际广播","RRI 罗马尼亚国际广播（备用）","RRI 罗马尼亚国际广播（VLC 用）"]],
+  ["Voice of Korea KCBS",  ["朝鲜中央广播 KCBS"]],
+  ["Voice of Korea",       ["朝鲜之声 VOK"]],
+  ["Radio Vaticana",       ["梵蒂冈广播电台 中文","梵蒂冈广播电台 中文（直连）"]],
+  ["Voice of Vietnam",     ["越南之声 VOV5","VOV World（24×7 英语）"]],
+  ["Voice of Turkey",      ["TRT 土耳其之声"]],
+  ["Voice of Indonesia",   ["印度尼西亚之声 VOI"]],
+  ["Voice of Mongolia",    ["蒙古之声 VOM"]],
+  ["RNZ Pacific",          ["RNZ Pacific（RNZI）"]],
+];
+function orgStream(name){
+  for(const [pat, list] of ORG_MAP) if(new RegExp(pat).test(name)) return list;
+  return [];
+}
+
+function stFmt(u){
+  if(/\.m3u8(\?|$)/i.test(u)) return "m3u8";
+  if(/\.m3u(\?|$)/i.test(u))  return "m3u";
+  if(/\.mp3(\?|$)/i.test(u))  return "mp3";
+  if(/\.aac(\?|$)/i.test(u))  return "aac";
+  return "直连";
+}
+function stPlayable(u){
+  const f = stFmt(u);
+  if(f === "m3u8" || f === "m3u") return false;                        // HLS/播放列表，浏览器不认
+  if(location.protocol === "https:" && u.startsWith("http:")) return false;   // 混合内容会被拦
+  return true;
+}
+function renderStream(){
+  const kw = ($("#st_kw").value || "").trim().toLowerCase();
+  const g  = $("#st_grp").value;
+  const rows = STREAMS.filter(s => (!g || s[0] === g) &&
+    (!kw || (s[0] + " " + s[1] + " " + s[3] + " " + s[2]).toLowerCase().includes(kw)));
+  $("#stStat").textContent = rows.length ? `共 ${rows.length} 条` : "";
+  $("#tbStream tbody").innerHTML = rows.map(([g0,n,u,x]) => `
+    <tr><td class="mut">${esc(g0)}</td><td>${esc(n)}</td>
+      <td><div class="src" style="word-break:break-all"><span class="tag">${stFmt(u)}</span>
+        <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></div>
+        ${stPlayable(u) ? `<mdui-button variant="tonal" dense data-play="${esc(u)}" data-name="${esc(n)}">试听</mdui-button>` : ""}</td>
+      <td class="mut">${esc(x)}</td></tr>`).join("");
+}
+function playStream(u, name){
+  const a = $("#stAudio");
+  if(a.dataset.src === u && !a.paused){ a.pause(); $("#stNow").textContent = "已暂停：" + name; return; }
+  $("#stPlayer").hidden = false;
+  a.dataset.src = u;
+  $("#stNow").textContent = "正在播放：" + name;
+  a.src = u;
+  a.play().catch(()=>{ $("#stNow").textContent = "播放失败（格式或网络限制），可点串流链接用播放器收听：" + name; });
+}
+
+function renderAll(){
+  if(S.tab==="eibi") renderEibi();
+  else if(S.tab==="domestic") renderDomestic();
+  else if(S.tab==="local") renderLocal();
+  else if(S.tab==="dtmb") renderDtmb();
+  else if(S.tab==="nrta") renderNrta();
+  else if(S.tab==="stations"){ renderStations(); renderStream(); }
+  else renderAbout();
+}
+
+/* ---------- 频率 × 时间 交互图（短波总表，随筛选联动） ---------- */
+const PAD = {l:60, r:14, t:26, b:40};
+const PAL = ["#2563eb","#0d9488","#d97706","#dc2626","#7c3aed","#0891b2","#db2777","#65a30d","#a16207","#6b7280"];
+const F11 = '11px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+function cssv(n){ try{ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }catch(e){ return ""; } }
+const fmtHM = m => { if(m === 1440) return "24:00";
+  const v=((m%1440)+1440)%1440;
+  return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0"); };
+function tzSegs(t, off){            // 时段字符串 → 换算后的 [[s,e],…]（分钟，跨午夜拆两段）
+  const m = (t||"").match(/^(\d{2})(\d{2})-(\d{2})(\d{2})$/);
+  if(!m) return null;               // irr / 2400+ / 非常规 → 无法定位
+  if(m[1]==="0"&&m[2]==="0"&&m[3]==="2"&&m[4]==="0") return [[0,1440]];
+  const norm = x => ((x%1440)+1440)%1440;
+  const s = norm(+m[1]*60 + +m[2] + off), e = norm(+m[3]*60 + +m[4] + off);
+  if(s === e) return [[0,1440]];
+  return e > s ? [[s,e]] : [[s,1440],[0,e]];
+}
+const bandIdx = name => { const i = BANDS.findIndex(b=>b[1]===name); return i<0 ? 999 : i; };
+function regionKeyOf(r){            // 归到「目标区」的某一区（先目标码、后语言），都不是 → 其他
+  for(const R of REGIONS) if(R[0] && R[2].includes(r.tgt)) return R[1];
+  for(const R of REGIONS) if(R[0] && r.lang.split(",").some(p=>R[3].includes(p))) return R[1];
+  return "其他";
+}
+function regionIdOf(label){
+  const R = REGIONS.find(r=>r[0] && r[1]===label); return R ? R[0] : "";
+}
+const GRAY = "#9aa2ad";                               // 星期码无法判定的行 → 灰条
+function stationColor(s){                             // 台名 → 稳定色相（551 个台，用调色板排不下）
+  let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+  return `hsl(${h%360} 58% 56%)`;
+}
+const DAY_PROBE = {mins:0, wd:1, dom:1, mon:1, yr:2024};
+const badDays = c => dayOn(c||"", DAY_PROBE) === null; // irr/alt/spur/LSB/USB → null
+const chartKeyOf = r => CS.color==="station" ? r.station
+  : CS.color==="band" ? r.band
+  : CS.color==="lang" ? (r.lang.split(",")[0] || "—") : regionKeyOf(r);
+const chartLabelOf = k => CS.color==="lang" ? (DATA.eibi.codes.lng[k] || k) : k;
+function chartFit(){
+  const it = CS.items;
+  if(!it.length){ CS.x0=0; CS.x1=1000; }
+  else{
+    let a=Infinity, b=-Infinity;
+    for(const x of it){ if(x.r.khz<a) a=x.r.khz; if(x.r.khz>b) b=x.r.khz; }
+    const pad = (b-a)*0.03 + 5;
+    CS.x0 = Math.max(0, a-pad); CS.x1 = b+pad;   // 频率下界不为负
+  }
+  CS.y0 = 0; CS.y1 = 1440;
+}
+function clampView(){                 // 视图永远限制在数据范围里：频率缩不出数据宽度、平移不出界；时间锁 00:00–24:00
+  if(CS.x0 == null) return;
+  if(CS.items.length && isFinite(CS.kmin)){
+    const pad = Math.max((CS.kmax-CS.kmin)*0.03, 5);
+    const lo = Math.max(0, CS.kmin - pad), hi = CS.kmax + pad;
+    const s = CS.x1 - CS.x0;
+    if(s >= hi-lo){ CS.x0 = lo; CS.x1 = hi; }
+    else{
+      if(CS.x0 < lo){ CS.x0 = lo; CS.x1 = lo + s; }
+      if(CS.x1 > hi){ CS.x1 = hi; CS.x0 = hi - s; }
+    }
+  }
+  CS.y0 = Math.max(0, CS.y0); CS.y1 = Math.min(1440, CS.y1);
+  if(CS.y1 - CS.y0 < 20){
+    const c = (CS.y0 + CS.y1)/2;
+    CS.y0 = Math.max(0, c-10); CS.y1 = Math.min(1440, c+10);
+  }
+}
+function niceTicks(x0, x1, target){
+  const raw = (x1-x0)/Math.max(1,target);
+  const steps = [1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,50000];
+  const st = steps.find(s=>s>=raw) || steps[steps.length-1];
+  const out = [];
+  for(let v=Math.ceil(x0/st)*st; v<=x1; v+=st) out.push(v);
+  return out;
+}
+function chartTipText(seg){
+  const r = seg.it.r;
+  const tzL = $("#f_tz").value==="utc" ? "UTC" : (TZ_NAME || "本地时间");
+  let s = `${r.khz} kHz · ${r.band}\n${toTZ(r.time, CS.off)}（${tzL}）`;
+  s += `\n${r.days||"每天"} · ${dispName(r.station)}` +
+       (r.station === dispName(r.station) ? "" : `（${r.station}）`);
+  if(seg.it.bad) s += `\n注意 · 星期码「${r.days}」无法判定（图中画成灰条）`;
+  s += `\n语言 ${r.langZ} · 目标 ${r.tgtZ||"—"} · ITU ${r.ituZ}`;
+  if(r.remZ) s += `\n发射站 ${r.remZ}`;
+  if(r.xn) s += `\n${r.xn.txt}`;
+  if(/irr|alt|spur/i.test(r.days||"")) s += `\n（该台日程为非常规，图上按时段规则画出）`;
+  return s;
+}
+function chartTipShow(seg, ev){
+  const tip = $("#cTip"), wrap = $("#chartWrap");
+  if(!seg){ if(!CS.pin) tip.style.display="none"; return; }
+  tip.textContent = chartTipText(seg);
+  tip.style.display = "block";
+  const r = wrap.getBoundingClientRect();
+  let ax, ay;
+  if(CS.pin){ ax = seg.x1 + 6; ay = seg.y0; }        // 钉住：贴着色块定位，鼠标移开也不消失
+  else { ax = ev.clientX - r.left + 14; ay = ev.clientY - r.top + 14; }
+  if(ax + tip.offsetWidth > wrap.clientWidth - 4)
+    ax = CS.pin ? seg.x0 - tip.offsetWidth - 6 : ax - tip.offsetWidth - 28;
+  if(ay + tip.offsetHeight > wrap.clientHeight)
+    ay = Math.max(0, CS.pin ? seg.y1 - tip.offsetHeight : ay - tip.offsetHeight - 28);
+  tip.style.left = Math.max(0, ax) + "px"; tip.style.top = ay + "px";
+}
+const COARSE = (()=>{ try{ return matchMedia("(pointer:coarse)").matches; }catch(e){ return false; } })();  // 触屏：加粗色块、放宽命中
+function chartHit(mx, my){
+  const T = COARSE ? 7 : 0;                          // 手指点按的容差
+  for(let i=CS.segs.length-1; i>=0; i--){ const s = CS.segs[i];
+    if(mx>=s.x0-T && mx<=s.x1+T && my>=s.y0-T && my<=s.y1+T) return s; }
+  return null;
+}
+function drawChart(){
+  if(!CS.on) return;
+  const wrap = $("#chartWrap"), cv = $("#chart");
+  const W = wrap.clientWidth; if(!W) return;
+  const H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+  if(cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  }
+  const g = cv.getContext("2d");
+  g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const cLine=cssv("--line")||"#e3e6ea", cMut=cssv("--mut")||"#6b7280",
+        cAcc=cssv("--acc")||"#2563eb";
+  const off = $("#f_tz").value==="utc" ? 0 : TZ_OFF;   // 与表格同口径
+  CS.off = off;
+  /* ---- 数据（随筛选联动） ---- */
+  const rows = eibiFiltered();
+  let skipF=0, skipT=0; const items=[]; const cnt=new Map();
+  let kmin=Infinity, kmax=-Infinity;
+  for(const r of rows){
+    if(r.khz==null){ skipF++; continue; }
+    const segs = tzSegs(r.time, off);
+    if(!segs){ skipT++; continue; }
+    if(r.khz<kmin) kmin=r.khz;
+    if(r.khz>kmax) kmax=r.khz;
+    items.push({r, segs, bad:badDays(r.days), k:r.khz+"|"+r.station+"|"+r.time+"|"+r.days});
+    const key = chartKeyOf(r); cnt.set(key, (cnt.get(key)||0)+1);
+  }
+  CS.items = items; CS.n = items.length; CS.skipF=skipF; CS.skipT=skipT;
+  CS.kmin = kmin; CS.kmax = kmax;
+  if(!CS.manual || CS.x0==null) chartFit();
+  else if(items.length && (CS.x1 < kmin || CS.x0 > kmax)){   // 视图已不覆盖任何数据（筛选变了）→ 自动复位
+    CS.manual = false; chartFit();
+  }
+  clampView();                                 // 限制在数据范围内（频率 + 时间）
+  if(CS.pin && !items.some(it=>it.k===CS.pin)){ CS.pin=null; $("#cTip").style.display="none"; }
+  /* ---- 配色 + 图例 ---- */
+  const badN = items.reduce((s,it)=>s+(it.bad?1:0), 0);
+  let col = new Map(), tg = [];
+  if(CS.color==="station"){                          // 电台：按台名取色，全部列出（不折叠成“…等 N 个”）
+    const arr = [...cnt.entries()].sort((a,b)=>b[1]-a[1]);
+    tg = arr.map(([k,n])=>[dispName(k), stationColor(k), n, k]);
+  }else{
+    let keys;
+    if(CS.color==="band") keys=[...cnt.keys()].sort((a,b)=>bandIdx(a)-bandIdx(b));
+    else if(CS.color==="lang") keys=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+    else keys=[...cnt.keys()].sort((a,b)=>cnt.get(b)-cnt.get(a));
+    keys.forEach((k,i)=>col.set(k, PAL[i%PAL.length]));
+    const valOf = k => CS.color==="band" ? k : CS.color==="lang" ? k : regionIdOf(k);
+    tg = keys.map(k=>[chartLabelOf(k), col.get(k), cnt.get(k)||0, valOf(k)]);
+  }
+  if(badN) tg.push(["非常规日程（星期码无法判定）", GRAY, badN, ""]);   // 灰条组
+  CS.tg = tg;
+  const colorFor = it => it.bad ? GRAY
+    : CS.color==="station" ? stationColor(it.r.station)
+    : (col.get(chartKeyOf(it.r)) || "#888");
+  $("#chartLegend").innerHTML = CS.tg.map(([lab,c,n,v])=>
+    `<span${v?` data-v="${esc(v)}" style="cursor:pointer" title="点击按此筛选表格"`:""}>` +
+    `<i style="background:${c}"></i>${esc(lab)} <span class="mut">${n}</span></span>`).join("");
+  $("#cStat").textContent =
+    `画出 ${items.length} / ${rows.length} 行（跳过：无频率 ${skipF} · 时段非常规 ${skipT}）` +
+    ` · 视图 ${Math.round(CS.x0)}–${Math.round(CS.x1)} kHz × ${fmtHM(CS.y0)}–${fmtHM(CS.y1)}`;
+  /* ---- 几何 ---- */
+  const plotW=W-PAD.l-PAD.r, plotH=H-PAD.t-PAD.b;
+  const X=k=>PAD.l+(k-CS.x0)/(CS.x1-CS.x0)*plotW;
+  const Y=m=>PAD.t+(m-CS.y0)/(CS.y1-CS.y0)*plotH;
+  const iX=p=>CS.x0+(p-PAD.l)/plotW*(CS.x1-CS.x0);
+  const iY=p=>CS.y0+(p-PAD.t)/plotH*(CS.y1-CS.y0);
+  CS.geo={X,Y,iX,iY,plotW,plotH,W,H};
+  g.font=F11;
+  /* 波段分隔 + 顶部波段名（分隔线只记位置，画完色块再描，否则被盖住） */
+  const bandLines = [];
+  let prev=0;
+  for(const [lim,name] of BANDS){
+    const xa=X(prev), xb=X(lim);
+    if(xb>=0 && xa<=W && xb>xa){
+      if(prev>CS.x0 && prev<CS.x1) bandLines.push(xa);
+      const w=Math.min(xb,W-PAD.r)-Math.max(xa,PAD.l);
+      if(w>54){ g.fillStyle=cMut; g.textAlign="center"; g.textBaseline="top";
+        g.fillText(name, (Math.max(xa,PAD.l)+Math.min(xb,W-PAD.r))/2, PAD.t-17); }
+    }
+    prev=lim;
+  }
+  /* 时间横线 + 刻度 */
+  const span=CS.y1-CS.y0;
+  const ystep = span>1000?120 : span>480?60 : span>240?30 : span>90?15 : span>40?5 : 2;
+  g.textAlign="right"; g.textBaseline="middle";
+  for(let m=Math.ceil(CS.y0/ystep)*ystep; m<=CS.y1; m+=ystep){
+    const y=Y(m);
+    g.strokeStyle=cLine; g.globalAlpha=.75;
+    g.beginPath(); g.moveTo(PAD.l,y); g.lineTo(W-PAD.r,y); g.stroke(); g.globalAlpha=1;
+    g.fillStyle=cMut; g.fillText(fmtHM(m), PAD.l-7, y);
+  }
+  /* 频率刻度 */
+  g.textAlign="center"; g.textBaseline="top";
+  niceTicks(CS.x0, CS.x1, Math.max(3, Math.floor(plotW/90))).forEach(v=>{
+    const x=X(v);
+    g.strokeStyle=cLine; g.globalAlpha=.75;
+    g.beginPath(); g.moveTo(x,H-PAD.b); g.lineTo(x,H-PAD.b+4); g.stroke(); g.globalAlpha=1;
+    g.fillStyle=cMut; g.fillText(String(v), x, H-PAD.b+7);
+  });
+  g.strokeStyle=cLine; g.strokeRect(PAD.l, PAD.t, plotW, plotH);
+  /* 色块：全天行打底（淡），其余正常 */
+  const pxPerK = plotW/(CS.x1-CS.x0);
+  const bw = Math.max(COARSE ? 5 : 2, Math.min(14, pxPerK*6));   // 触屏加粗，好点
+  const full=[], part=[];
+  for(const it of items) for(const sg of it.segs)
+    (sg[1]-sg[0] >= 1439 ? full : part).push([it, sg[0], sg[1]]);
+  part.sort((a,b)=>(a[0].bad?1:0)-(b[0].bad?1:0));   // 灰条最后画，压在彩色之上才看得见
+  full.sort((a,b)=>(a[0].bad?1:0)-(b[0].bad?1:0));
+  CS.segs=[];
+  const paint = (arr, alpha)=>{
+    g.globalAlpha = alpha;
+    for(const [it,s,e] of arr){
+      const x=X(it.r.khz)-bw/2, y0=Y(Math.max(s,CS.y0)), y1=Y(Math.min(e,CS.y1));
+      if(x>W || x+bw<0 || y1<=y0) continue;
+      g.fillStyle = colorFor(it);
+      g.fillRect(x, y0, bw, y1-y0);
+      CS.segs.push({x0:x, y0, x1:x+bw, y1, it});
+    }
+    g.globalAlpha = 1;
+  };
+  paint(full, .5); paint(part, .82);
+  /* 波段分隔线：画在色块之上（中性灰，深浅色主题都看得见） */
+  g.save(); g.strokeStyle="rgba(138,145,155,.55)"; g.setLineDash([3,3]);
+  g.beginPath();
+  bandLines.forEach(x=>{ g.moveTo(x, PAD.t); g.lineTo(x, H-PAD.b); });
+  g.stroke(); g.restore();
+  /* 当前时刻线（文字加底衬，免得被色块吃掉对比） */
+  const nm = nowUTC().mins + off;
+  if(nm>=CS.y0 && nm<=CS.y1){
+    const y=Y(nm);
+    g.save(); g.strokeStyle=cAcc; g.setLineDash([5,4]); g.lineWidth=1.5;
+    g.beginPath(); g.moveTo(PAD.l,y); g.lineTo(W-PAD.r,y); g.stroke(); g.restore();
+    const lbl = "现在 "+fmtHM(nm);
+    g.font=F11; const tw=g.measureText(lbl).width;
+    const lx=W-PAD.r-6-tw-10, ly=Math.max(PAD.t+1, y-20);
+    g.fillStyle=cssv("--card")||"#fff"; g.globalAlpha=.9;
+    g.fillRect(lx, ly, tw+10, 16); g.globalAlpha=1;
+    g.strokeStyle=cAcc; g.lineWidth=1; g.strokeRect(lx+.5, ly+.5, tw+10, 16);
+    g.fillStyle=cAcc; g.textAlign="left"; g.textBaseline="middle";
+    g.fillText(lbl, lx+5, ly+8);
+  }
+  /* 钉住 / 悬停高亮 */
+  if(CS.pin){
+    g.save(); g.strokeStyle="#fff"; g.lineWidth=2;
+    CS.segs.filter(s=>s.it.k===CS.pin).forEach(s=>g.strokeRect(s.x0-.5, s.y0-1, s.x1-s.x0+1, s.y1-s.y0+2));
+    g.restore();
+  }
+  /* 空态提示 */
+  if(!items.length){
+    g.fillStyle=cMut; g.textAlign="center"; g.textBaseline="middle";
+    g.font=F11; g.fillText("没有匹配的条目", PAD.l+plotW/2, PAD.t+plotH/2);
+  }
+  /* 轴标题 */
+  g.fillStyle=cMut; g.textAlign="center"; g.textBaseline="bottom";
+  g.fillText("频率 (kHz)", PAD.l+plotW/2, H-4);
+  g.save(); g.translate(13, PAD.t+plotH/2); g.rotate(-Math.PI/2);
+  g.textAlign="center"; g.textBaseline="top";
+  g.fillText("时段（"+($("#f_tz").value==="utc"?"UTC":(TZ_NAME||"本地时间"))+"）", 0, 0);
+  g.restore();
+}
+/* ---- 交互 ---- */
+function zoomX(f, cx){                 // 只缩放频率轴（触屏按钮用；绕 cx 像素点，缺省绘图区中心）
+  if(!CS.geo) return;
+  const {plotW} = CS.geo;
+  cx = cx==null ? PAD.l + plotW/2 : cx;
+  const mx = CS.geo.iX(cx);
+  CS.x0 = mx-(mx-CS.x0)*f; CS.x1 = mx+(CS.x1-mx)*f;
+  if(CS.x1-CS.x0 < 1){ CS.x0 = mx-0.5; CS.x1 = mx+0.5; }
+  if(CS.x1-CS.x0 > 200000){ CS.x0 = mx-100000; CS.x1 = mx+100000; }
+  CS.manual = true; drawChart();
+}
+let CDrag = null;
+const CPTS = new Map();                // 触屏多指：id → {x,y}
+let CPINCH = null;
+function chartEvents(){
+  const cv = $("#chart");
+  const pos = e => { const r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  const pinchStart = () => {
+    const [a,b] = [...CPTS.values()];
+    CPINCH = {d: Math.hypot(a.x-b.x, a.y-b.y) || 1, cx:(a.x+b.x)/2, cy:(a.y+b.y)/2,
+              x0:CS.x0, x1:CS.x1, y0:CS.y0, y1:CS.y1};
+  };
+  cv.addEventListener("pointerdown", e=>{
+    if(!CS.geo) return;
+    const [mx,my] = pos(e);
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    CPTS.set(e.pointerId, {x:mx, y:my});
+    if(CPTS.size === 2){ CDrag = null; pinchStart(); return; }   // 双指 → 缩放，取消拖动
+    if(CPTS.size > 2) return;
+    CDrag = {x:mx, y:my, x0:CS.x0, x1:CS.x1, y0:CS.y0, y1:CS.y1, moved:false};
+  });
+  cv.addEventListener("pointermove", e=>{
+    if(!CS.geo) return;
+    const [mx,my] = pos(e);
+    if(CPTS.has(e.pointerId)) CPTS.set(e.pointerId, {x:mx, y:my});
+    if(CPTS.size >= 2 && CPINCH){                       // 双指捏合 = 同步缩放两轴
+      const [a,b] = [...CPTS.values()];
+      const f = CPINCH.d / (Math.hypot(a.x-b.x, a.y-b.y) || 1);   // 张开=放大（视图范围变小）
+      const ix = CS.geo.iX(CPINCH.cx), iy = CS.geo.iY(CPINCH.cy);
+      CS.x0 = ix-(ix-CPINCH.x0)*f; CS.x1 = ix+(CPINCH.x1-ix)*f;
+      CS.y0 = iy-(iy-CPINCH.y0)*f; CS.y1 = iy+(CPINCH.y1-iy)*f;
+      if(CS.x1-CS.x0 < 1){ CS.x0 = ix-0.5; CS.x1 = ix+0.5; }
+      CS.y0 = Math.max(-30, CS.y0); CS.y1 = Math.min(1470, CS.y1);
+      if(CS.y1-CS.y0 < 20){ CS.y0 = iy-10; CS.y1 = iy+10; }
+      CS.manual = true; drawChart(); $("#cTip").style.display = "none";
+      return;
+    }
+    if(CDrag){
+      const dx=mx-CDrag.x, dy=my-CDrag.y;
+      if(Math.abs(dx)+Math.abs(dy)>3){ CDrag.moved=true; }
+      if(CDrag.moved){
+        const {plotW,plotH}=CS.geo;
+        const dk=dx/plotW*(CDrag.x1-CDrag.x0), dm=dy/plotH*(CDrag.y1-CDrag.y0);
+        CS.x0=CDrag.x0-dk; CS.x1=CDrag.x1-dk; CS.y0=CDrag.y0-dm; CS.y1=CDrag.y1-dm;
+        CS.manual=true; drawChart(); $("#cTip").style.display="none";
+      }
+      return;
+    }
+    if(CS.pin){                                  // 钉住中：提示始终钉在原块上，不被鼠标带跑
+      const p = CS.segs.find(s=>s.it.k===CS.pin);
+      if(p) chartTipShow(p, e);
+      return;
+    }
+    chartTipShow(chartHit(mx,my), e);
+  });
+  cv.addEventListener("pointerup", e=>{
+    const wasPinch = !!CPINCH;
+    CPTS.delete(e.pointerId);
+    if(CPTS.size < 2) CPINCH = null;
+    const drag = CDrag; CDrag = null;
+    if(wasPinch || CPTS.size) return;      // 捏合收尾 / 还有手指按着 → 不当点击
+    if(!drag || drag.moved || !CS.geo) return;
+    const [mx,my] = pos(e);
+    const seg = chartHit(mx,my);
+    CS.pin = (!seg || (CS.pin && seg.it.k===CS.pin)) ? null : seg.it.k;
+    drawChart();
+    chartTipShow(CS.pin ? CS.segs.find(s=>s.it.k===CS.pin) : null, e);
+  });
+  const dropPtr = e => {                    // 取消/移出：清指针状态，不触发点击
+    CPTS.delete(e.pointerId);
+    if(CPTS.size < 2) CPINCH = null;
+    if(!CPTS.size) CDrag = null;
+  };
+  cv.addEventListener("pointercancel", dropPtr);
+  cv.addEventListener("pointerleave", e=>{ dropPtr(e); if(!CS.pin) $("#cTip").style.display="none"; });
+  cv.addEventListener("dblclick", ()=>{ CS.manual=false; chartFit(); drawChart(); });
+  cv.addEventListener("wheel", e=>{
+    if(!CS.geo) return;
+    e.preventDefault();
+    const [mx,my]=pos(e), f = e.deltaY>0 ? 1.3 : 1/1.3;
+    if(e.shiftKey){                                   // Shift+滚轮 = 缩放时间轴
+      const my0=CS.geo.iY(my);
+      CS.y0 = Math.max(-30, my0-(my0-CS.y0)*f);
+      CS.y1 = Math.min(1470, my0+(CS.y1-my0)*f);
+      if(CS.y1-CS.y0 < 20){ CS.y0 = my0-10; CS.y1 = my0+10; }
+    }else{                                            // 滚轮 = 缩放频率轴
+      const mx0=CS.geo.iX(mx);
+      CS.x0 = mx0-(mx0-CS.x0)*f; CS.x1 = mx0+(CS.x1-mx0)*f;
+      if(CS.x1-CS.x0 < 1){ CS.x0=mx0-0.5; CS.x1=mx0+0.5; }
+      if(CS.x1-CS.x0 > 200000){ CS.x0=mx0-100000; CS.x1=mx0+100000; }
+    }
+    CS.manual=true; drawChart();
+    if(CS.pin){ const s=CS.segs.find(x=>x.it.k===CS.pin); chartTipShow(s||null, e); }
+    else chartTipShow(null, e);
+  }, {passive:false});
+  window.addEventListener("keydown", e=>{
+    if(e.key==="Escape" && CS.pin){ CS.pin=null; drawChart(); $("#cTip").style.display="none"; }
+  });
+  $("#chartLegend").addEventListener("click", e=>{
+    const t = e.target.closest("[data-v]"); if(!t) return;
+    const sel = CS.color==="band" ? "#f_band" : CS.color==="lang" ? "#f_lng"
+              : CS.color==="region" ? "#g_country" : "#f_kw";   // 电台 → 关键词搜台名
+    $(sel).value = t.dataset.v;
+    $(sel).dispatchEvent(new Event(evOf($(sel))));
+  });
+  $("#c_color").addEventListener("change", ()=>{ CS.color=$("#c_color").value; drawChart(); });
+  $("#cReset").addEventListener("click", ()=>{ CS.manual=false; CS.pin=null; $("#cTip").style.display="none"; chartFit(); drawChart(); });
+  $("#zIn").addEventListener("click", ()=>zoomX(1/1.4));
+  $("#zOut").addEventListener("click", ()=>zoomX(1.4));
+  $("#cToggle").addEventListener("click", chartToggle);
+  try{ new ResizeObserver(()=>{ if(CS.on) drawChart(); }).observe($("#chartWrap")); }catch(err){}
+}
+function chartToggle(){
+  CS.on = !CS.on;
+  setToggle($("#cToggle"), CS.on);
+  $("#chartPanel").hidden = !CS.on;
+  $("#tblPanel").hidden = CS.on;
+  $("#pagerBar").hidden = CS.on;
+  if(CS.on) drawChart(); else $("#cTip").style.display="none";
+}
+
+/* ---------- 事件 ----------
+   mdui 组件的事件与原生不同：select / checkbox / radio-group 发 `change`，
+   text-field 发 `input`。绑错事件不会报错，只会"改了没反应"。 */
+const evOf = el => /^(MDUI-SELECT|MDUI-CHECKBOX|MDUI-RADIO-GROUP|MDUI-SEGMENTED-BUTTON-GROUP)$/
+  .test(el.tagName) ? "change" : "input";
+function on(sel, fn){ const el = $(sel); if(el) el.addEventListener(evOf(el), fn); }
+/* 二态按钮：class「on」继续当逻辑开关用（eibiFiltered 读它），
+   同步把 variant 切成 filled/outlined 让它看得见选中态。 */
+function setToggle(el, on){
+  el.classList.toggle("on", on);
+  el.setAttribute("variant", on ? "filled" : "outlined");
+}
+
+/* 程序里改 value 不会发 change，这里用 value 比对当幂等保护，避免回环 */
+/* 给 mdui-tabs 赋 value 也会触发 change：这里只认「本组里真实存在的 tab」，
+   说明页（value 会被清空）与空值一律忽略，否则会拿空值去 showTab 反复崩。 */
+$("#navTop").addEventListener("change", ()=>{
+  const v = $("#navTop").value;
+  if(v && v !== S.grp && GROUPS[v]) showGrp(v);
+});
+$("#navSub").addEventListener("change", ()=>{
+  const v = $("#navSub").value;
+  if(!v || v === S.tab) return;
+  if(GROUPS[S.grp].some(([id])=>id===v)) showTab(v);
+});
+/* 顶栏信息按钮：在「说明与数据源」与刚才那个 tab 之间来回切 */
+$("#btnInfo").addEventListener("click", ()=>{
+  if(S.tab === "about") showTab(S.prev || GROUPS[S.grp][0][0]);
+  else { S.prev = S.tab; showTab("about"); }
+});
+$("#btnReset").onclick = resetEibi;
+buildNav();
+chartEvents();
+
+on("#f_kw", ()=>{S.page=1; renderEibi();});
+/* ---------- 在线收听：分组下拉、筛选、试听 ---------- */
+if($("#st_grp")){
+  const gs = [...new Set(STREAMS.map(s=>s[0]))];
+  $("#st_grp").innerHTML = `<mdui-menu-item value="">全部</mdui-menu-item>` +
+    gs.map(g=>`<mdui-menu-item value="${g}">${g}</mdui-menu-item>`).join("");
+  const p = $("#st_grp").updateComplete;
+  if(p) p.then(()=>{ const el = $("#st_grp"); if(el) el.value = ""; });
+}
+on("#st_kw", ()=>renderStream());
+on("#st_grp", ()=>renderStream());
+$("#tbStream").addEventListener("click", e=>{
+  const b = e.target.closest("[data-play]");
+  if(b) playStream(b.dataset.play, b.dataset.name);
+});
+$("#stAudio").addEventListener("error", ()=>{
+  if($("#stAudio").getAttribute("src")) $("#stNow").textContent =
+    "播放失败（格式、网络或防盗链限制），可点串流链接用播放器收听";
+});
+on("#f_band", ()=>{S.page=1; renderEibi();});
+on("#f_day", ()=>{S.page=1; renderEibi();});
+on("#f_tz", ()=>{ S.page=1; $("#s_tz").value = $("#f_tz").value; renderEibi(); renderStations(); });
+on("#f_now", ()=>{S.page=1; renderEibi();});
+on("#f_dom", ()=>{S.page=1; renderEibi();});
+on("#f_lng", ()=>{S.page=1; dropCountry(); renderEibi();});
+on("#g_country", onCountryChange);
+on("#f_soh", ()=>{ S.page=1; renderEibi(); });
+on("#f_jam", ()=>{ S.page=1; renderEibi(); });
+
+on("#d_kw", renderDomestic);
+on("#d_st", renderDomestic);
+on("#d_band", renderDomestic);
+on("#d_mw", renderDomestic);
+
+on("#l_kw", renderLocal);
+on("#l_hist", renderLocal);
+on("#l_prov", ()=>{cityOpts(); renderLocal();});
+on("#l_city", renderLocal);
+
+on("#t_prov", ()=>{ dtmbCityOpts(); renderDtmb(); });
+on("#t_city", renderDtmb);
+on("#t_kw", renderDtmb);
+
+on("#n_prov", renderNrta);
+on("#n_kw", renderNrta);
+on("#n_county", renderNrta);
+on("#s_tgt", ()=>{ orgOpts(); renderStations(); });
+on("#s_org", renderStations);
+on("#s_lng", renderStations);
+on("#s_kw", renderStations);
+/* 时间选择：f_tz（短波总表）与 s_tz（本 tab）是同一个状态的两个落点，改谁都同步另一个 */
+on("#s_tz", ()=>{
+  $("#f_tz").value = $("#s_tz").value;
+  S.page = 1; renderEibi(); renderStations();
+});
+
+/* FM / 中波表头排序 */
+[["#tbFm", ()=>S.fmSort, ()=>renderLocal()],
+ ["#tbMw", ()=>S.mwSort, ()=>renderLocal()]].forEach(([sel, get, render])=>{
+  document.querySelectorAll(sel+" th[data-sort]").forEach(th=>th.onclick=()=>{
+    const st = get(), k = th.dataset.sort;
+    if(st.k === k) st.asc = !st.asc; else { st.k = k; st.asc = true; }
+    render();
+  });
+});
+
+$("#pPrev").onclick = ()=>{S.page--; renderEibi();};
+$("#pNext").onclick = ()=>{S.page++; renderEibi();};
+$("#pSize").onchange = e=>{S.size = +e.target.value; S.page=1; renderEibi();};
+function resetEibi(){
+  ["#f_kw","#f_lng","#f_band","#f_day"].forEach(s=>$(s).value="");
+  ["#f_now"].forEach(s=>$(s).checked=false);
+  $("#f_soh").checked = false;
+  $("#f_jam").checked = false;
+  $("#g_country").value = "";
+  syncDomScope();
+  try{ localStorage.removeItem("rg_country"); }catch(e){}
+  S.page=1; S.sortKey=0; S.sortAsc=true; renderEibi();
+}
+document.querySelectorAll("#tbEibi th[data-sort]").forEach(th=>th.onclick=()=>{
+  const k = +th.dataset.sort;
+  if(S.sortKey===k) S.sortAsc = !S.sortAsc; else {S.sortKey=k; S.sortAsc=true;}
+  renderEibi();
+});
+/* 表头吸顶位置 = 页头实际高度（窄屏换行会变高） */
+function syncHH(){
+  /* 表头吸顶要让开站内 mdui 顶栏（原站量自己的 <header>，这里没有） */
+  const bar = document.querySelector("mdui-top-app-bar");
+  document.documentElement.style.setProperty("--hh",
+    ((bar && bar.offsetHeight) || 0) + "px");
+}
+window.addEventListener("resize", syncHH);
+syncHH();
+
+/* 站内 Base.astro 是 <script defer> 加载 mdui.global.js：内联脚本若立刻读写
+   组件属性，拿到的是还没升级的元素。等 DOMContentLoaded（defer 脚本已跑完）再启动。 */
+function boot(){
+  ensureTab(S.tab).then(renderAll).catch(showLoadErr);
+}
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", boot, {once:true});
+}else{ boot(); }
+
+</script>
+</body>
+</html>

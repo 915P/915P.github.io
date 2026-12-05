@@ -35,6 +35,7 @@ import '@mdui/icons/functions.js';
 import '@mdui/icons/account-tree.js';
 import '@mdui/icons/architecture.js';
 import '@mdui/icons/water-drop.js';
+import '@mdui/icons/podcasts.js';
 
 // 导航
 import '@mdui/icons/home.js';

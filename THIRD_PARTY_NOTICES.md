@@ -28,6 +28,9 @@ package metadata, not merely against claims in the local copies.
 | GPL-3.0 | Copyleft | Yes | Yes (keep license, state modifications, provide corresponding source) | Yes (modified versions and the work they are based on must stay GPL-3.0) |
 | CC BY-NC 4.0 | Content / data | **No** | Yes (credit, link license, state changes, no endorsement) | No, but NonCommercial |
 | CC BY-NC-SA 4.0 | Content | **No** | Yes (state whether modified) | Yes (ShareAlike + NonCommercial) |
+| EiBi terms (README §A statement, no SPDX id) | Data | Yes | Yes (link to the upstream list) | No |
+| 中文寻星 site notice (no SPDX id) | Data | Yes | Yes (site URL **and** the per-row contributor name) | No |
+| NRTA official publications (no SPDX id) | Data | Yes | Yes (cite the official URL) | No |
 
 ---
 
@@ -268,11 +271,16 @@ The file cannot be attributed, but testing shows it is **functionally required**
 
 ---
 
-## 7. Runtime external loading (currently none)
+## 7. Runtime external loading (one hot-linked image)
 
-**No component is loaded from a CDN at runtime today**: third-party assets are
-either vendored locally under `public/vendor/` or enter the build as npm
-dependencies. This section is kept to record what the old site did.
+**No script, stylesheet, font or data file is loaded from a CDN at runtime**:
+third-party code assets are either vendored locally under `public/vendor/` or enter
+the build as npm dependencies. The **single** runtime request to a third-party host
+is an `<img>` hot-link in the radio app — the hamqsl band-conditions picture, §21.5.
+It is an image element only (no script, no data), the app links back to the source
+site and shows the author's credit under it, and the picture simply disappears if
+the request fails. Every other third-party reference in that app is a plain
+hyperlink. The rest of this section records what the old site did.
 
 | Component | Old site | Current site |
 | --- | --- | --- |
@@ -961,3 +969,123 @@ at the repository root.
 > **Licensing boundary**: the [LICENSE](LICENSE) at the repository root covers this
 > site's own code only. It does **not** relicense the HCSU data (CC BY-NC 4.0),
 > chinese-calligraphy-dataset (Apache-2.0), OpenCC (BSD-3-Clause) or OpenCV (Apache-2.0).
+
+---
+
+## 21. Radio / TV channel & frequency app（广播电视频道频率表） ⚠️ **mixed provenance; one source is CC BY-NC-SA 4.0**
+
+- **Location**: `public/apps/radio/` — a self-contained single-file front end
+  (`index.html`) plus `icons.bundle.js`, with the data shards under
+  `public/data/radio/` (`intl.json`, `region.json`, `dtmb.json`). Registered in
+  `src/data/tools.ts` (slug `radio`, icon `podcasts`, `status: "app"`) and
+  `src/lib/icons.ts`.
+- **Origin**: the tool code — filtering, sorting, card views, the frequency×time chart,
+  the online-stream table — is original work written for this site and is covered by
+  the repository MIT license (Part 1). **The data is not**: five third-party sources
+  are registered in §21.1–§21.5 below.
+- **Served as static files**: like the other `public/apps/*` tools, this directory
+  bypasses the Astro pipeline (no bundler, no imports from `src/`); the app fetches
+  only its own three JSON shards.
+- **Icons**: `icons.bundle.js` is an esbuild bundle of `@mdui/icons` entry files
+  produced by `.icons-entry-radio.mjs` at the repository root — same terms as §0.1
+  (MIT, SVG path strings, no font file redistributed).
+
+### 21.1 EiBi shortwave schedules — author's own free-to-copy terms
+
+- **Upstream**: <http://www.eibispace.de/> — file `sked-b26.csv` (the B26 season
+  schedule) and the site's `readme.txt`, whose four code tables (language, country,
+  target area, transmitter site) build the app's translated columns.
+- **Terms, quoted verbatim from README §A "Conditions of use"**:
+  > All my frequency lists are free of cost, and any person is absolutely free to
+  > download, use, copy, or distribute these files or to use them within third-party
+  > software.
+- **Nature**: an author's permission statement rather than a standard license — no
+  SPDX identifier, no copyleft, no formal disclaimer. The permission explicitly
+  covers redistribution *within third-party software*, which is what shipping the
+  processed rows in `intl.json` is.
+- **Attribution**: the app's 说明页 links to the upstream and states
+  “Free to copy + distribute”. The upstream site is **not mirrored** — only the
+  processed rows and code look-ups are shipped.
+
+### 21.2 Xiaomage's Blog — frequency tables and the stream list, CC BY-NC-SA 4.0
+
+- **Sources**, all from [Xiaomage's Blog](https://blog.xmgspace.me):
+  1. B26 主流国际电台对华短波广播频率表 —
+     <https://blog.xmgspace.me/archives/international-shortwave-to-cn.html>
+     (open-markdown release linked from that page),
+  2. B26 中国境内国家级、省级电台短波广播频率表 —
+     <https://blog.xmgspace.me/archives/domestic-shortwave-radio-frequencies-in-china.html>,
+     whose header states **授权协议：署名-非商业性使用-相同方式共享 4.0 (CC BY-NC-SA 4.0)**,
+  3. *Shortwave DXing & Radio Listening* (the online-stream list behind 「在线收听」) —
+     <https://blog.xmgspace.me/swdx.html>, same license, carrying the site's note
+     「只要您标明转载自 Xiaomage's Blog，就可转载本文」.
+- **License**: **CC BY-NC-SA 4.0** — <https://creativecommons.org/licenses/by-nc-sa/4.0/>.
+- **What this site uses**: rows EiBi does not carry (merged into the short-wave master
+  table in EiBi's column format), per-frequency annotations shown in the 「Xiaomage 备注」
+  column, the domestic short-wave tab, and the stream list shown under 「在线收听」.
+- **Obligations (fulfilled)**:
+  - **Attribution** — every shard records it in `meta` (`source` / `download` /
+    `license`), and the app shows the source links plus the license on 说明页 and in
+    the 「在线收听」 block.
+  - **NonCommercial** — the site runs no ads, sells nothing, accepts no payment.
+    ⚠️ **If the site ever becomes commercial, this data must be removed.**
+  - **ShareAlike** — the merged/derived rows are redistributed **under the same
+    CC BY-NC-SA 4.0**; this file is the registry the root LICENSE requires for
+    third-party content.
+  - **State changes** — Xiaomage rows are reformatted into EiBi's columns, times
+    converted from Beijing to UTC, station names normalized and duplicate rows merged;
+    those changes are stated here.
+
+### 21.3 NRTA（国家广播电视总局）directories — official public data
+
+- **Sources**:
+  - 地级以上广播电视播出机构及频道频率名录 / 县级融媒体中心名录 —
+    <https://www.nrta.gov.cn/col/col69/index.html> (the app records `published`
+    2026-12-02 from that page);
+  - 2018 《经批准可使用频率频道表》 — the basis of the national FM/MW table
+    (recorded in `region.json` → `local._meta` as `经批准可使用频率频道表.zip`).
+- **Nature**: publications of factual regulatory records (station names, licence
+  holders, programme counts, assigned frequencies) issued by the regulator itself.
+  No separate license is asserted by the authority; the app cites the official URL and
+  labels them 「官方公开数据」. **If the authority asks for a record to be dropped,
+  drop it.**
+- **Staleness**: the 2018 assignment table is dated — individual frequencies and names
+  have changed since; the app says so on 说明页 instead of presenting it as current.
+
+### 21.4 中文寻星 · 地面数字电视参数表 — attribution required by the source site
+
+- **Upstream**: <http://dtmb.saoing.com/> — data snapshot dated 2026-12-05,
+  33,301 parameter rows across 332 cities (see `dtmb.json` → `meta`).
+- **The source site's own notice, quoted**: 「转载参数表，务必备注出处，包括但不限于
+  中文寻星地面数字电视参数表网址、提供参数的发烧友名字」.
+- **Obligations (fulfilled)**:
+  - **Credit the site** — `dtmb.saoing.com` is linked from the DTMB tab and from
+    说明页, and recorded in `meta.source` / `meta.license` of the shard.
+  - **Credit the individual contributors** — the app keeps the source table's
+    per-row 「来源」 column (the DTMB table's 10th column), so every parameter row still
+    names the hobbyist who supplied it.
+- Only the derived parameter table is shipped; the upstream HTML pages themselves are
+  not mirrored in this repository.
+
+### 21.5 hamqsl.com band-conditions image — hot-linked, credit retained
+
+- **Upstream**: <https://www.hamqsl.com/solar.html> · image
+  <https://www.hamqsl.com/solarbc.php>, by Paul L. Herrman (N0NBH).
+- **The site's stated terms, quoted**:
+  > This site is © Copyright Paul L Herrman 2004-2024, All Rights Reserved.
+  >
+  > REMINDER … I do not mind the use of any of this information on your sites, but
+  > you must leave the credit to all people (me and the others) intact.
+- **Obligations (fulfilled)**:
+  - **Hyperlink kept** — the picture is wrapped in
+    `<a href="https://www.hamqsl.com/solar.html" target="_blank">`.
+  - **Credit visible** — directly under it: 「图为 **hamqsl.com（N0NBH）实时生成** 的波段条件表」.
+  - **Nothing is copied** — the picture is requested at view time (`<img>` with
+    `referrerpolicy="no-referrer"`, hidden by `onerror` if unreachable); no copy is
+    stored in this repository and no other resource is requested from that host.
+- This is the only request the radio app makes to a third-party host at runtime (§7).
+
+> **Licensing boundary**: the [LICENSE](LICENSE) at the repository root covers this
+> site's own code only. It does **not** relicense the EiBi schedules (the author's own
+> free-to-copy terms), the Xiaomage data (CC BY-NC-SA 4.0), the NRTA publications,
+> the 中文寻星 parameter table, or the hamqsl image.

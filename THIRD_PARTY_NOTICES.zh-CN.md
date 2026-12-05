@@ -24,6 +24,9 @@
 | GPL-3.0 | 著佐权 | ✅ | ✅（保留许可、说明修改、提供对应源码） | 有（修改版及其所依据的作品须保持 GPL-3.0） |
 | CC BY-NC 4.0 | 内容 / 数据 | ❌ | ✅（署名、链接许可、注明修改、不暗示背书） | 无，但限非商业 |
 | CC BY-NC-SA 4.0 | 内容 | ❌ | ✅（需说明是否修改） | 有（相同方式共享 + 非商业） |
+| EiBi 条款（README §A 声明，无 SPDX 标识） | 数据 | ✅ | ✅（给出上游频率表链接） | 无 |
+| 中文寻星 站内公告（无 SPDX 标识） | 数据 | ✅ | ✅（站点地址**且**每行参数提供人署名） | 无 |
+| 总局公开出版物（无 SPDX 标识） | 数据 | ✅ | ✅（引用官方网址） | 无 |
 
 ---
 
@@ -217,10 +220,13 @@ translatewiki，采用 **CC BY 3.0**，不在 BSD-3-Clause 覆盖范围内。
 
 ---
 
-## 7. 运行时外部加载（当前无）
+## 7. 运行时外部加载（一张热链图片）
 
-当前**没有任何组件在运行时从 CDN 加载**：本站的第三方资源一律本地化分发到
-`public/vendor/`，或作为 npm 依赖进入构建产物。本节保留以记录旧站的做法。
+当前**没有任何脚本、样式表、字体或数据文件在运行时从 CDN 加载**：本站的第三方代码资源
+一律本地化分发到 `public/vendor/`，或作为 npm 依赖进入构建产物。唯一的运行时第三方请求，
+是电台应用里的一张 `<img>` 热链图 —— hamqsl 波段条件图（见 §21.5）：它只是一个图片元素
+（不含脚本、不取数据），页面保留了指向源站的超链接与作者署名，请求失败时该图直接消失。
+该应用其余的第三方引用都只是普通超链接。本节其余部分保留以记录旧站的做法。
 
 | 组件 | 旧站做法 | 当前做法 |
 | --- | --- | --- |
@@ -811,3 +817,103 @@ ffmpeg.wasm 的 `exec()` 只在 worker 本身死掉时才 reject；ffmpeg 自己
 > **不构成对以下内容的再许可**：HCSU 数据（CC BY-NC 4.0）、
 > chinese-calligraphy-dataset（Apache-2.0）、OpenCC（BSD-3-Clause）、
 > OpenCV（Apache-2.0）。
+
+---
+
+## 21. 广播电视频道频率表（电台应用） ⚠️ **来源混合；其中一个数据源为 CC BY-NC-SA 4.0**
+
+- **位置**：`public/apps/radio/` —— 单文件前端 `index.html` 加 `icons.bundle.js`，
+  数据分片在 `public/data/radio/`（`intl.json`、`region.json`、`dtmb.json`）。
+  在 `src/data/tools.ts`（slug `radio`、icon `podcasts`、`status: "app"`）与
+  `src/lib/icons.ts` 中登记。
+- **归属**：筛选、排序、卡片视图、频率×时间图、在线收听表等**界面与代码均为本站原创**，
+  受仓库根目录 MIT 许可（Part 1）约束；**数据不是**，五个第三方来源见 §21.1–§21.5。
+- **以静态文件形式分发**：与其它 `public/apps/*` 一样绕过 Astro 管线（无打包器、不 import
+  `src/`），运行时只请求本站自己的三个 JSON 分片。
+- **图标**：`icons.bundle.js` 由仓库根目录的 `.icons-entry-radio.mjs` 经 esbuild 打包
+  `@mdui/icons` 入口而成，条款同 §0.1（MIT、SVG 路径字符串、不重分发字体文件）。
+
+### 21.1 EiBi 短波时刻表 —— 作者自述「可自由复制分发」
+
+- **上游**：<http://www.eibispace.de/> —— 文件 `sked-b26.csv`（B26 季频率表）与同站
+  `readme.txt`（其四张码表：语言、国家、目标区、发射站，构成应用里的译文列）。
+- **条款，摘自 README §A「Conditions of use」原文**：
+  > All my frequency lists are free of cost, and any person is absolutely free to
+  > download, use, copy, or distribute these files or to use them within third-party
+  > software.
+- **性质**：这是作者的**授权声明而非标准许可**（无 SPDX 标识、无著佐权、无正式免责声明），
+  但其授权明确包含「在第三方软件内部使用」，即随 `intl.json` 分片分发处理后的行。
+- **署名**：说明页给出上游链接并写明 “Free to copy + distribute”；**未镜像上游网站**，
+  只分发处理后的数据行与码表译文。
+
+### 21.2 Xiaomage's Blog —— 频率表与串流清单，CC BY-NC-SA 4.0
+
+- **来源**，均出自 [Xiaomage's Blog](https://blog.xmgspace.me)：
+  1. B26 主流国际电台对华短波广播频率表 ——
+     <https://blog.xmgspace.me/archives/international-shortwave-to-cn.html>
+     （该页提供开源 markdown 版）；
+  2. B26 中国境内国家级、省级电台短波广播频率表 ——
+     <https://blog.xmgspace.me/archives/domestic-shortwave-radio-frequencies-in-china.html>，
+     其头部写明**授权协议：署名-非商业性使用-相同方式共享 4.0（CC BY-NC-SA 4.0）**；
+  3. *Shortwave DXing & Radio Listening*（「在线收听」串流清单）——
+     <https://blog.xmgspace.me/swdx.html>，同一许可，并注明「只要您标明转载自
+     Xiaomage's Blog，就可转载本文」。
+- **许可**：**CC BY-NC-SA 4.0** —— <https://creativecommons.org/licenses/by-nc-sa/4.0/>。
+- **本站用到的部分**：EiBi 没有的频率行（按 EiBi 列格式并入短波总表）、
+  「Xiaomage 备注」列的逐频挂注、国内短波 tab，以及「在线收听」里的串流清单。
+- **义务履行情况**：
+  - **署名** —— 每个分片的 `meta`（`source` / `download` / `license`）都记了出处，
+    应用在说明页与「在线收听」块里给出来源链接与许可；
+  - **非商业（NC）** —— 本站无广告、不卖任何东西、不收任何款项。
+    ⚠️ **一旦站点商业化，这批数据必须撤下**；
+  - **相同方式共享（SA）** —— 并入后的派生数据**以同一 CC BY-NC-SA 4.0 再分发**，
+    本文件即根目录 LICENSE 所要求的第三方内容登记处；
+  - **声明改动** —— Xiaomage 的行被重排进 EiBi 列式、时间由北京时间换算为 UTC、
+    台名规范化并合并重复行，改动已在本节写明。
+
+### 21.3 国家广播电视总局名录 —— 官方公开数据
+
+- **来源**：
+  - 地级以上广播电视播出机构及频道频率名录 / 县级融媒体中心名录 ——
+    <https://www.nrta.gov.cn/col/col69/index.html>（应用 `meta.published`
+    记录其 2026-12-02 发布）；
+  - 2018 《经批准可使用频率频道表》 —— 全国 FM/中波表的基础
+    （`region.json` → `local._meta` 中记为 `经批准可使用频率频道表.zip`）。
+- **性质**：主管机关自行发布的**事实性监管记录**（台名、持证主体、节目套数、核准频率）。
+  未见单独许可声明；应用给出官方链接并标注「官方公开数据」。
+  **若主管机关要求撤下某条记录，即照办。**
+- **时效性**：2018 核准表有年头，个别频率与台名此后已变更 —— 应用在说明页如实说明，
+  不冒充现势数据。
+
+### 21.4 中文寻星 · 地面数字电视参数表 —— 该站公告要求署名
+
+- **上游**：<http://dtmb.saoing.com/> —— 数据快照日期 2026-12-05，332 城 33,301 行
+  （见 `dtmb.json` → `meta`）。
+- **该站公告原文引用**：「转载参数表，务必备注出处，包括但不限于中文寻星地面数字电视
+  参数表网址、提供参数的发烧友名字」。
+- **义务履行情况**：
+  - **注明站点** —— DTMB tab 与说明页都给出 `dtmb.saoing.com` 链接，分片
+    `meta.source` / `meta.license` 亦记录；
+  - **注明参数提供人** —— 表格保留原站逐行的「来源」列（DTMB 表第 10 列），
+    每行参数仍带提供该参数的发烧友署名。
+- 只分发派生后的参数表，**不镜像该站 HTML 页面**。
+
+### 21.5 hamqsl.com 波段条件图 —— 热链并保留署名
+
+- **上游**：<https://www.hamqsl.com/solar.html> · 图片
+  <https://www.hamqsl.com/solarbc.php>，作者 Paul L. Herrman（N0NBH）。
+- **该站声明原文引用**：
+  > This site is © Copyright Paul L Herrman 2004-2024, All Rights Reserved.
+  >
+  > REMINDER … I do not mind the use of any of this information on your sites, but
+  > you must leave the credit to all people (me and the others) intact.
+- **义务履行情况**：
+  - **保留超链接** —— 图片包在 `<a href="https://www.hamqsl.com/solar.html" target="_blank">` 里；
+  - **署名可见** —— 图下直接写明「图为 **hamqsl.com（N0NBH）实时生成** 的波段条件表」；
+  - **不复制** —— 图片在浏览时才请求（`<img referrerpolicy="no-referrer">`，失败用
+    `onerror` 隐藏），仓库里不存副本，也不向该站请求其它资源。
+- 这是电台应用运行时唯一一个对第三方主机的请求（§7）。
+
+> **许可边界**：仓库根目录的 [LICENSE](LICENSE) 只覆盖本站自有代码，
+> **不构成对以下内容的再许可**：EiBi 时刻表（作者自述的自由复制条款）、
+> Xiaomage 数据（CC BY-NC-SA 4.0）、广电总局公开出版物、中文寻星参数表、hamqsl 图片。
