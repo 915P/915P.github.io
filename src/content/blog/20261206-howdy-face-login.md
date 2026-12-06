@@ -1,6 +1,6 @@
 ---
 title: Linux Mint 上装 howdy 人脸识别登录
-description: 这台机器是 Linux Mint 22.3 + Cinnamon + LightDM，指纹识别器没有，装的是 howdy 3.0.2。记下过程中遇到的四个问题：人脸模型在全新安装时不会自动下载、GitHub 直连只有 300KB/s、4 个视频节点其实是两颗摄像头（RGB + IR，`video2` 只出灰度）、录脸拍一张就退出是设计如此。另外写了 PAM 怎么接才不会把人锁在门外、识别松紧调哪个参数、以及有 IR 也照样防不了照片的原因。
+description: 这台机器是 Linux Mint 22.3 + Cinnamon + LightDM，指纹识别器没有，装的是 howdy 3.0.2。记下过程中遇到的四个问题：人脸模型在全新安装时不会自动下载、GitHub 直连只有 300KB/s、4 个视频节点其实是两颗摄像头（RGB + IR，`video2` 只出灰度）、录脸拍一张就退出是设计如此。另外写了 PAM 怎么接才不会把人锁在门外、后台调 sudo 为什么会自动刷脸、点头确认为什么挡不住一张下移 5mm 的照片、识别松紧调哪个参数、以及有 IR 也照样防不了照片的原因。
 pubDate: 2026-12-06
 tags: ['技术', 'Linux', '安全']
 ---
@@ -143,6 +143,114 @@ sudo howdy list
 
 这行由 `pam-auth-update` 写入，包里带着 `/usr/share/pam-configs/howdy`（`Priority: 512`），维护脚本跑 `pam-auth-update --package` 激活。走 Debian 标准机制，回滚也有对应的命令。
 
+## 后台调 sudo 也会刷脸
+
+`common-auth` 是各认证服务的公共入口，howdy 插在第 17 行，于是 `sudo`、`su`、`lightdm`、`cinnamon-screensaver` 全走人脸。这带来一个和密码不同的地方：密码需要有人把它敲进去，人脸不需要你做任何动作，你在场就够了。
+
+于是一个能在你机器上跑代码的东西（恶意 npm 包、钓鱼脚本、后台进程）只要调一句 `sudo 命令`，howdy 就自己开摄像头、自己比对，你正对着屏幕它就通过了。`/etc/howdy/config.ini` 里有对应开关，默认关着：
+
+```ini
+[rubberstamps]
+enabled = false
+stamp_rules =
+	nod		5s		failsafe		min_distance=12
+```
+
+`nod` 的实现在 `rubberstamps/nod.py`，拿鼻尖坐标除以眼距：
+
+```python
+nosepoint = face_landmarks.part(4).x                            # 鼻尖
+reldist   = face_landmarks.part(0).x - face_landmarks.part(2).x # 当尺子用的眼距
+movement  = (nosepoint - last) * 100 / reldist                  # 相对移动量
+```
+
+移动量超过眼距的 12% 记一次，方向要凑够两次交替才算一次点头，y 轴（上下）够了返回确认，x 轴（左右）够了返回中止。除以眼距是为了让判定不随你离摄像头多远而变。
+
+关键在超时那一行：
+
+```python
+# We've fallen out of the loop, so timeout has been hit
+return not self.options["failsafe"]
+```
+
+规则写的是 `failsafe`，`not True` 得到 `False`，回到 `rubberstamps/__init__.py`：
+
+```python
+if result is False:
+	sys.exit(15)
+```
+
+`pam_howdy` 返回失败，而 PAM 那行是 `[success=2 default=ignore]`，失败走 `default=ignore`，继续到第 18 行要密码。**5 秒内没点头，认证回落到密码，不会把你锁在外面**，这条链是敢开它的全部理由。
+
+开了之后是三种情况：
+
+| 场景 | 结果 |
+|---|---|
+| 你主动 `sudo`，看见提示后点头 | 通过 |
+| 程序后台调 `sudo`，你坐在摄像头前没动 | 识别成功但没点头，5 秒超时，要密码 |
+| 你摇头 | `Aborted authentication`，直接失败 |
+
+上面三行是照源码推的，实测下来第二行要打个折扣。
+
+拿手机上的照片放到摄像头前，人脸识别一次通过，`certainty` 3.5 那道阈值没拦住。照片不动，5 秒超时，`sudo` 确实回落到要密码；把照片向下移 5mm 再移回来，凑够两次方向交替，`nod` 判定为点头，命令直接执行了。
+
+问题出在判定方式上：`nod` 比的是画面里鼻尖的 y 坐标，不验证这个坐标来自一颗会动的头。照片在画面里位移和真人点头，对它来说是同一件事。防线的真实边界：
+
+| 攻击方式 | `nod` 挡得住吗 |
+|---|---|
+| 程序后台调用，没人对着摄像头 | 挡得住，识别不到脸就进不到 rubberstamp |
+| 照片固定不动 | 挡得住，5 秒超时回落密码（按源码推断，未单独实测） |
+| 手持照片上下移动 | **挡不住，已实测复现** |
+| 播放点头的视频 | 挡不住，同理 |
+
+要堵住会动的照片，下一个想到的是监听真实键盘事件的 `hotkey`：
+
+```ini
+stamp_rules =
+	hotkey		5s		failsafe		confirm_key=enter abort_key=esc
+```
+
+理论上它比 `nod` 严格一档：`keyboard` 往 `/dev/input/eventN` 写 `EV_KEY`，而那些设备是 `crw-rw---- root input`，一个正在走 PAM 提权流程的进程此刻还是普通用户，要伪造回车就得先有 root，他正是为了拿 root 才走到这一步。`nod` 没有这个性质，喂给摄像头一帧会动的图像不需要任何特权，`/dev/video*` 普通用户就读得动。
+
+实测在这台机器上跑不起来。依赖装好、规则换上，认证当场报错：
+
+```
+File "/usr/local/lib/python3.12/dist-packages/keyboard/_nixcommon.py", line 174, in ensure_root
+    raise ImportError('You must be root to use this library on linux.')
+```
+
+后台抓进程看到的是 `xing 1000 /usr/bin/python3 /lib/security/howdy/compare.py xing`，`pam_howdy.so` exec python 时没有保留 root 身份，`compare.py` 在 `sudo` 场景下也是 euid 1000。而 `keyboard` 的检查是硬编码的身份检查，不是权限检查：
+
+```python
+def ensure_root():
+	if os.geteuid() != 0:
+		raise ImportError('You must be root to use this library on linux.')
+```
+
+它看的是 euid，把用户加进 `input` 组解决的是 `crw-rw----` 那一档读权限，过不了这一道，设备都到不了。`stamp_rules` 因此换回了 `nod`。
+
+三个威胁模型得分开算：
+
+| 攻击者 | 放照片 | 按键盘 | `nod` | `hotkey` |
+|---|---|---|---|---|
+| 恶意程序，人在别处 | 否 | 否 | 挡得住 | 挡得住 |
+| 远程拿到 shell | 否 | 否 | 挡得住 | 挡得住 |
+| 物理拿到这台机器 | 能 | 能 | 挡不住 | 挡不住 |
+
+`hotkey` 那一列是理论值，这台机器上 euid=1000 跑不起来，实际可用的只有 `nod`，所以前两行的“挡得住”是 `nod` 给的。
+
+最后一行面前，生物识别没有一层挡得住，因为它就是“拿你身体的特征开门”，而对方手里已经有你的特征了。那种情况下能靠的只有密码，这也是从头到尾不能把密码废掉的原因；真被拿走了机器，还能挂 live USB、读没加密的分区，`sudo` 那道门甚至不是主要风险。
+
+提示由 `howdy-gtk` 给，`compare.py` 在认证一开始就无条件起进程：
+
+```python
+gtk_proc = subprocess.Popen(["howdy-gtk", "--start-auth-ui"], stdin=subprocess.PIPE, ...)
+```
+
+识别成功后窗口切到 `Nod to confirm` / `Shake your head to abort`。TTY 下没有 `DISPLAY`，窗口起不来，代码里 `if self.gtk_proc:` 会跳过写入，流程不崩但没有任何提示，只能凭感觉动。
+
+代价是锁屏解锁也要求点头，`rubberstamps` 在 `compare.py` 匹配成功后统一执行，不区分场景。另外 15 分钟的 sudo 缓存窗口它管不着，`timestamp_timeout` 默认 15 分钟，缓存期内的 `sudo` 根本不触发 PAM 认证，这一点任何生物识别都一样。
+
 ## 识别松紧调一个数
 
 阈值逻辑在 `compare.py` 里：
@@ -160,6 +268,10 @@ if 0 < match < video_certainty:
 |---|---|
 | 自己老是认不出、4 秒超时 | 调高到 `4.5` / `5.0`，或把 `timeout` 从 4 提到 6 |
 | 担心别人或照片能骗过 | 调低到 `2.5` / `2.0` |
+
+这台机器上量过一次：真人组内距离 0.0712、最大 0.0863，照片在 3.5 下一次通过，说明它落在 0.0863 和 0.35 之间。把 `certainty` 调到 2.0（阈值 0.20）之后，照片直接在识别阶段被拒，`nod` 都没走到，而 0.0863 离 0.20 还有 2.3 倍余量，自己不受影响。
+
+这也是三条路走下来唯一真管用的一条：IR 光谱挡不住屏幕照片、`nod` 挡不住会动的照片、`hotkey` 在这台机器上跑不起来。`certainty` 是在识别第一步就把照片拒掉的，后面那些环节根本轮不上。
 
 另外两个开关：`abort_if_ssh = true`（SSH 场景不碰摄像头）、`abort_if_lid_closed = true`（合盖不误触发）。
 
@@ -192,7 +304,15 @@ auth  [success=2 default=ignore]  /lib/security/howdy/pam_howdy.so
 
 这台机器有 IR 补光灯和一颗 IR sensor，但 howdy 拿 IR 当照明用，不当证据。它的流程是取一帧 → dlib 关键点 → 128 维向量 → 跟存好的模型比欧氏距离，全程没有深度、没有结构光投射、没有活体判别。IR 带来的是暗光下也能出图、不受可见光色温和频闪影响，不是防伪。
 
-所以一张清晰的照片、手机上放一段视频，大概率能骗过它。它只能当“少打一次密码”的快捷方式，**密码别废**，也别在没测过识别之前先把密码关掉。
+所以一张清晰的照片就能骗过它，这一点已经实测过了：手机上的照片放进摄像头，`certainty` 3.5 的阈值一次通过；后面那道点头确认同样没挡住，照片下移 5mm 就算点完了头。
+
+一共试过三条防照片的路，两条不通。
+
+IR 光谱这条最先被推翻。原先的推断是 LCD 的背光滤光片和两层偏振片在 850nm 透过率极低，手机屏幕在 IR 下会是块暗板，照片自然读不出来。实测把全屏显示照片的手机举到镜头前，IR 下屏幕内容清晰可读，推断不成立：手机是 OLED，没有背光也没有偏振片结构，有机发光层在近红外还有发射，IR 相机照样拍得到。
+
+点头确认这条前面说过，`nod` 比的是画面里的鼻尖位移，照片下移 5mm 就算一次点头。`hotkey` 那条是 `compare.py` 的 euid 只有 1000，`keyboard` 库的 `ensure_root` 直接抛 `ImportError`，跑不起来。
+
+真管用的是把 `certainty` 从 3.5 调到 2.0：照片在识别第一步就被拒，后面这些环节根本轮不上。它只能当“少打一次密码”的快捷方式，**密码别废**，也别在没测过识别之前先把密码关掉。
 
 要撤随时撤：
 
