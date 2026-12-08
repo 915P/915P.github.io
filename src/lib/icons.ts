@@ -56,6 +56,10 @@ import '@mdui/icons/memory.js';
 import '@mdui/icons/light-mode.js';
 import '@mdui/icons/dark-mode.js';
 
+// 看板娘工具按钮（与 vendor/live2d/waifu-tips.js registerTools 的组件标签对应）
+import '@mdui/icons/checkroom.js';
+import '@mdui/icons/photo-camera.js';
+
 // 操作
 import '@mdui/icons/arrow-back.js';
 // mdui-select 的下拉指示（arrow-right 是 mdui 内置的 Material Icons 字形名，

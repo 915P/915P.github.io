@@ -11,15 +11,15 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 	模式与色值都写进 localStorage；Base.astro 的 head 内联脚本会在首帧前
 	把它们应用回来，避免刷新后闪一下默认主题。
 */}
-<mdui-dropdown id="theme-dd" placement="bottom-end" trigger="click" stay-open-on-click>
-	<mdui-button-icon slot="trigger" id="theme-btn" aria-label="外观设置" title="外观设置">
+<mdui-button-icon id="theme-btn" aria-label="外观设置" title="外观设置">
 		<mdui-icon-light-mode class="theme-icon-light"></mdui-icon-light-mode>
 		<mdui-icon-dark-mode class="theme-icon-dark"></mdui-icon-dark-mode>
 	</mdui-button-icon>
 
-	<mdui-menu class="theme-menu">
-		<mdui-menu-item>
-			<div slot="custom" class="theme-sec">
+	<mdui-dialog id="theme-dialog" class="theme-dialog" close-on-esc close-on-overlay-click>
+		<div slot="headline">外观设置</div>
+
+		<div class="theme-sec">
 				<p class="theme-sec-title" id="theme-mode-label">外观</p>
 				<mdui-segmented-button-group
 					selects="single"
@@ -30,12 +30,10 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 					{THEME_MODES.map((m) => <mdui-segmented-button value={m.value}>{m.label}</mdui-segmented-button>)}
 				</mdui-segmented-button-group>
 			</div>
-		</mdui-menu-item>
 
 		<mdui-divider></mdui-divider>
 
-		<mdui-menu-item>
-			<div slot="custom" class="theme-sec">
+		<div class="theme-sec">
 				<p class="theme-sec-title" id="theme-color-label">主题色</p>
 				<div class="swatches" role="group" aria-labelledby="theme-color-label">
 					{
@@ -58,9 +56,17 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 					<input type="color" id="theme-color-custom" aria-label="自定义主题色" />
 				</label>
 			</div>
-		</mdui-menu-item>
-	</mdui-menu>
-</mdui-dropdown>
+
+		<mdui-divider></mdui-divider>
+
+		<div class="theme-sec">
+				<label class="l2d-row" for="l2d-switch">
+					<span class="l2d-label">看板娘</span>
+					<mdui-switch id="l2d-switch" aria-describedby="l2d-hint"></mdui-switch>
+				</label>
+				<p class="l2d-hint" id="l2d-hint">默认关闭；开启后出现在页面右下角</p>
+			</div>
+	</mdui-dialog>
 
 <script>
 	import { THEME_COLORS, DEFAULT_COLOR, STORAGE_KEYS } from '../data/theme';
@@ -82,7 +88,9 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 		document.querySelectorAll<HTMLButtonElement>('.swatch[data-color]'),
 	);
 	const customInput = document.getElementById('theme-color-custom') as HTMLInputElement;
-	const dd = document.getElementById('theme-dd') as HTMLElement & { open: boolean };
+	const dlg = document.getElementById('theme-dialog') as HTMLElement & { open: boolean };
+	const themeBtn = document.getElementById('theme-btn');
+	themeBtn?.addEventListener('click', () => { if (dlg) dlg.open = true; });
 
 	/** 读取当前生效的色值：优先 localStorage，回退到默认种子色 */
 	function readColor(): string {
@@ -161,6 +169,31 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 	customInput?.addEventListener('click', (e) => e.stopPropagation());
 
 	/*
+		看板娘开关（站点级，缺省 = 关）。
+		持久化由这里负责；即时效果交给 Live2D.astro 挂的 window.__l2d ——
+		工具页没有看板娘组件，__l2d 不存在，此时只落盘、不执行，
+		到引入了看板娘的页面会按新值决定是否加载。
+	*/
+	const l2dSwitch = document.getElementById('l2d-switch') as (HTMLElement & { checked: boolean }) | null;
+	if (l2dSwitch) {
+		l2dSwitch.checked = localStorage.getItem('l2d-enabled') === 'true';
+		l2dSwitch.addEventListener('change', () => {
+			const on = l2dSwitch.checked;
+			localStorage.setItem('l2d-enabled', String(on));
+			const api = (window as unknown as { __l2d?: { enable: () => void; disable: () => void } }).__l2d;
+			if (on) api?.enable();
+			else api?.disable();
+			// 通知其他两处开关（guide 设置面板、工具栏 ✕ 之后的回读）同步状态；
+			// api.enable/disable 本身不派发事件
+			window.dispatchEvent(new CustomEvent('l2d:changed', { detail: { enabled: on } }));
+		});
+		// 看板娘工具栏的 quit（✕）会直接关掉 l2d-enabled，这里把开关状态同步回来
+		window.addEventListener('l2d:changed', () => {
+			l2dSwitch.checked = localStorage.getItem('l2d-enabled') === 'true';
+		});
+	}
+
+	/*
 		同步控件的初始显示。主题类与动态色板已由 Base.astro 的 head 内联脚本
 		先行应用，这里**只回填 UI 状态**——不能再次调用 setColorScheme()，
 		因为它每次都会注入一个新的 class 和样式元素，重复调用会让 <head> 堆积。
@@ -188,7 +221,7 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 			return modeGroup?.value;
 		},
 		close: () => {
-			if (dd) dd.open = false;
+			if (dlg) dlg.open = false;
 		},
 		DEFAULT_COLOR,
 		THEME_COLORS: THEME_COLORS.map((c) => c.value),
@@ -298,5 +331,37 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 		cursor: pointer;
 		border: 0;
 		padding: 0;
+	}
+
+	/* 外观弹窗：内容 .theme-sec 自带 min-width，这里只兜底防小屏溢出 */
+	/*
+	 * 外观弹窗宽度：只能限 ::part(panel)，绝不能落在 mdui-dialog 宿主上 ——
+	 * 宿主是 position:fixed inset:0 的全屏容器，给它 max-width 会把
+	 * "全屏+margin:auto 居中" 压成 384 宽左对齐（站长 "theme panel wont 居中"
+	 * 的现场：面板中心 192 vs 屏幕中心 375）。
+	 */
+	.theme-dialog::part(panel) {
+		max-width: min(92vw, 24rem);
+	}
+
+	/* 看板娘开关行：文字左、开关右，整行可点 */
+	.l2d-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		cursor: pointer;
+	}
+
+	.l2d-label {
+		font-size: var(--mdui-typescale-body-medium-size);
+		color: rgb(var(--mdui-color-on-surface));
+	}
+
+	.l2d-hint {
+		margin: 0.35rem 0 0;
+		font-size: var(--mdui-typescale-body-small-size);
+		line-height: 1.4;
+		color: rgb(var(--mdui-color-on-surface-variant));
 	}
 </style>

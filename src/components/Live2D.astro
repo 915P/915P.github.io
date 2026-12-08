@@ -1,0 +1,379 @@
+---
+/*
+ * 看板娘（Live2D）注入点。
+ *
+ * 引入页面：/ （首页）、/blog/ 与 /blog/<slug>/ （博客）、/guide/ （起始页）。
+ * 工具页不引入 —— 那些页面满屏控件，看板娘只会挡住操作。
+ *
+ * 为什么做成组件而不是写进 Base.astro：
+ *   Base 是全站骨架，加在那里等于工具页也会加载。组件在构建期决定，
+ *   引入即生效，不引入则这条链路（脚本、CSS）一个字节都不进页面。
+ *
+ * 加载时机：
+ *   看板娘是装饰，不是内容，绝不能进首屏关键路径。这里等 load 事件之后
+ *   再 requestIdleCallback，页面真正闲下来才注入 autoload.js —— 首屏
+ *   LCP、CLS 不会因为它受任何影响。
+ *
+ * 覆盖样式为什么写成高特异性：
+ *   waifu.css 由 autoload.js 运行时插入 <head>，时机晚于本文件的样式，
+ *   同特异性下它会赢。所以每条覆盖都加 html body 抬高特异性，不靠顺序。
+ *
+ * 本地文件位置：public/vendor/live2d/（上游 dist 原样分发 + 本站改造，
+ *   许可见 THIRD_PARTY_NOTICES.md §22；改造脚本 scripts/live2d/）。
+ */
+
+interface Props {
+	/**
+	 * 额外抬升的像素数，用来让开页面自己钉在右下角的固定控件。
+	 * /guide/ 右下角有编辑 FAB（56px + 20px 边距），不抬就会把它盖住。
+	 * 移动端底部导航条的高度由脚本运行时读取，与这个值取较大者。
+	 */
+	offset?: number;
+}
+
+const { offset = 0 } = Astro.props;
+---
+
+{/*
+	本页抬升量的载体：写成 HTML data 属性，由下面的模块脚本读取。
+
+	不要改回 <script define:vars> —— Astro 7 在组件里用
+	is:inline + define:vars 时，这段脚本没有进产物（实测 dist 的两个页面里
+	`baseOffset` 出现 0 次），guide 页的 FAB 让路因此静默失效。
+	HTML 属性不存在"编译期被丢弃"这种失败模式。
+*/}
+<div class="l2d-opts" data-offset={offset} hidden aria-hidden="true"></div>
+
+<style is:global>
+	:root {
+		/*
+		 * --l2d-offset：看板娘的抬升量，初始 0，实际值由模块脚本按
+		 * .l2d-opts 的 data-offset 与底部导航条高度计算后 setProperty 覆盖。
+		 *
+		 * 这里**不要**再声明 --l2d-base-offset：它只被 JS 的
+		 * getPropertyValue 读、没有任何 var() 引用，CSS 压缩器会判定
+		 * 未使用直接删掉（实测 assets/Live2D.*.css 里确实没了）。
+		 * 页面各自的 offset 改走 data 属性，见 .l2d-opts。
+		 */
+		--l2d-offset: 0px;
+	}
+
+	/* 上游 #waifu 默认是左下角（left:0），这里改到右下角 */
+	html body #waifu {
+		left: auto;
+		right: 0;
+		z-index: 300;
+		/*
+		 * 定死与 canvas 同尺寸：拖拽会给 #waifu 设 style.left/top，而上游的
+		 * right:0/bottom:0 还留着 —— left+right+width 三者过约束时 CSS 规范
+		 * 忽略 right（垂直方向同理忽略 bottom），容器就不再被拉伸
+		 * （否则拖一次容器从 180 挤成 210 宽，气泡的 left:50% 会按拉伸后的
+		 * 容器算、比人物偏右 30+px —— 站长 "see after i move" 的现场）。
+		 * 容器 = canvas 矩形后，气泡 50% ≡ canvas 中心，拖到哪都对齐。
+		 */
+		width: 180px;
+		height: 180px;
+	}
+
+	/* 关闭后重新唤起的按钮同样跟着挪到右下角，否则它会孤零零留在左边 */
+	html body #waifu-toggle {
+		left: auto;
+		right: 0;
+		margin-left: 0;
+		margin-right: -50px;
+		z-index: 300;
+	}
+
+	/*
+	 * 工具按钮排在模型右侧（right:-10px）。模型贴住视口右缘后，
+	 * 这排按钮会被切出屏幕，挪到模型左侧。
+	 */
+	html body #waifu-tool {
+		right: auto;
+		left: -34px;
+	}
+
+	/* 抬到页面固定角标 / 底部导航条之上（二者取较大者，见脚本） */
+	html body #waifu.waifu-active {
+		bottom: var(--l2d-offset, 0px);
+	}
+
+	/* 上游 #live2d 默认 300×300，在本站的内容宽度里太抢戏，整体缩小 */
+	html body #live2d {
+		width: 180px;
+		height: 180px;
+	}
+
+	/*
+	 * 工具按钮竖排：上游 top:70px 是按 300px 画布算的，5 个按钮
+	 * （svg 25px + gap 5px）共约 145px，塞进 180px 画布会掉出底边，
+	 * 所以整体上移并收窄左侧间距。
+	 */
+	html body #waifu-tool {
+		top: 8px;
+		left: -32px;
+	}
+
+	/*
+	 * 气泡原是文档流 + 负 margin(-30px 2px) 压进画布（上游按 300px 画布
+	 * 调的），改绝对定位后宽度保留 176（移动端 media 里再收窄到 136）。
+	 */
+	/*
+	 * 气泡始终在人物上方：改绝对定位钉在 #waifu 容器顶之上
+	 * （bottom: 100% + 6px 间隙）。水平方向对齐**画布中轴**（left:50% +
+	 * margin-left 半宽）—— 人物在画布内居中渲染，贴 right:0 的话气泡会
+	 * 永远比人更靠右（站长 "always 最右边，不跟着人物"）。
+	 * #waifu 是 absolute（本身就是包含块），tool/tips 都不占文档流。
+	 * 用 margin 而非 translateX 居中：transform 留给入场 pop 动画。
+	 */
+	html body #waifu-tips {
+		position: absolute;
+		bottom: calc(100% + 6px);
+		left: 50%;
+		right: auto;
+		margin-left: -88px; /* width 176 的一半 */
+		width: 176px;
+		margin-top: 0;
+		margin-right: 0;
+		margin-bottom: 0;
+	}
+
+	/* 桌面端不用抬：脚本读不到 .site-bar 的高度时 --l2d-offset 就是 0 */
+
+	/*
+		工具按钮 mdui 化：registerTools 已 patch 为 <mdui-button-icon>
+		（自带 ripple/hover）。尺寸刻意收窄 —— 5 枚竖排的总高必须明显
+		短于人物画布（桌面 180px / 移动端 140px），否则按钮列比人还高
+		（站长原话 "the figure is shorter than button"）：
+		桌面 5×26+4×4=146 < 180；移动端 5×22+4×2=118 < 140。
+		图标本体（mdui-icon-*，svg 为 100%）跟随 font-size 缩放。
+	*/
+	html body #waifu-tool {
+		gap: 4px;
+	}
+
+	html body #waifu-tool mdui-button-icon {
+		width: 26px;
+		height: 26px;
+		color: rgb(var(--mdui-color-on-surface-variant));
+	}
+
+	html body #waifu-tool mdui-button-icon > * {
+		font-size: 20px;
+	}
+
+	html body #waifu-tool mdui-button-icon:hover {
+		color: rgb(var(--mdui-color-primary));
+	}
+
+	@media (max-width: 839px) {
+		/* 140px 在 360px 宽的屏上仍占四成，够看清又不挡底栏 */
+		html body #live2d {
+			width: 140px;
+			height: 140px;
+		}
+
+		/* 容器跟画布一起缩，保持"容器=canvas 矩形"（拖拽不拉伸的前提） */
+		html body #waifu {
+			width: 140px;
+			height: 140px;
+		}
+
+		/*
+		 * 小屏画布只有 140px 高，按钮列按桌面尺寸会盖过人物：
+		 * 容器 22、图标 18、gap 2 → 5×22+4×2=118 < 140。
+		 */
+		html body #waifu-tool {
+			gap: 2px;
+			top: 6px;
+		}
+
+		html body #waifu-tool mdui-button-icon {
+			width: 22px;
+			height: 22px;
+		}
+
+		html body #waifu-tool mdui-button-icon > * {
+			font-size: 18px;
+		}
+
+		html body #waifu-tips {
+			width: 136px;
+			min-height: 52px;
+			line-height: 20px;
+			margin-left: -68px; /* width 136 的一半，居中要跟宽度配套 */
+		}
+	}
+
+	/*
+	 * 提示气泡：上游是米色半透明底 rgba(236,217,188,.5) 且不设 color，
+	 * 文字继承页面色 —— 深色模式下会变成"浅字压半透明浅底"，读不清。
+	 * 改用 mdui 表面令牌，亮暗两套都跟着站点走。
+	 *
+	 * 注意两点（都踩过）：
+	 *   1. 变量名是 --mdui-color-surface-container，少写 color- 会静默落到兜底值；
+	 *   2. 它的值是 "243,237,247" 这种逗号分隔形式，必须整体 rgb(var(--x)) 包裹 ——
+	 *      写成 rgb(var(--x) / .95) 会让逗号语法与斜杠 alpha 混用，整条声明失效。
+	 */
+	html body #waifu-tips {
+		background-color: rgb(var(--mdui-color-surface-container));
+		color: rgb(var(--mdui-color-on-surface));
+	}
+
+	/* 气泡里的 <span> 高亮（welcome/referrer 用它包标题与来源） */
+	html body #waifu-tips span {
+		color: rgb(var(--mdui-color-primary));
+	}
+
+	/*
+		waifu-toggle 永不出现：initWidget 已 patch 掉注入（waifu-tips.js
+		"__l2d-patch:toggle-removed"），quit 改为直接关 l2d-enabled。
+		这里兜底防任何残留路径创建它。
+	*/
+	html body #waifu-toggle {
+		display: none !important;
+	}
+
+	/*
+		气泡 MD3 化：去上游米色底/棕边/shake，改 surface 令牌底、large 圆角、
+		MD3 level-2 阴影、typescale 字级，入场用轻量 pop（与上游 .2s 透明度
+		动画对齐）。颜色部分上面已写，这里补形状与动效。
+	*/
+	html body #waifu-tips {
+		border: 0;
+		border-radius: var(--mdui-shape-corner-large, 16px);
+		font-size: var(--mdui-typescale-body-medium-size, 14px);
+		box-shadow:
+			0 1px 2px rgb(0 0 0 / 0.3),
+			0 2px 6px 2px rgb(0 0 0 / 0.15);
+		animation: none;
+		opacity: 0;
+		transform: translateY(6px) scale(0.96);
+		transform-origin: bottom center;
+		transition:
+			opacity var(--mdui-motion-duration-short2),
+			transform var(--mdui-motion-duration-short2);
+	}
+
+	html body #waifu-tips.waifu-tips-active {
+		opacity: 1;
+		transform: none;
+	}
+</style>
+
+<script>
+	/*
+	 * 全部逻辑：
+	 *   0. 站点级开关 l2d-enabled（缺省 = 关，见 ThemeControl 的看板娘开关）
+	 *   1. 已经关掉 / 没有 WebGL2 → 直接收工，一个请求都不发
+	 *   2. 等 load 之后挑一个空闲时机注入 autoload.js
+	 *   3. 算出抬升量（底部导航条高度 vs 页面自报的 offset，取大）
+	 *
+	 * 两层拦截语义：
+	 *   - l2d-enabled：站点级开关（设置面板管）。不开就连 autoload.js 都不注入，
+	 *     上游的 waifu-toggle（quit 后 24h 内重新唤出的小按钮）因此也不会出现。
+	 *   - waifu-disabled：上游 quit 工具写的会话级痕迹（用户主动点过 👋）。
+	 *
+	 * 用 localStorage 判断是否已关闭：widget 自己也会在 initWidget 里查
+	 * waifu-disabled，但那时 autoload.js 已经把 CSS 和 tips.js 都拉下来了。
+	 * 提前拦一道，关掉的人连这 200 KB 都不用下。
+	 */
+	function boot(): void {
+		if (localStorage.getItem('l2d-enabled') !== 'true') return;
+		if (localStorage.getItem('waifu-disabled') === 'true') return;
+
+		// widget 的渲染器用 webgl2（chunk/index.js 里 getContext('webgl2')）
+		try {
+			const c = document.createElement('canvas');
+			if (!c.getContext('webgl2')) return;
+		} catch {
+			return;
+		}
+
+		/*
+		 * 抬升量 = 页面自报的 offset（读 data 属性）与底部导航条高度取大者，
+		 * 再加 25px 补偿上游 #waifu 的 transform: translateY(25px)。
+		 *
+		 * 那 25px 是常驻的（不只在动画里），会让模型的实际视觉位置比 CSS
+		 * 算出的 bottom 再低 25px —— 不补的话 guide 页会与右下角编辑 FAB
+		 * 重叠 18px（实测 gap = -18），首页则会把模型脚部裁掉 25px。
+		 *
+		 * 导航条只在移动端可见，桌面端 getBoundingClientRect().height 为 0。
+		 */
+		const UPSTREAM_SINK = 25;
+		const applyOffset = (): void => {
+			const root = document.documentElement;
+			const opts = document.querySelector('.l2d-opts');
+			const base =
+				opts instanceof HTMLElement
+					? Number.parseFloat(opts.dataset.offset || '0') || 0
+					: 0;
+			const bar = document.querySelector('.site-bar');
+			const barH = bar instanceof HTMLElement ? bar.getBoundingClientRect().height : 0;
+			root.style.setProperty(
+				'--l2d-offset',
+				`${Math.max(base, barH) + UPSTREAM_SINK}px`,
+			);
+		};
+		applyOffset();
+		window.addEventListener('resize', applyOffset, { passive: true });
+
+		const inject = (): void => {
+			const s = document.createElement('script');
+			s.src = '/vendor/live2d/autoload.js';
+			s.async = true;
+			document.body.appendChild(s);
+		};
+
+		// 首屏画完并空闲后再动；idle 不可用就退到 load + 2s 兜底。
+		// 这里用 typeof 判断而不是 'in' —— 'in' 会把 else 分支的 window
+		// 窄化成 never，window.setTimeout 就报类型错。
+		const start = (): void => {
+			if (typeof window.requestIdleCallback === 'function') {
+				window.requestIdleCallback(inject, { timeout: 4000 });
+			} else {
+				window.setTimeout(inject, 2000);
+			}
+		};
+
+		if (document.readyState === 'complete') start();
+		else window.addEventListener('load', start, { once: true });
+	}
+
+	boot();
+
+	/*
+	 * 供 ThemeControl（外观设置面板）的看板娘开关调用。
+	 * 工具页没有本组件，window.__l2d 不存在 —— 调用方只写 localStorage，
+	 * 到引入了看板娘的页面自然生效。
+	 *
+	 * enable：清掉上游 quit 的两处痕迹（waifu-disabled 拦截加载、waifu-display
+	 *   触发"只显示 toggle 等点击"分支）。开关是显式意图，开了就立即加载。
+	 * disable：走上游 quit 同款隐藏（先撤 active 动画、再 hidden），并写
+	 *   waifu-disabled 兜底 —— 万一本页稍后重跑 initWidget 也不会复活它。
+	 */
+	(window as unknown as { __l2d?: { enable: () => void; disable: () => void } }).__l2d = {
+		enable() {
+			localStorage.removeItem('waifu-disabled');
+			localStorage.removeItem('waifu-display');
+			const w = document.getElementById('waifu');
+			if (w) {
+				// 本页已加载过：恢复显示即可，渲染循环上游从不销毁
+				document.getElementById('waifu-toggle')?.remove();
+				w.classList.remove('waifu-hidden');
+				w.classList.add('waifu-active');
+			} else {
+				boot();
+			}
+		},
+		disable() {
+			localStorage.setItem('waifu-disabled', 'true');
+			document.getElementById('waifu-toggle')?.remove();
+			const w = document.getElementById('waifu');
+			if (w) {
+				w.classList.remove('waifu-active');
+				window.setTimeout(() => w.classList.add('waifu-hidden'), 300);
+			}
+		},
+	};
+</script>

@@ -1,0 +1,27 @@
+{
+	"type": "Live2D Model Setting",
+	"name": "miku",
+	"label": "初音未来",
+	"model": "moc/miku.moc",
+	"textures": ["moc/miku.2048/texture_00.png"],
+	"physics": "miku.physics.json",
+	"layout": {
+		"center_x": 0,
+		"center_y": 0,
+		"width": 1.86,
+		"height": 1.86
+	},
+	"motions": {
+		"idle": [{ "file": "mtn/miku_idle_01.mtn" }],
+		"flick_head": [{ "file": "mtn/miku_shake_01.mtn" }],
+		"tap_body": [
+			{ "file": "mtn/miku_m_01.mtn" },
+			{ "file": "mtn/miku_m_02.mtn" },
+			{ "file": "mtn/miku_m_03.mtn" },
+			{ "file": "mtn/miku_m_04.mtn" },
+			{ "file": "mtn/miku_m_05.mtn" },
+			{ "file": "mtn/miku_m_06.mtn" },
+			{ "file": "mtn/miku_shake_01.mtn" }
+		]
+	}
+}

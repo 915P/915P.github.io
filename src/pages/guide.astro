@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Live2D from '../components/Live2D.astro';
 import { guideTabs } from '../data/guide';
 
 /*
@@ -8,6 +9,9 @@ import { guideTabs } from '../data/guide';
  * 刻意**不用** Page.astro：那一层会套上 Nav（顶栏 + 侧栏 + 底栏）与页脚，
  * 而起始页要的是整屏、只剩搜索框和磁贴。Base.astro 提供 head / 主题 / mdui 加载，
  * 正好是需要的全部。
+ *
+ * 看板娘照挂，但传 offset={80} 让开右下角的编辑 FAB（56px + 20px 边距），
+ * 否则模型会把它盖住，起始页就进不了编辑态了。
  *
  * 交互对标 Firefox 新标签页：
  *   - 顶部一个输入框，判断是网址还是搜索词
@@ -155,6 +159,17 @@ import { guideTabs } from '../data/guide';
 			selects="single"
 			aria-label="外观模式"
 		></mdui-segmented-button-group>
+		</div>
+
+		<div class="set-group">
+			<p class="set-group-title">看板娘</p>
+			<label class="set-l2d-row" for="setL2d">
+				<span>页面右下角的看板娘</span>
+				<mdui-switch id="setL2d" aria-describedby="setL2dHint"></mdui-switch>
+			</label>
+			<p class="set-note faint text-xs" id="setL2dHint">
+				默认关闭；与顶栏「外观设置」里的是同一开关
+			</p>
 		</div>
 
 		<div class="set-group">
@@ -1123,6 +1138,15 @@ import { guideTabs } from '../data/guide';
 		gap: 0.4rem;
 	}
 
+	/* 看板娘开关行：文字左、开关右，整行可点（label+for 天然整行点击） */
+	.set-l2d-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		cursor: pointer;
+	}
+
 	/*
 	 * 「默认在校园网环境下」开关：左文字右开关。
 	 * 说明文字走 body-small + on-surface-variant，跟 set-note 一致，
@@ -1861,6 +1885,36 @@ import { guideTabs } from '../data/guide';
 				// 隐私模式：设置这次生效，刷新后不保留
 			}
 		};
+
+		/*
+		 * 看板娘开关：与顶栏 ThemeControl、看板娘工具栏 ✕ 三方共用
+		 * `l2d-enabled` + window.__l2d 桥 + l2d:changed 事件互同步。
+		 * 键名**不带 jwwl: 前缀**（刻意：这是主站级开关，要与 ThemeControl
+		 * 同一把；上面 PREF 的 jwwl: 是起始页私有偏好）。
+		 * l2d:changed 监听里只回写 checked，mdui-switch 赋值不派发 change，
+		 * 不会自触发死循环。
+		 */
+		const setL2d = $('setL2d') as unknown as { checked: boolean } | null;
+		if (setL2d) {
+			setL2d.checked = localStorage.getItem('l2d-enabled') === 'true';
+			setL2d.addEventListener('change', () => {
+				const on = setL2d.checked;
+				try {
+					localStorage.setItem('l2d-enabled', String(on));
+				} catch {
+					// 隐私模式：设置这次生效
+				}
+				const api = (window as unknown as { __l2d?: { enable: () => void; disable: () => void } }).__l2d;
+				if (on) api?.enable();
+				else api?.disable();
+				// 本页有 Live2D 组件（api 存在）时会自然生效；无 api 时只写
+				// storage，到引入看板娘的页面按新值决定是否加载
+				window.dispatchEvent(new CustomEvent('l2d:changed', { detail: { enabled: on } }));
+			});
+			window.addEventListener('l2d:changed', () => {
+				setL2d.checked = localStorage.getItem('l2d-enabled') === 'true';
+			});
+		}
 
 		let themeMode: ThemeMode = 'auto';
 		if ((['auto', 'light', 'dark'] as const).includes(readPref(PREF.mode) as ThemeMode)) {
@@ -3144,4 +3198,6 @@ import { guideTabs } from '../data/guide';
 
 		renderTabs();
 	</script>
+
+	<Live2D offset={80} />
 </Base>

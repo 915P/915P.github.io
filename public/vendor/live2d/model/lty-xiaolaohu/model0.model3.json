@@ -1,0 +1,847 @@
+{
+ "Version": 3,
+ "Type": 0,
+ "FileReferences": {
+  "Moc": "FileReferences_Moc_0.moc3",
+  "Textures": [
+   "textures/FileReferences_Textures_0_0.png"
+  ],
+  "Physics": "physics/FileReferences_Physics_0.physic3.json",
+  "PhysicsV2": {
+   "File": "physics/FileReferences_Physics_0.physic3.json",
+   "MaxWeight": 0.995
+  },
+  "Motions": {
+   "Tap蝴蝶结#1": [
+    {
+     "Name": "大丘丘",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_0_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_0_Sound_0.mp3",
+     "Text": "大丘丘病了二丘丘瞧，三丘丘采药四丘丘嗷~",
+     "TextDelay": 2000,
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable",
+     "TextDuration": 8000,
+     "Priority": 9,
+     "Language": "zhs",
+     "OverrideFaceParams": true
+    },
+    {
+     "Name": "咬脖子",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_1_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_1_Sound_0.mp3",
+     "Text": "我可以咬你的脖子吗？",
+     "TextDelay": 2500,
+     "Expression": "眼球中",
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable;clear_exp",
+     "TextDuration": 2500,
+     "Language": "zhs"
+    },
+    {
+     "Name": "大丘丘def",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_0_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_0_Sound_0.mp3",
+     "Text": "大丘丘病了二丘丘瞧，三丘丘采药四丘丘嗷~",
+     "TextDelay": 2000,
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable",
+     "TextDuration": 8000
+    },
+    {
+     "Name": "咬脖子def",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_1_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_1_Sound_0.mp3",
+     "Text": "我可以咬你的脖子吗？",
+     "TextDelay": 2500,
+     "Expression": "眼球中",
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable;clear_exp",
+     "TextDuration": 2500
+    }
+   ],
+   "Tap脸部": [
+    {
+     "Name": "嗯？我脸上有什么嘛",
+     "Text": "嗯？我脸上有什么嘛",
+     "Expression": "张嘴小",
+     "Ignorable": true,
+     "Interruptable": true,
+     "Intimacy": {
+      "Bonus": 1
+     },
+     "BlendWeight": 0.0,
+     "BlendMode": 1
+    },
+    {
+     "Name": "说起来，今天是你生日呢~",
+     "Text": "说起来，今天是你生日呢~",
+     "Expression": "双臂内",
+     "TimeLimit": {
+      "Birthday": true
+     }
+    },
+    {
+     "Name": "下次在老V脸上画什么好呢",
+     "Text": "下次在老V脸上画什么好呢",
+     "Intimacy": {
+      "Min": 2
+     }
+    },
+    {
+     "Name": "早上好呀",
+     "Text": "早上好呀",
+     "TimeLimit": {
+      "Hour": 8,
+      "Sustain": 60
+     }
+    },
+    {
+     "Name": "你吃午饭了嘛？",
+     "Text": "你吃午饭了嘛？",
+     "TimeLimit": {
+      "Hour": 12,
+      "Sustain": 180
+     }
+    },
+    {
+     "Name": "下午好，今天又在忙什么呢？",
+     "Text": "下午好，今天又在忙什么呢？",
+     "TimeLimit": {
+      "Hour": 14,
+      "Sustain": 300
+     }
+    },
+    {
+     "Name": "晚上好，今天的事要今天做完喔！",
+     "Text": "晚上好，今天的事要今天做完喔！",
+     "TimeLimit": {
+      "Hour": 18,
+      "Sustain": 240
+     }
+    },
+    {
+     "Name": "还没准备睡觉嘛？要注意身体啊",
+     "Text": "还没准备睡觉嘛？要注意身体啊",
+     "TimeLimit": {
+      "Hour": 21,
+      "Sustain": 240
+     }
+    },
+    {
+     "Name": "天依会一直陪着你的，早点忙完休息吧！",
+     "Text": "天依会一直陪着你的，早点忙完休息吧！",
+     "TimeLimit": {
+      "Hour": 23,
+      "Sustain": 300
+     }
+    },
+    {
+     "Name": "你起床这么早呀",
+     "TimeLimit": {
+      "Hour": 6,
+      "Sustain": 60
+     }
+    },
+    {
+     "Name": "记得吃早饭哦",
+     "TimeLimit": {
+      "Hour": 7,
+      "Sustain": 60
+     }
+    },
+    {
+     "Name": "不如睡个午觉吧？",
+     "TimeLimit": {
+      "Hour": 13,
+      "Sustain": 180
+     }
+    },
+    {
+     "Name": "小笼包，叉烧包，灌汤包~",
+     "Text": "小笼包，叉烧包，灌汤包~",
+     "Expression": "张嘴小",
+     "Intimacy": {
+      "Min": 1
+     }
+    },
+    {
+     "Name": "今天也要加油喔！",
+     "Text": "今天也要加油喔！",
+     "Expression": "双臂内",
+     "Intimacy": {}
+    }
+   ],
+   "Tap脸部#2": [
+    {
+     "Text": "哎？应该没什么吧？",
+     "Intimacy": {
+      "Min": 2
+     }
+    },
+    {
+     "Text": "你说我下次送阿绫什么礼物好呢",
+     "Intimacy": {
+      "Min": 5
+     }
+    },
+    {
+     "Text": "要珍惜P主们的创作哦！",
+     "Intimacy": {
+      "Min": 3
+     }
+    }
+   ],
+   "Leave3_3_5": [
+    {
+     "Name": "张嘴",
+     "Choices": [
+      {
+       "Text": "A",
+       "NextMtn": "Tap蝴蝶结#1:大丘丘def"
+      },
+      {
+       "Text": "B",
+       "NextMtn": "Tap蝴蝶结#1:咬脖子def"
+      }
+     ],
+     "Expression": "张嘴",
+     "Interruptable": true
+    },
+    {
+     "Name": "清除",
+     "Command": "clear_exp;eye_blink enable"
+    },
+    {
+     "Name": "双臂外",
+     "Expression": "双臂外",
+     "Interruptable": true,
+     "Speed": 10.0
+    },
+    {
+     "Name": "双臂内",
+     "Expression": "双臂内",
+     "Interruptable": true,
+     "Speed": 10.0
+    },
+    {
+     "Name": "闭眼",
+     "Expression": "闭眼",
+     "Command": "eye_blink disable",
+     "PostCommand": "eye_blink enable"
+    },
+    {
+     "Name": "张嘴小",
+     "Expression": "张嘴小"
+    }
+   ],
+   "Tap身体": [
+    {
+     "Name": "需要帮助吗？",
+     "Text": "需要帮助吗？",
+     "Choices": [
+      {
+       "Text": "洛天依",
+       "NextMtn": "链接:动态"
+      },
+      {
+       "Text": "老V",
+       "NextMtn": "链接:vsinger动态"
+      },
+      {
+       "Text": "官网",
+       "NextMtn": "链接:Vsinger官网"
+      },
+      {
+       "Text": "LD",
+       "NextMtn": "链接:LD"
+      },
+      {
+       "Text": "QQ群",
+       "NextMtn": "链接:交流群"
+      },
+      {
+       "Text": "没事了",
+       "NextMtn": "对话"
+      }
+     ]
+    }
+   ],
+   "链接": [
+    {
+     "Name": "动态",
+     "Command": "open_url https://space.bilibili.com/36081646/dynamic"
+    },
+    {
+     "Name": "vsinger动态",
+     "Command": "open_url https://space.bilibili.com/10878474/dynamic"
+    },
+    {
+     "Name": "交流群",
+     "Command": "open_url https://qm.qq.com/cgi-bin/qm/qr?k=jcoLdr2x110cVOMkdkF7VgfKbXS1m8P7&jump_from=webapi"
+    },
+    {
+     "Name": "LD",
+     "Command": "open_url http://www/lastdream.net"
+    },
+    {
+     "Name": "Vsinger官网",
+     "Command": "open_url http://www.vsinger.com"
+    }
+   ],
+   "对话": [
+    {
+     "Name": "嗯？是想聊什么吗？",
+     "Text": "嗯？是想聊什么吗？",
+     "Expression": "双臂外"
+    },
+    {
+     "Name": "你有多余的包子嘛",
+     "Text": "你有多余的包子嘛",
+     "Expression": "张嘴小"
+    },
+    {
+     "Name": "注意休息喔~",
+     "Text": "注意休息喔~"
+    }
+   ],
+   "TapBody": [
+    {
+     "Name": "需要帮助吗？",
+     "Text": "需要帮助吗？",
+     "Choices": [
+      {
+       "Text": "洛天依",
+       "NextMtn": "链接:动态"
+      },
+      {
+       "Text": "老V",
+       "NextMtn": "链接:vsinger动态"
+      },
+      {
+       "Text": "官网",
+       "NextMtn": "链接:Vsinger官网"
+      },
+      {
+       "Text": "LD",
+       "NextMtn": "链接:LD"
+      },
+      {
+       "Text": "QQ群",
+       "NextMtn": "链接:交流群"
+      },
+      {
+       "Text": "没事了",
+       "NextMtn": "对话"
+      }
+     ]
+    },
+    {
+     "Name": "嗯？我脸上有什么嘛",
+     "Text": "嗯？我脸上有什么嘛",
+     "Expression": "张嘴小",
+     "Ignorable": true,
+     "Interruptable": true,
+     "Intimacy": {
+      "Bonus": 1
+     },
+     "BlendWeight": 0.0,
+     "BlendMode": 1
+    },
+    {
+     "Name": "说起来，今天是你生日呢~",
+     "Text": "说起来，今天是你生日呢~",
+     "Expression": "双臂内",
+     "TimeLimit": {
+      "Birthday": true
+     }
+    },
+    {
+     "Name": "下次在老V脸上画什么好呢",
+     "Text": "下次在老V脸上画什么好呢",
+     "Intimacy": {
+      "Min": 2
+     }
+    },
+    {
+     "Name": "早上好呀",
+     "Text": "早上好呀",
+     "TimeLimit": {
+      "Hour": 8,
+      "Sustain": 60
+     }
+    },
+    {
+     "Name": "你吃午饭了嘛？",
+     "Text": "你吃午饭了嘛？",
+     "TimeLimit": {
+      "Hour": 12,
+      "Sustain": 180
+     }
+    },
+    {
+     "Name": "下午好，今天又在忙什么呢？",
+     "Text": "下午好，今天又在忙什么呢？",
+     "TimeLimit": {
+      "Hour": 14,
+      "Sustain": 300
+     }
+    },
+    {
+     "Name": "晚上好，今天的事要今天做完喔！",
+     "Text": "晚上好，今天的事要今天做完喔！",
+     "TimeLimit": {
+      "Hour": 18,
+      "Sustain": 240
+     }
+    },
+    {
+     "Name": "还没准备睡觉嘛？要注意身体啊",
+     "Text": "还没准备睡觉嘛？要注意身体啊",
+     "TimeLimit": {
+      "Hour": 21,
+      "Sustain": 240
+     }
+    },
+    {
+     "Name": "天依会一直陪着你的，早点忙完休息吧！",
+     "Text": "天依会一直陪着你的，早点忙完休息吧！",
+     "TimeLimit": {
+      "Hour": 23,
+      "Sustain": 300
+     }
+    },
+    {
+     "Name": "你起床这么早呀",
+     "TimeLimit": {
+      "Hour": 6,
+      "Sustain": 60
+     }
+    },
+    {
+     "Name": "记得吃早饭哦",
+     "TimeLimit": {
+      "Hour": 7,
+      "Sustain": 60
+     }
+    },
+    {
+     "Name": "不如睡个午觉吧？",
+     "TimeLimit": {
+      "Hour": 13,
+      "Sustain": 180
+     }
+    },
+    {
+     "Name": "小笼包，叉烧包，灌汤包~",
+     "Text": "小笼包，叉烧包，灌汤包~",
+     "Expression": "张嘴小",
+     "Intimacy": {
+      "Min": 1
+     }
+    },
+    {
+     "Name": "今天也要加油喔！",
+     "Text": "今天也要加油喔！",
+     "Expression": "双臂内",
+     "Intimacy": {}
+    },
+    {
+     "Text": "哎？应该没什么吧？",
+     "Intimacy": {
+      "Min": 2
+     }
+    },
+    {
+     "Text": "你说我下次送阿绫什么礼物好呢",
+     "Intimacy": {
+      "Min": 5
+     }
+    },
+    {
+     "Text": "要珍惜P主们的创作哦！",
+     "Intimacy": {
+      "Min": 3
+     }
+    },
+    {
+     "Name": "大丘丘",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_0_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_0_Sound_0.mp3",
+     "Text": "大丘丘病了二丘丘瞧，三丘丘采药四丘丘嗷~",
+     "TextDelay": 2000,
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable",
+     "TextDuration": 8000,
+     "Priority": 9,
+     "Language": "zhs",
+     "OverrideFaceParams": true
+    },
+    {
+     "Name": "咬脖子",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_1_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_1_Sound_0.mp3",
+     "Text": "我可以咬你的脖子吗？",
+     "TextDelay": 2500,
+     "Expression": "眼球中",
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable;clear_exp",
+     "TextDuration": 2500,
+     "Language": "zhs"
+    },
+    {
+     "Name": "大丘丘def",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_0_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_0_Sound_0.mp3",
+     "Text": "大丘丘病了二丘丘瞧，三丘丘采药四丘丘嗷~",
+     "TextDelay": 2000,
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable",
+     "TextDuration": 8000
+    },
+    {
+     "Name": "咬脖子def",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_1_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_1_Sound_0.mp3",
+     "Text": "我可以咬你的脖子吗？",
+     "TextDelay": 2500,
+     "Expression": "眼球中",
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable;clear_exp",
+     "TextDuration": 2500
+    }
+   ],
+   "FlickHead": [
+    {
+     "Name": "嗯？我脸上有什么嘛",
+     "Text": "嗯？我脸上有什么嘛",
+     "Expression": "张嘴小",
+     "Ignorable": true,
+     "Interruptable": true,
+     "Intimacy": {
+      "Bonus": 1
+     },
+     "BlendWeight": 0.0,
+     "BlendMode": 1
+    },
+    {
+     "Name": "说起来，今天是你生日呢~",
+     "Text": "说起来，今天是你生日呢~",
+     "Expression": "双臂内",
+     "TimeLimit": {
+      "Birthday": true
+     }
+    },
+    {
+     "Name": "下次在老V脸上画什么好呢",
+     "Text": "下次在老V脸上画什么好呢",
+     "Intimacy": {
+      "Min": 2
+     }
+    },
+    {
+     "Name": "早上好呀",
+     "Text": "早上好呀",
+     "TimeLimit": {
+      "Hour": 8,
+      "Sustain": 60
+     }
+    },
+    {
+     "Name": "你吃午饭了嘛？",
+     "Text": "你吃午饭了嘛？",
+     "TimeLimit": {
+      "Hour": 12,
+      "Sustain": 180
+     }
+    },
+    {
+     "Name": "下午好，今天又在忙什么呢？",
+     "Text": "下午好，今天又在忙什么呢？",
+     "TimeLimit": {
+      "Hour": 14,
+      "Sustain": 300
+     }
+    },
+    {
+     "Name": "晚上好，今天的事要今天做完喔！",
+     "Text": "晚上好，今天的事要今天做完喔！",
+     "TimeLimit": {
+      "Hour": 18,
+      "Sustain": 240
+     }
+    },
+    {
+     "Name": "还没准备睡觉嘛？要注意身体啊",
+     "Text": "还没准备睡觉嘛？要注意身体啊",
+     "TimeLimit": {
+      "Hour": 21,
+      "Sustain": 240
+     }
+    },
+    {
+     "Name": "天依会一直陪着你的，早点忙完休息吧！",
+     "Text": "天依会一直陪着你的，早点忙完休息吧！",
+     "TimeLimit": {
+      "Hour": 23,
+      "Sustain": 300
+     }
+    },
+    {
+     "Name": "你起床这么早呀",
+     "TimeLimit": {
+      "Hour": 6,
+      "Sustain": 60
+     }
+    },
+    {
+     "Name": "记得吃早饭哦",
+     "TimeLimit": {
+      "Hour": 7,
+      "Sustain": 60
+     }
+    },
+    {
+     "Name": "不如睡个午觉吧？",
+     "TimeLimit": {
+      "Hour": 13,
+      "Sustain": 180
+     }
+    },
+    {
+     "Name": "小笼包，叉烧包，灌汤包~",
+     "Text": "小笼包，叉烧包，灌汤包~",
+     "Expression": "张嘴小",
+     "Intimacy": {
+      "Min": 1
+     }
+    },
+    {
+     "Name": "今天也要加油喔！",
+     "Text": "今天也要加油喔！",
+     "Expression": "双臂内",
+     "Intimacy": {}
+    },
+    {
+     "Name": "大丘丘",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_0_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_0_Sound_0.mp3",
+     "Text": "大丘丘病了二丘丘瞧，三丘丘采药四丘丘嗷~",
+     "TextDelay": 2000,
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable",
+     "TextDuration": 8000,
+     "Priority": 9,
+     "Language": "zhs",
+     "OverrideFaceParams": true
+    },
+    {
+     "Name": "咬脖子",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_1_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_1_Sound_0.mp3",
+     "Text": "我可以咬你的脖子吗？",
+     "TextDelay": 2500,
+     "Expression": "眼球中",
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable;clear_exp",
+     "TextDuration": 2500,
+     "Language": "zhs"
+    },
+    {
+     "Name": "大丘丘def",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_0_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_0_Sound_0.mp3",
+     "Text": "大丘丘病了二丘丘瞧，三丘丘采药四丘丘嗷~",
+     "TextDelay": 2000,
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable",
+     "TextDuration": 8000
+    },
+    {
+     "Name": "咬脖子def",
+     "File": "motions/tap/FileReferences_Motions_Tap蝴蝶结#1_1_File_0.motion3.json",
+     "Sound": "sounds/FileReferences_Motions_Tap蝴蝶结#1_1_Sound_0.mp3",
+     "Text": "我可以咬你的脖子吗？",
+     "TextDelay": 2500,
+     "Expression": "眼球中",
+     "Command": "clear_exp;auto_breath disable",
+     "PostCommand": "auto_breath enable;clear_exp",
+     "TextDuration": 2500
+    }
+   ]
+  },
+  "Expressions": [
+   {
+    "Name": "闭眼",
+    "File": "expressions/FileReferences_Expressions_0_File_0.exp3.json"
+   },
+   {
+    "Name": "张嘴",
+    "File": "expressions/FileReferences_Expressions_1_File_0.exp3.json"
+   },
+   {
+    "Name": "双臂外",
+    "File": "expressions/FileReferences_Expressions_2_File_0.exp3.json"
+   },
+   {
+    "Name": "双臂内",
+    "File": "expressions/FileReferences_Expressions_3_File_0.exp3.json"
+   },
+   {
+    "Name": "张嘴小",
+    "File": "expressions/FileReferences_Expressions_4_File_0.exp3.json"
+   },
+   {
+    "Name": "眼球上",
+    "File": "expressions/FileReferences_Expressions_5_File_0.exp3.json"
+   },
+   {
+    "Name": "眼球下",
+    "File": "expressions/FileReferences_Expressions_6_File_0.exp3.json"
+   },
+   {
+    "Name": "眼球右上",
+    "File": "expressions/FileReferences_Expressions_7_File_0.exp3.json"
+   },
+   {
+    "Name": "眼球中",
+    "File": "expressions/FileReferences_Expressions_8_File_0.exp3.json"
+   }
+  ]
+ },
+ "Controllers": {
+  "ParamHit": {},
+  "ParamLoop": {
+   "Items": [
+    {
+     "Name": "时间",
+     "Type": 0,
+     "TimeSync": true
+    }
+   ],
+   "Enabled": true
+  },
+  "KeyTrigger": {},
+  "ParamTrigger": {},
+  "AreaTrigger": {},
+  "HandTrigger": {},
+  "EyeBlink": {
+   "MinInterval": 500,
+   "MaxInterval": 6000,
+   "Items": [
+    {
+     "Id": "ParamEyeLOpen",
+     "Min": 0.0,
+     "Max": 1.0,
+     "BlendMode": 2,
+     "Input": 0
+    },
+    {
+     "Id": "ParamEyeROpen",
+     "Min": 0.0,
+     "Max": 1.0,
+     "BlendMode": 2,
+     "Input": 0
+    }
+   ],
+   "Enabled": true
+  },
+  "LipSync": {
+   "Gain": 20.0,
+   "SmoothTime": 0.0238095727,
+   "Items": [
+    {
+     "Id": "ParamMouthOpenY",
+     "Min": 0.0,
+     "Max": 1.0,
+     "Input": 0
+    }
+   ],
+   "Enabled": true
+  },
+  "MouseTracking": {
+   "SmoothTime": 0.15,
+   "Enabled": true
+  },
+  "AutoBreath": {
+   "Enabled": true
+  },
+  "ExtraMotion": {
+   "Enabled": true
+  },
+  "Accelerometer": {
+   "Enabled": true
+  },
+  "Microphone": {
+   "Items": [
+    {
+     "Id": "ParamMouthOpenY",
+     "Min": 0.0,
+     "Max": 1.0,
+     "Input": 0
+    }
+   ],
+   "Enabled": true
+  },
+  "Transform": {},
+  "FaceTracking": {},
+  "HandTracking": {},
+  "ParamValue": {},
+  "PartOpacity": {},
+  "ArtmeshOpacity": {},
+  "ArtmeshColor": {},
+  "ArtmeshCulling": {
+   "DefaultMode": 0
+  },
+  "IntimacySystem": {
+   "MaxValue": 100,
+   "BonusActive": 1,
+   "BonusInactive": -1,
+   "BonusLimit": 100,
+   "Enabled": true
+  }
+ },
+ "HitAreas": [
+  {
+   "Name": "蝴蝶结",
+   "Id": "ArtMesh",
+   "Motion": "Tap蝴蝶结#1:大丘丘"
+  },
+  {
+   "Name": "右手",
+   "Id": "ArtMesh26",
+   "Motion": "Tap蝴蝶结#1:咬脖子"
+  },
+  {
+   "Name": "左手",
+   "Id": "ArtMesh25",
+   "Motion": "Tap蝴蝶结#1:咬脖子"
+  },
+  {
+   "Name": "蝴蝶结def",
+   "Id": "ArtMesh",
+   "Motion": "Tap蝴蝶结#1:大丘丘def"
+  },
+  {
+   "Name": "右手def",
+   "Id": "ArtMesh26",
+   "Motion": "Tap蝴蝶结#1:咬脖子def"
+  },
+  {
+   "Name": "左手def",
+   "Id": "ArtMesh25",
+   "Motion": "Tap蝴蝶结#1:咬脖子def"
+  },
+  {
+   "Name": "脸部",
+   "Id": "ArtMesh21"
+  },
+  {
+   "Name": "身体",
+   "Id": "ArtMesh31"
+  }
+ ],
+ "Options": {
+  "TexFixed": true
+ }
+}

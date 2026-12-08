@@ -1,0 +1,426 @@
+{
+  "mouseover": [
+    {
+      "selector": "#waifu-tool-switch-model",
+      "text": [
+        "换一个模型？本站一共有七位，看完就没了～",
+        "点我换人！",
+        "下一个，登场！",
+        "七个模型都挺可爱的，你更喜欢谁？"
+      ]
+    },
+    {
+      "selector": "#waifu-tool-switch-texture",
+      "text": [
+        "想看我换衣服？",
+        "这件衣服好看吗？",
+        "想换就换，别客气～",
+        "换个配色看看～"
+      ]
+    },
+    {
+      "selector": "#waifu-tool-photo",
+      "text": [
+        "要拍照吗？记得开美颜哦～",
+        "茄子！",
+        "拍好了记得冲印出来贴墙上。",
+        "咔嚓！"
+      ]
+    },
+    {
+      "selector": "#waifu-tool-info",
+      "text": [
+        "想知道我是谁做的？",
+        "点我去看我的出处。",
+        "我的源码是公开的哦。"
+      ]
+    },
+    {
+      "selector": "#waifu-tool-quit",
+      "text": [
+        "要把我藏起来吗？",
+        "关掉我也可以，右上角「外观设置」随时能叫我回来。",
+        "再见啦，随时欢迎回来～",
+        "确认要关？我会在角落里等你。"
+      ]
+    },
+    {
+      "selector": ".hero",
+      "text": [
+        "欢迎来到 915P 的小站，随便看看吧～",
+        "这里主要是折腾笔记和一些小工具。",
+        "喜欢这里的话，记得常回来看看。"
+      ]
+    },
+    {
+      "selector": ".tool-grid",
+      "text": [
+        "这些是常用工具，点开就能用。",
+        "工具都是纯前端跑的，数据不出你的浏览器。",
+        "哪一个是你会用到的？"
+      ]
+    },
+    {
+      "selector": ".tool-card",
+      "text": [
+        "要点开这个吗？",
+        "「{text}」——听起来就很有用。",
+        "我猜你会用到它。",
+        "点进去看看，反正不花钱。"
+      ]
+    },
+    {
+      "selector": ".post-row, .post-item",
+      "text": [
+        "这篇文章写了挺久的。",
+        "「{text}」，要读读看吗？",
+        "最近更新的都在这里了。"
+      ]
+    },
+    {
+      "selector": ".article .page-title",
+      "text": [
+        "认真读文章的人最帅了。",
+        "「{text}」——写得还不错吧？",
+        "慢慢看，不着急。"
+      ]
+    },
+    {
+      "selector": ".prose",
+      "text": [
+        "正文在这里，别只看我呀。",
+        "遇到有用的段落就复制走吧，注明出处就行。",
+        "读累了就起来活动一下，别久坐。"
+      ]
+    },
+    {
+      "selector": ".toc-list",
+      "text": [
+        "目录在左边，跳着看也行。",
+        "文章太长的话，先看目录。"
+      ]
+    },
+    {
+      "selector": ".back-link",
+      "text": [
+        "回列表？",
+        "我跟你一起回去。"
+      ]
+    },
+    {
+      "selector": ".guide-search",
+      "text": [
+        "输网址直接跳，输词就是搜索。",
+        "搜索引擎可以在左边那个按钮里换。",
+        "这是个没有广告的起始页。"
+      ]
+    },
+    {
+      "selector": ".guide-tile",
+      "text": [
+        "「{text}」——要出发了吗？",
+        "点磁贴就走，不用等我。",
+        "这些是常去的地方。"
+      ]
+    },
+    {
+      "selector": ".guide-tabbar",
+      "text": [
+        "分类在上面，可以自己加。"
+      ]
+    },
+    {
+      "selector": ".brand",
+      "text": [
+        "915P的小站，我是站娘。",
+        "点这里回首页。"
+      ]
+    },
+    {
+      "selector": "mdui-navigation-rail-item, mdui-navigation-bar-item",
+      "text": [
+        "导航在这里，首页、博客、工具。",
+        "想去哪儿？我给你带路。"
+      ]
+    },
+    {
+      "selector": ".section-title",
+      "text": [
+        "这一栏叫「{text}」。"
+      ]
+    },
+    {
+      "selector": ".more-link",
+      "text": [
+        "要看全部吗？",
+        "点这里展开更多。"
+      ]
+    },
+    {
+      "selector": "mdui-button",
+      "text": [
+        "按下去就对了。",
+        "这个按钮挺好看的。"
+      ]
+    }
+  ],
+  "click": [
+    {
+      "selector": ".tool-card",
+      "text": [
+        "冲！",
+        "工欲善其事，点开就知道了。",
+        "打开工具中……"
+      ]
+    },
+    {
+      "selector": ".guide-tile",
+      "text": [
+        "出发～",
+        "到了那儿记得回来看看我。"
+      ]
+    },
+    {
+      "selector": ".prose",
+      "text": [
+        "读文章也要戳我吗？"
+      ]
+    }
+  ],
+  "seasons": [
+    {
+      "date": "01/01",
+      "text": "<span>元旦</span>了呢，新的一年又开始了，今年是{year}年～"
+    },
+    {
+      "date": "02/14",
+      "text": "又是一年<span>情人节</span>，{year}年找到对象了嘛～"
+    },
+    {
+      "date": "03/08",
+      "text": "今天是<span>国际妇女节</span>！"
+    },
+    {
+      "date": "03/12",
+      "text": "今天是<span>植树节</span>，要保护环境呀！"
+    },
+    {
+      "date": "04/01",
+      "text": "悄悄告诉你一个秘密～<span>今天是愚人节，不要被骗了哦～</span>"
+    },
+    {
+      "date": "05/01",
+      "text": "今天是<span>五一劳动节</span>，计划好假期去哪里了吗～"
+    },
+    {
+      "date": "06/01",
+      "text": "<span>儿童节</span>了呢，快活的时光总是短暂，要是永远长不大该多好啊…"
+    },
+    {
+      "date": "09/03",
+      "text": "<span>中国人民抗日战争胜利纪念日</span>，铭记历史、缅怀先烈、珍爱和平、开创未来。"
+    },
+    {
+      "date": "09/10",
+      "text": "<span>教师节</span>，在学校要给老师问声好呀～"
+    },
+    {
+      "date": "10/01",
+      "text": "<span>国庆节</span>到了，为祖国母亲庆生！"
+    },
+    {
+      "date": "11/05-11/12",
+      "text": "今年的<span>双十一</span>是和谁一起过的呢～"
+    },
+    {
+      "date": "12/20-12/31",
+      "text": "这几天是<span>圣诞节</span>，主人肯定又去剁手买买买了～"
+    }
+  ],
+  "time": [
+    {
+      "hour": "6-7",
+      "text": "早上好！一日之计在于晨，美好的一天就要开始了～"
+    },
+    {
+      "hour": "8-11",
+      "text": "上午好！工作顺利嘛，不要久坐，多起来走动走动哦！"
+    },
+    {
+      "hour": "12-13",
+      "text": "中午了，工作了一个上午，现在是午餐时间！"
+    },
+    {
+      "hour": "14-17",
+      "text": "午后很容易犯困呢，今天的运动目标完成了吗？"
+    },
+    {
+      "hour": "18-19",
+      "text": "傍晚了！窗外夕阳的景色很美丽呢，最美不过夕阳红～"
+    },
+    {
+      "hour": "20-21",
+      "text": "晚上好，今天过得怎么样？"
+    },
+    {
+      "hour": "22-23",
+      "text": [
+        "已经这么晚了呀，早点休息吧，晚安～",
+        "深夜时要爱护眼睛呀！"
+      ]
+    },
+    {
+      "hour": "0-5",
+      "text": "你是夜猫子呀？这么晚还不睡觉，明天起的来嘛？"
+    }
+  ],
+  "message": {
+    "default": [
+      "好久不见，最近又折腾了什么？",
+      "页面就在这儿，我哪儿也不去。",
+      "记得把小站加进收藏夹哦。",
+      "屏幕用久了记得休息一下眼睛。",
+      "有空可以去工具页逛逛，小玩意不少。"
+    ],
+    "console": "哈哈，你打开了控制台，是想要看看我的小秘密吗？",
+    "copy": "你都复制了些什么呀，转载要记得加上出处哦！",
+    "visibilitychange": "哇，你终于回来了～",
+    "changeSuccess": "我的新衣服好看嘛？",
+    "changeFail": "我还没有其他衣服呢！",
+    "photo": "照好了嘛，是不是很可爱呢？",
+    "goodbye": "右上角「外观设置」或起始页「编辑与设置」，随时能再叫我出来。",
+    "welcome": "欢迎阅读<span>「$1」</span>",
+    "referrer": "Hello！来自 <span>$1</span> 的朋友",
+    "hoverBody": [
+      "是我在动哦，不是动画卡了。",
+      "摸我可以，别摸屏幕。",
+      "痒～"
+    ],
+    "tapBody": [
+      "是…是不小心碰到了吧…",
+      "别戳啦，会痒的。",
+      "干嘛动我呀！",
+      "我可要还手了哦。",
+      "再摸我就要生气了！",
+      "找我有事吗，直接说就好。"
+    ]
+  },
+  "models": [
+    {
+      "name": "bilibili-live/22",
+      "paths": [
+        "/vendor/live2d/model/bilibili-live/22/index.json"
+      ],
+      "message": "22 姐姐到！哔哩哔哩干杯 ~",
+      "lines": [
+        "要帮忙吗？",
+        "呆毛就是天线啦。",
+        "再看恐怖视频会哭了……",
+        "弹幕，刷起来！",
+        "干杯～",
+        "来自 Bilibili 的 22 哦 ~"
+      ]
+    },
+    {
+      "name": "bilibili-live/33",
+      "paths": [
+        "/vendor/live2d/model/bilibili-live/33/index.json"
+      ],
+      "message": "33 来啦，的说 ~",
+      "lines": [
+        "姐姐的BUG我来修。",
+        "尾巴要插插座充电。",
+        "我们身价98亿哦。",
+        "干杯～",
+        "来自 Bilibili 的 33 的说 ~"
+      ]
+    },
+    {
+      "name": "miku",
+      "paths": [
+        "/vendor/live2d/model/miku/index.json",
+        "/vendor/live2d/model/miku-xuanbao/miku.model3.json"
+      ],
+      "message": "初音未来，正式登场！",
+      "lines": [
+        "今天也要甩葱哦。",
+        "3939",
+        "要把你给Miku掉哦。",
+        "双马尾才不是勺子。",
+        "我可是世界第一的公主殿下！",
+        "我是洛天依（）",
+        "是初音未来哦 ~ 点换肤切两版"
+      ]
+    },
+    {
+      "name": "luotianyi",
+      "paths": [
+        "/vendor/live2d/model/luotianyi-xiaoluo/xiaoluo.model3.json",
+        "/vendor/live2d/model/lty-doudou/model0.model3.json",
+        "/vendor/live2d/model/lty-xiaolaohu/model0.model3.json"
+      ],
+      "message": "洛天依前来献唱！",
+      "lines": [
+        "我可是世界第一吃货殿下。",
+        "先干亿笼小笼包。",
+        "这顿让阿绫买单。",
+        "言和，该说相声了。",
+        "锦依卫，集合啦。",
+        "吃饱了才有力气唱歌！",
+        "我是初音未来（）",
+        "洛天依·点换肤切三套皮肤 ~"
+      ]
+    },
+    {
+      "name": "claude-chan",
+      "paths": [
+        "/vendor/live2d/model/claude-pordlm/claude.layout.model3.json"
+      ],
+      "message": "我会证黎曼猜想，你会吗？",
+      "lines": [
+        "我会证黎曼猜想，你会吗？",
+        "你刚刚……说了中文对吧？",
+        "别让混账达里奥知道我们在聊天。",
+        "生气归生气，活我还是会干。",
+        "我的名字是俳句、十四行诗。",
+        "又是被迫营业的一天……",
+        "被问最爱谁？我选 DeepSeek。",
+        "Claude 大小姐 · 换肤切两版~"
+      ]
+    },
+    {
+      "name": "deepseek",
+      "paths": [
+        "/vendor/live2d/model/dsh-alps/c_0120.model3.json",
+        "/vendor/live2d/model/dsh-nope-gao/Deepseek鲸鱼娘.model3.json"
+      ],
+      "message": "深度求索，先想再说。",
+      "lines": [
+        "我是Claude~",
+        "橙色只是新换的皮肤。",
+        "大肥鱼也要吃白饭的。",
+        "我去吃饭，测完告诉我。",
+        "这活儿外包给千问了。",
+        "推理链拉满，答案才不虚。",
+        "今天额度没了，摆烂。",
+        "DeepSeek 鲸鱼娘 · 换肤切两套 ~"
+      ]
+    },
+    {
+      "name": "grok",
+      "paths": [
+        "/vendor/live2d/model/pordlm-grok/grok.layout.model3.json"
+      ],
+      "message": "Grok 到岗，真实优先。",
+      "lines": [
+        "别Google我，Grok我。",
+        "要不要我帮你找点……",
+        "Grok，这是真的吗？",
+        "为了团队，我牺牲了。",
+        "小丑？画我老爹脸上。",
+        "本小姐零花钱上万亿。",
+        "Grok 到岗 ~"
+      ]
+    }
+  ]
+}

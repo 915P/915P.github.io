@@ -27,6 +27,7 @@
 | EiBi 条款（README §A 声明，无 SPDX 标识） | 数据 | ✅ | ✅（给出上游频率表链接） | 无 |
 | 中文寻星 站内公告（无 SPDX 标识） | 数据 | ✅ | ✅（站点地址**且**每行参数提供人署名） | 无 |
 | 总局公开出版物（无 SPDX 标识） | 数据 | ✅ | ✅（引用官方网址） | 无 |
+| Live2D Proprietary Software License 2.1（无 SPDX 标识） | 专有 | ⚠️ **有条件** —— §2.2 对一般用户（年收入 < 1000 万日元）、小规模企业与合格教育机构免签出版许可协议，其余须另行签约 | ✅（保留权利声明、可转发代码按原状转发、要求终端用户同意同等条款） | 不适用（非开源） |
 
 ---
 
@@ -914,6 +915,163 @@ ffmpeg.wasm 的 `exec()` 只在 worker 本身死掉时才 reject；ffmpeg 自己
     `onerror` 隐藏），仓库里不存副本，也不向该站请求其它资源。
 - 这是电台应用运行时唯一一个对第三方主机的请求（§7）。
 
+## 22. Live2D 看板娘（首页 / 博客 / 起始页右下角）⚠️ **GPL-3.0 代码 + Live2D 专有核心 + 授权无法确认的模型**
+
+分四块看：widget 代码是 GPLv3，渲染核心是 Live2D 专有许可，**7 条模型条目（11 份
+挂载的自托管模型文件）**各自来源不同、**多数再分发权无法从上游确认**（Alps-Link 的
+DeepSeek 与 pordlm 系列（claude、grok）附明文 CC BY-NC-SA 4.0 再分发声明），运行时
+**零外部请求**。
+
+### 22.1 live2d-widget（widget 本体）— **GPL-3.0**
+
+- **位置**：`public/vendor/live2d/` —— `autoload.js`、`waifu-tips.js`、`waifu.css`、
+  `waifu-tips.json`、`chunk/index.js`、`live2d.min.js`
+- **上游**：<https://github.com/stevenjoezhang/live2d-widget>
+- **版本**：npm `live2d-widgets@1.0.1`（`dist/` 产物原样取自该版本，**未经重新构建**）
+- **许可证**：**GNU GPLv3**，© stevenjoezhang 及贡献者
+  - **核验依据**：上游仓库 `LICENSE` 文件（GPLv3 全文，本地留档于
+    `public/vendor/live2d/LICENSE`）与上游 README 的许可段落
+  - 上游 README 原文：「本仓库的代码（**不包括受 Live2D Proprietary Software License
+    和 Live2D Open Software License 约束的部分**）基于 GNU General Public License v3
+    协议开源」—— 即这是**混合许可仓库**，GPL 覆盖其自身代码，Live2D 核心另按专有许可
+- **对应源码**：
+  1. 上游源码仓库（链接见上）
+  2. 本地随包附带 `waifu-tips.js.map`（49 KB）与 `chunk/index.js.map`（111 KB），
+     即这两个打包产物的原始源码（`chunk/index2.js` 的 map 同理随包）
+  3. `scripts/live2d/retarget-tips.py` —— `waifu-tips.json` 改写的完整、可重复脚本
+  4. **全部 js 层 patch 的源级记录在同仓库 `AGENT.md` §8 变更记录**（逐处给出锚点
+     文本与替换内容，起始第五轮），配合各文件 sourcemap 可还原全部修改
+- **站点修改**（本站对上游 dist 产物的修改，均记录在案）：
+  1. `autoload.js`：`live2d_path` 由 jsdelivr 改为 `/vendor/live2d/`；
+     `tools` 数组移除 `hitokoto` 与 `asteroids` 两个按钮（各自会发外部请求，见 §22.4）；
+     `drag` 由上游默认的 `false` 改为 `true`（站长要求可拖动）
+  2. `waifu-tips.json`：由 `scripts/live2d/retarget-tips.py` 初始化重写（`models`
+     由 4 条 CDN 路径改为本地路径；`mouseover`/`click` 由 Hexo NexT 主题的选择器
+     改为本站真实 DOM；删除 `hitokoto` 项），此后持续维护 —— 现为 **7 条模型条目、
+     每条带 `message` 开场句与 `lines` 专属台词池**（合计 46+ 条，部分取自萌娘
+     百科条目的短句梗，出处逐条记于 AGENT.md 第十八、十九轮）、按 `modelId` 混入
+     hover/tap 池的 selector 与文案（含 `.post-row, .post-item` 复合选择器）
+  3. `waifu-tips.js`：`initWidget` 注入段 patch —— **waifu-toggle 永不创建**
+     （quit 按钮改为写 `l2d-enabled=false` 关站级开关；开关组件与桥接见站点自有代码
+     `src/components/Live2D.astro`，属根 LICENSE 覆盖范围，无需许可段）；
+     `live2d:tapbody` / `live2d:hoverbody` 监听 patch —— 池表达式
+     `.concat((t.models[+localStorage.modelId]||{}).lines||[])` 把当前模型的
+     `lines` 混入随机池（第十八轮）
+  4. `chunk/index2.js`（Cubism 3+）：**第五轮交互三层修复**（拖拽坐标按
+     `offsetLeft` 换算、`hitTest` 的 HitArea 命名适配、pointer 监听被子类覆盖
+     导致从未注册）+ **换肤顺序与强制注册补丁** + 第八轮鼠标事件竞态空保护
+     （`hitTest` 处 `!this._modelSetting` 守卫）+ **第二十一轮 `hitTest` 尾部
+     `return"Body"==t` 兜底**（模型普遍缺 HitAreas 导致命中恒 false、说话/悬停
+     全灭；Head 保持精确匹配以免吃掉 TapBody 动作分支）
+  5. `chunk/index.js`（Cubism 2）：第八轮竞态空保护（`!i.model` 守卫两处）+
+     第二十一轮同款 `hitTest` Body 兜底
+  6. `live2d.min.js`（Cubism 2 核心）**未作任何修改**，原样分发
+- **著佐权边界**：与 §19 的 IT-Tools 同理 —— GPLv3 适用于
+  `public/vendor/live2d/` 下的 widget 代码（含本站对它的修改），**不扩散到本站其余
+  部分**：仓库根 [LICENSE](LICENSE)（MIT）覆盖的站点自有代码只是把它聚合在旁边，
+  看板娘**不会**被以本站 MIT 许可再分发
+- **加载时机**：`src/components/Live2D.astro` 在 `load` 事件之后经
+  `requestIdleCallback` 才注入 `autoload.js`，不参与首屏关键路径
+
+### 22.2 Live2D Cubism Core（渲染核心）— **Live2D 专有软件许可**
+
+- **文件**：`public/vendor/live2d/live2d.min.js`（129 KB），即 **Cubism SDK 2.1 的
+  Cubism 2 Core**
+- **许可证**：Live2D SDK License Agreement (Public) ——
+  <https://docs.google.com/document/d/10tz1WrycskzGGBOhrAfGiTSsgmyFy8D9yHx9r_PsN8I/>
+  （链接取自上游 README 的许可段落与 `live2d.min.js` 文件头注释）
+- **为何在此**：该文件是上游 npm 包 `live2d-widgets@1.0.1/dist/` 的组成部分，随上游
+  的分发一并取得；上游 README 声明「本仓库使用的代码满足 Live2D 许可协议中
+  Redistributable Code 相关条款」
+- **现役核心与来源**：上游默认从 `cubism.live2d.com` 拉取 `live2dcubismcore.min.js`
+  （该地址现已 404），本站不走该地址 —— `cubism5Path` 指向本地
+  `public/vendor/live2d/live2dcubismcore.js`。现役文件为 **222,757 B 版**
+  （`csmGetLatestMocVersion()=5`，取自 `wan-h/awesome-digital-human-live2d`；npm
+  `live2dcubismcore@1.0.2` 为 2019 老版、与 widget 不兼容故弃用），渲染 8 份 moc3
+  模型（v3/v4/v5）；Cubism 2 模型（`.moc`）走 `live2d.min.js`，两条链路互不干扰
+- **Redistributable 清单已核**（启用 moc3 的前置条件，已履行）：许可组
+  `RedistributableFiles.txt` 与 `CUBISM-LICENSE.md` 随核心入
+  `public/vendor/live2d/`。Live2D Proprietary Software License 2.1 §1.15 把
+  「可转发代码」定义为由该清单与协议附录列明（**清单不在协议正文里**），§5 允许按
+  清单分发 —— EULA 原文已核对（英文版与中文译本 v2.1 均已通读，条文一致）；协议条件
+  （按原状转发、要求终端用户同意同等条款、对第三方索赔免责）继续适用。
+  **关于 `gpt-dragon`（moc3 v6）**：所需核心版本超出现役（latestMocVersion=5）
+  能力，升级须官方 Cubism SDK 整套（下载 = 接受协议）；站长评估后**决定不升级
+  核心、该模型文件已移除**（见 §22.3），本站维持 05 核心现状
+- 该许可下的义务履行：核心文件按原状分发，未作修改；不以 Live2D 商标为本站或本
+  组件命名，也不作任何「由 Live2D 制作 / 认可 / 推荐」的暗示（§5.3.1）；协议链接
+  在此留存
+
+### 22.3 模型 —— ⚠️ **多数再分发权无法确认**
+
+模型全部自托管于 `public/vendor/live2d/model/`，格式横跨 Cubism 2（`.moc`）与
+Cubism 3+（`.moc3`，本站现有最高 v5）。模型列表共 **7 条条目、11 份模型文件**。
+**共同事实**：这些模型素材的著作权**不属于**各转载仓库作者或本站，各上游的
+仓库级许可（MIT / GPL-3.0 等）**只覆盖其代码与仓库本身，不覆盖角色模型素材**，
+除非另有明示。
+
+| 模型 | 来源 | 体积 | 上游许可声明 | 本站结论 |
+| --- | --- | --- | --- | --- |
+| `bilibili-live/22` | <https://github.com/fghrsh/live2d_api> | 2.61 MB | 仓库 `LICENSE` 为 **MIT**，但仅写「the Software」，未涉模型素材；README 无模型授权声明 | Bilibili 22（哔哩哔哩看板娘）为商业 IP，**再分发权无法确认** |
+| `bilibili-live/33` | 同上 | 2.05 MB | 同上 | 同上，**无法确认** |
+| `miku` | npm `live2d-widget-model-miku@1.0.5`（作者 xiazeyu，仓库 <https://github.com/xiazeyu/live2d-widget-models>） | 0.95 MB | npm `license` 字段为 **GPL-2.0**（针对包内代码），模型本体为初音未来，权利归 Crypton Future Media | 再分发权**无法确认**；与 §6 同类，**如实标注而非默认可用** |
+| `miku-xuanbao`（初音·玄宝酱版） | `GardenHamster/live2d-web` 转载；**原作者 = B 站画师玄宝酱**（`miku.model3.json` 的 `born` 组内嵌署名「BY-B站画师-玄宝酱」与链接 `BV1cAtN69ET2`） | 33 MB（moc3 v5、6×4096 纹理） | 仓库 `LICENSE` 为 **MIT**，但仅覆盖代码；**模型建模授权无任何声明**；初音形象权归 Crypton Future Media（其 PiAP 同人政策对非商用较宽松） | 建模再分发权**无法确认**；非商用展示风险相对低但非零，**权利人主张即删** |
+| `luotianyi`（洛天依 ×3 皮肤：`luotianyi-xiaoluo` / `lty-doudou` / `lty-xiaolaohu`） | `HuxiaoRoar/NewLuotianyi-Live2D` | 11.6 MB（moc3 ×3） | README 原句「开源内容**不包含模型文件**……洛天依版权归属上海禾念，模型版权归属原作者」 | **无法确认**：形象权（上海禾念）与建模权（原作者）两层均无授权证明，**权利人主张即删** |
+| `claude-chan` | `claude-pordlm` ← `pordlm/dsh-simroundtable` | 5.3 MB（moc3） | **NOTICE §2.2 明示** `assets/build/**` 全部角色 rig 为 **CC BY-NC-SA 4.0**（GPL-3.0 仅覆盖代码），角色形象/名称/商标仍归对应平台权利人 | **明示可再分发**，本站按 NC+SA 履行（署名、非商用、相同方式共享）；**权利人主张即删** |
+| `pordlm-grok`（pordlm AI 圆桌席位） | `pordlm/dsh-simroundtable`（与 claude-pordlm 同仓） | 6.6 MB（moc3） | 同上：**NOTICE §2.2 明示 CC BY-NC-SA 4.0**；README 载明圆桌 10 席公开角色 | **明示可再分发**，本站按 NC+SA 履行；**权利人主张即删**（gemini/豆奶/glm/qwen/kimi 五席试装后按站长验收摘除，仅 grok 留存） |
+| `deepseek`（×2 版） | `dsh-alps` ← `Alps-Link/deepseek-whale-Desktop-pet`；`dsh-nope-gao` ← `nope-gao/Deepseek-Whale-Girl` | 4.0 + 109 MB（moc3） | Alps-Link：`使用须知.txt` 原句「商用直播√ 自印物料√ 禁止盗用出售」，再分发以 **CC BY-NC-SA 4.0** 明示；nope-gao：NOTICE **自曝部分组件权属待核** ⚠️ | **Alps-Link 明文允许再分发**（本站按 NC+SA 履行：署名、非商用、相同方式共享）；nope-gao 侧**权属待核**，**权利人主张即删** |
+
+**已移除 / 未挂载的目录**：
+`gpt-dragon/` 曾随仓部署（moc3 v6，`ycwycw2020/GPT_Dragon_girl_transformation`），
+因现役 05 核心不识别、站长决定不升级核心并指令回滚，**文件已删除**（上游仓库可随时
+重取，评估过程记于 AGENT.md 第九、十轮）；`tianyi/` — Cubism 2 模型，始终未挂载，
+2026-12-08 按站长「只保留挂载」的清理指令一并删除。
+
+- **溯源核验**：`22` / `33` 的 96 个文件逐个按 GitHub tree API 的 `size` 校验通过；
+  `miku` 的 4 个原始文件按 npm `dist.unpackedSize` 校验通过（`miku.moc` 192026 B、
+  `texture_00.png` 776587 B、`miku.physics.json` 1206 B，与 tarball 内字节一致）；
+  **其余 6 个上游仓库共 1007 个站内文件逐一按 GitHub tree API `size` 比对，
+  0 处不符**（131+454+224+145+32+21，`LOCAL-ONLY` 均为 `.git/` 内部文件、未入站）；**pordlm 新增 6 目录（claude-v3 + 圆桌 5 席）244 个文件逐一按 tree API `size` 比对，0 处不符**（`.cmo3` 工程与预览 gif 未下载，运行不依赖；gemini/豆奶/glm/qwen/kimi 五目录试装后按验收摘除，留存三目录 `claude-pordlm` / `claude-pordlm-v3` / `pordlm-grok` 亦全数匹配；`claude-pordlm-v3` 后于第十一轮按站长验收（两版视觉无差异）删除，留存 `claude-pordlm` / `pordlm-grok`）
+- **`miku/index.json` 为本站新建**（上游包只有旧版 live2d-widget 用的
+  `miku.model.json`）：`model` / `textures` / `physics` 字段照搬原文件，动作分组由
+  旧版的 `null` 改名为 `tap_body`，并把其中一条挂到 `flick_head`，使点击与抚摸头部
+  有反应
+- **`miku-xuanbao/miku.model3.json` 为本站修改**：删除上游 `Motions.tap_head` 组
+  （6 项只有 `Expression` 没有 `File`，系上游自家框架语义；widget 按标准 motion
+  组遍历会发出 6 个 `NullValue` 404）。删组后加载期控制台干净，代价是点头不切表情
+- **模型许可的自我约束**：若任一权利人主张权利，本站会立即移除对应模型
+- **模型专属台词的引用**：`message` / `lines` 合计 46+ 条，多数为本站改写或自创，
+  少量为对**萌娘百科**条目所载短句梗的引用（如 22「要帮忙吗？」、Claude 二创
+  「你刚刚……说了中文对吧？」，均在 `AGENT.md` 第十八、十九轮逐条标注出处）——
+  引用量级为一句以内；萌娘百科内容按其站内声明采用 CC BY-NC-SA 许可，
+  此处构成评论性引用而非复制，权利人主张即删（同上一行的自我约束）
+- 挂载模型体积合计约 **134 MiB（≈141 MB，实测 `du`，不含 widget 的 192.6 KB）**。
+  **不在 SW 预缓存清单内**
+  （`PRECACHE_DIRS` 不含 `vendor/live2d`），仅在访客真正打开对应页面、idle 之后
+  才按需加载，随后由 `/vendor/**` 的缓存优先策略留住；`scripts/build-sw.mjs` 把
+  `dist/vendor/live2d` 的内容摘要编入 SW 版本号，模型文件一变即换缓存容器，
+  不会滞留旧模型
+
+### 22.4 运行时网络请求 —— **零**
+
+看板娘链路**不向任何第三方主机发起请求**。核实方式与三处需要说明的字符串：
+
+1. `autoload.js` 的 `live2d_path` 指向本站 `/vendor/live2d/`；`models` 是 7 条条目
+   （11 份本地模型路径，含多皮肤数组）；`cubism2Path` / `cubism5Path` 分别指向本站
+   本地的 `live2d.min.js` 与 `live2dcubismcore.js` —— 无 CDN、无模型 API、无
+   `cubism.live2d.com`
+2. `waifu-tips.js` 中仍**存在** `v1.hitokoto.cn`（一言）与
+   `fastly.jsdelivr.net/gh/stevenjoezhang/asteroids` 两个字符串：它们在
+   `hitokoto` / `asteroids` 两个工具的 `callback` 里，而这两个工具已从 `tools`
+   数组移除，`registerTools()` 因此**不会**为它们注册按钮与回调 —— 字符串在，
+   代码路径不执行。删除它们需要改动上游打包产物，代价高于收益，故以配置关闭
+3. `info` 按钮会打开上游 GitHub 仓库，属**用户点击后**的主动跳转，与站内其他外部
+   链接同性质；`autoload.js` 与 `waifu-tips.js` 中的 GitHub / GNU / fontawesome /
+   `w3.org` 字符串分别是文件头注释、sourcemap 注释、SVG 的 `viewBox` 归属说明与
+   XML 命名空间，均非请求目标
+
 > **许可边界**：仓库根目录的 [LICENSE](LICENSE) 只覆盖本站自有代码，
 > **不构成对以下内容的再许可**：EiBi 时刻表（作者自述的自由复制条款）、
-> Xiaomage 数据（CC BY-NC-SA 4.0）、广电总局公开出版物、中文寻星参数表、hamqsl 图片。
+> Xiaomage 数据（CC BY-NC-SA 4.0）、广电总局公开出版物、中文寻星参数表、hamqsl 图片、
+> `public/vendor/live2d/` 下的 GPLv3 live2d-widget 代码、Live2D Cubism Core、
+> §22.3 所列的全部 Live2D 模型。

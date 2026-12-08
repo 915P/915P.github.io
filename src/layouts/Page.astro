@@ -2,6 +2,7 @@
 import Base from './Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import Live2D from '../components/Live2D.astro';
 
 interface Props {
 	title: string;
@@ -9,9 +10,14 @@ interface Props {
 	image?: string;
 	type?: 'website' | 'article';
 	active?: 'home' | 'blog' | 'tools';
+	/**
+	 * 是否挂上看板娘。工具页保持不挂 —— 满屏控件，看板娘只会挡操作。
+	 * 实际引入与否在构建期决定，不挂的页面连这条链路的字节都不会有。
+	 */
+	live2d?: boolean;
 }
 
-const { title, description, image, type, active } = Astro.props;
+const { title, description, image, type, active, live2d = false } = Astro.props;
 ---
 
 {/*
@@ -27,6 +33,8 @@ const { title, description, image, type, active } = Astro.props;
 		</div>
 		<Footer slot="footer" />
 	</Nav>
+
+	{live2d && <Live2D />}
 
 	<style is:global>
 		.page {

@@ -10,6 +10,7 @@
 import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -66,15 +67,36 @@ function htmlToUrl(file) {
 	return `/${file}`;
 }
 
-function buildId() {
-	if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 8);
-	try {
-		return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT })
-			.toString()
-			.trim();
-	} catch {
-		return 'local';
+async function buildId() {
+	let base;
+	if (process.env.GITHUB_SHA) base = process.env.GITHUB_SHA.slice(0, 8);
+	else {
+		try {
+			base = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT })
+				.toString()
+				.trim();
+		} catch {
+			base = 'local';
+		}
 	}
+	// vendor/live2d 不在预缓存清单里，而 /vendor/** 走 cacheFirst：
+	// 若缓存名只由 git SHA 决定，本地改模型文件（未提交）缓存名永远不变 →
+	// 浏览器一直拿旧 index.json（2026-12-08 miku layout 五轮全被吞的根因）。
+	// 把该目录的内容摘要编进版本号：模型一变 → 缓存名变 → activate 清旧缓存。
+	return `${base}-${await live2dDigest()}`;
+}
+
+/** dist/vendor/live2d 全部文件的内容摘要（顺序稳定，取 8 位） */
+async function live2dDigest() {
+	const dir = path.join(DIST, 'vendor', 'live2d');
+	if (!existsSync(dir)) return 'nol2d';
+	const list = (await walk(dir)).sort();
+	const hash = createHash('sha256');
+	for (const rel of list) {
+		hash.update(rel);
+		hash.update(await readFile(path.join(dir, rel)));
+	}
+	return hash.digest('hex').slice(0, 8);
 }
 
 const files = await walk(DIST);
@@ -97,7 +119,7 @@ for (const url of missing) {
 }
 const precache = candidates.filter((url) => !missing.includes(url));
 
-const BUILD_ID = buildId();
+const BUILD_ID = await buildId();
 const BUILD_TIME = Date.now();
 
 let sw = await readFile(TEMPLATE, 'utf8');
