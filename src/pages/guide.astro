@@ -1894,7 +1894,7 @@ import { guideTabs } from '../data/guide';
 		 * l2d:changed 监听里只回写 checked，mdui-switch 赋值不派发 change，
 		 * 不会自触发死循环。
 		 */
-		const setL2d = $('setL2d') as unknown as { checked: boolean } | null;
+		const setL2d = $('setL2d') as unknown as (HTMLElement & { checked: boolean }) | null;
 		if (setL2d) {
 			setL2d.checked = localStorage.getItem('l2d-enabled') === 'true';
 			setL2d.addEventListener('change', () => {
