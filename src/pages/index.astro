@@ -196,9 +196,17 @@ const fmt = (d: Date) =>
 		margin-top: 0.35rem;
 	}
 
-	/* 彩蛋弹窗：内容偏数据表，窄一点、可滚动 */
-	.trace-dialog {
+	/*
+	 * 彩蛋弹窗：内容偏数据表，窄一点、可滚动。
+	 * 宽度只能限 ::part(panel)，绝不能落在 mdui-dialog 宿主上 —— 宿主是
+	 * position:fixed;inset:0 的全屏 flex 居中容器，给它设 width 会让
+	 * left:0 生效而 right 被忽略，宿主整体贴左 →「traceDialog 不居中」
+	 * 的现场。与 ThemeControl.theme-dialog 同一坑同修法。
+	 */
+	.trace-dialog::part(panel) {
 		width: min(92vw, 30rem);
+		/* 小屏兜底：不超宿主内容区（宿主自带 3rem padding） */
+		max-width: 100%;
 	}
 
 	.trace-wrap {
