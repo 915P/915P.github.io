@@ -486,7 +486,7 @@ Telecommunications' 《标准电码本》.
   Because it is a subset, characters outside that coverage (rare hanzi,
   traditional-only forms, Japanese and Korean kana) will not render.
 - **Note**: the subsetting is reproducible but not scripted; the build step is
-  documented in `AGENT.md` rather than in `package.json`.
+  documented in `AGENTS.md` rather than in `package.json`.
 
 ---
 
@@ -1110,7 +1110,7 @@ DeepSeek 与 pordlm 系列（claude、grok）附明文 CC BY-NC-SA 4.0 再分发
   2. 本地随包附带 `waifu-tips.js.map`（49 KB）与 `chunk/index.js.map`（111 KB），
      即这两个打包产物的原始源码（`chunk/index2.js` 的 map 同理随包）
   3. `scripts/live2d/retarget-tips.py` —— `waifu-tips.json` 改写的完整、可重复脚本
-  4. **全部 js 层 patch 的源级记录在同仓库 `AGENT.md` §8 变更记录**（逐处给出锚点
+  4. **全部 js 层 patch 的源级记录在同仓库 `public/vendor/live2d/AGENTS.md` §8 变更记录**（逐处给出锚点
      文本与替换内容，起始第五轮），配合各文件 sourcemap 可还原全部修改
 - **Site modifications**（本站对上游 dist 产物的修改，均记录在案）:
   1. `autoload.js`：`live2d_path` 由 jsdelivr 改为 `/vendor/live2d/`；
@@ -1120,7 +1120,7 @@ DeepSeek 与 pordlm 系列（claude、grok）附明文 CC BY-NC-SA 4.0 再分发
      由 4 条 CDN 路径改为本地路径；`mouseover`/`click` 由 Hexo NexT 主题的选择器
      改为本站真实 DOM；删除 `hitokoto` 项），此后持续维护 —— 现为 **7 条模型条目、
      每条带 `message` 开场句与 `lines` 专属台词池**（合计 46+ 条，部分取自萌娘
-     百科条目的短句梗，出处逐条记于 AGENT.md 第十八、十九轮）、按 `modelId` 混入
+     百科条目的短句梗，出处逐条记于 public/vendor/live2d/AGENTS.md 第十八、十九轮）、按 `modelId` 混入
      hover/tap 池的 selector 与文案（含 `.post-row, .post-item` 复合选择器）
   3. `waifu-tips.js`：`initWidget` 注入段 patch —— **waifu-toggle 永不创建**
      （quit 按钮改为写 `l2d-enabled=false` 关站级开关；开关组件与桥接见站点自有代码
@@ -1195,7 +1195,7 @@ Cubism 3+（`.moc3`，本站现有最高 v5）。模型列表共 **7 条条目�
 **已移除 / 未挂载的目录**：
 `gpt-dragon/` 曾随仓部署（moc3 v6，`ycwycw2020/GPT_Dragon_girl_transformation`），
 因现役 05 核心不识别、站长决定不升级核心并指令回滚，**文件已删除**（上游仓库可随时
-重取，评估过程记于 AGENT.md 第九、十轮）；`tianyi/` — Cubism 2 模型，始终未挂载，
+重取，评估过程记于 public/vendor/live2d/AGENTS.md 第九、十轮）；`tianyi/` — Cubism 2 模型，始终未挂载，
 2026-12-08 按站长「只保留挂载」的清理指令一并删除。
 
 - **Provenance trail**: `22` / `33` 的 96 个文件逐个按 GitHub tree API 的 `size`
@@ -1218,7 +1218,7 @@ Cubism 3+（`.moc3`，本站现有最高 v5）。模型列表共 **7 条条目�
 - **模型许可的自我约束**：若任一权利人主张权利，本站会立即移除对应模型
 - **模型专属台词的引用**：`message` / `lines` 合计 46+ 条，多数为本站改写或自创，
   少量为对**萌娘百科**条目所载短句梗的引用（如 22「要帮忙吗？」、Claude 二创
-  「你刚刚……说了中文对吧？」，均在 `AGENT.md` 第十八、十九轮逐条标注出处）——
+  「你刚刚……说了中文对吧？」，均在 `public/vendor/live2d/AGENTS.md` 第十八、十九轮逐条标注出处）——
   引用量级为一句以内；萌娘百科内容按其站内声明采用 CC BY-NC-SA 许可，
   此处构成评论性引用而非复制，权利人主张即删（同上一行的自我约束）
 - 挂载模型体积合计约 **134 MiB（≈141 MB，实测 `du`，不含 widget 的 192.6 KB）**。
