@@ -108,8 +108,19 @@ a { color: rgb(var(--mdui-color-primary)); text-decoration: none; }
 #radio #tbDtmb td:nth-child(4){white-space:nowrap}
 /* 宽表容器：桌面宽屏不建滚动上下文（会把表头 sticky 的参照换成它自己，反而不吸顶），
    表格放不下时（≤1100px：min-content ≈ 904px + 面板留白）改成容器内横滚 + 表头不吸顶。 */
-#radio .tw{padding:0}
+/* padding:0 让表格贴边填满面板，但**必须同时裁掉色块**：.panel 带
+   border-radius，th 有背景色块，没有裁剪时宽屏下色块方形会盖过 12px 圆角。
+
+   ⚠️ 这里**必须用 clip 不能用 auto**（第二版踩过）：
+   `overflow-x:auto` 会让 .tw 变成滚动容器，而 th 是 position:sticky ——
+   sticky 的定位祖先从「文档」变成 .tw，表头就不再跟随页面滚动，
+   宽屏（>1100px）表现为「表头跑掉」。
+   `overflow-x:clip` 裁剪但**不创建滚动容器**，sticky 参照不变，两全。
+   宽屏表格 1086 ≤ 面板 1088 本就不溢出，无需滚动。 */
+#radio .tw{padding:0;overflow-x:clip}
 @media (max-width:1100px){
+	/* 窄屏表格会溢出，才真正需要滚动；此时 media 同时把 th 改回 static，
+	   不受滚动容器影响 —— 修复前的原始状态就是这样，保持不变。 */
 	#radio .tw{overflow-x:auto}
 	#radio th{position:static}
 }
@@ -2198,6 +2209,35 @@ function chartToggle(){
 const evOf = el => /^(MDUI-SELECT|MDUI-CHECKBOX|MDUI-RADIO-GROUP|MDUI-SEGMENTED-BUTTON-GROUP)$/
   .test(el.tagName) ? "change" : "input";
 function on(sel, fn){ const el = $(sel); if(el) el.addEventListener(evOf(el), fn); }
+/* mdui-select「全部（value=""）」选中兜底 —— mdui 库的空值 bug（2026-12 实测）：
+   菜单单选取值写的是 `e[0] || void 0`，把空串吞成 undefined → 点「全部」时
+   菜单正常关闭（点击被处理）但 select.value 卡在旧值不动，组件内部
+   menu.value=undefined 与 select 失同步。表现为「选了某国就选不回全部」，
+   语言/波段/星期/电台等所有 value="" 首项的 select 都中招。
+   这里在 select 上捕获菜单项点击，等组件走完自己的流程后值若没归位就手动
+   置 "" 并派发 change（与 on() 的监听口径一致，组件自己修好后此兜底自动空转）。 */
+function guardEmptySelectValue(sel){
+  if(!sel || sel.dataset.emptyGuard) return;
+  sel.dataset.emptyGuard = "1";
+  /* 捕获阶段拦截（true 参数）：事件还没到 mdui-menu-item 自己的 click 处理器，
+     就 stopPropagation 断掉 —— mdui 的空值同步链（e[0]||void 0 把 "" 吞成
+     undefined、menu-item 冒泡又把旧值抄回 select）根本不介入，也就不存在
+     "补一枪被反杀"的问题。菜单关闭与选中高亮由我们收尾。 */
+  sel.addEventListener("click", e => {
+    const item = e.target && e.target.closest && e.target.closest("mdui-menu-item");
+    if(!item || item.getAttribute("value") !== "") return;
+    e.stopPropagation();
+    e.preventDefault();
+    if(sel.value !== ""){
+      sel.value = "";
+      sel.dispatchEvent(new Event("change", { bubbles: true }));   // 与 on() 口径一致
+    }
+    const dd = sel.shadowRoot && sel.shadowRoot.querySelector("mdui-dropdown");
+    if(dd) dd.open = false;                                        // 关菜单（关方向的属性同步可靠）
+    sel.querySelectorAll("mdui-menu-item[selected]").forEach(m => m.removeAttribute("selected"));
+  }, true);
+}
+document.querySelectorAll("mdui-select").forEach(guardEmptySelectValue);
 /* 二态按钮：class「on」继续当逻辑开关用（eibiFiltered 读它），
    同步把 variant 切成 filled/outlined 让它看得见选中态。 */
 function setToggle(el, on){
