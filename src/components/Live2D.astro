@@ -149,7 +149,7 @@ const { offset = 0 } = Astro.props;
 		图标本体（mdui-icon-*，svg 为 100%）跟随 font-size 缩放。
 	*/
 	html body #waifu-tool {
-		gap: 4px;
+		gap: var(--space-50);
 	}
 
 	html body #waifu-tool mdui-button-icon {
@@ -184,7 +184,7 @@ const { offset = 0 } = Astro.props;
 		 * 容器 22、图标 18、gap 2 → 5×22+4×2=118 < 140。
 		 */
 		html body #waifu-tool {
-			gap: 2px;
+			gap: var(--space-25);
 			top: 6px;
 		}
 

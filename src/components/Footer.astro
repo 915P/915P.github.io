@@ -88,14 +88,14 @@ const days = Math.floor((Date.now() - new Date('2019-08-22').getTime()) / 86_400
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem 1.25rem;
+		gap: var(--space-100) 1.25rem;
 	}
 
 	.footer-meta {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.35rem 1rem;
+		gap: var(--space-100) var(--space-200);
 		font-size: var(--mdui-typescale-body-small-size);
 	}
 
@@ -134,7 +134,7 @@ const days = Math.floor((Date.now() - new Date('2019-08-22').getTime()) / 86_400
 		display: none;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.35rem 0.75rem;
+		gap: var(--space-100) var(--space-150);
 	}
 
 	.pwa-version[data-ready] {

@@ -27,7 +27,7 @@ import Page from '../../layouts/Page.astro';
 		</div>
 
 		<div class="field">
-			<div class="row-between" style="margin-bottom: 0.35rem">
+			<div class="row-between" style="margin-bottom: var(--space-100)">
 				<label for="dst" style="margin: 0">转换结果</label>
 				<mdui-button variant="text" id="copy">复制</mdui-button>
 			</div>
@@ -42,7 +42,7 @@ import Page from '../../layouts/Page.astro';
 
 		<div>
 			<mdui-linear-progress id="bar" indeterminate></mdui-linear-progress>
-			<p id="tip" class="text-xs faint" style="margin-top: 0.4rem">
+			<p id="tip" class="text-xs faint" style="margin-top: var(--space-100)">
 				首次使用需加载约 1 MB 拼音词库，请稍候。
 			</p>
 		</div>

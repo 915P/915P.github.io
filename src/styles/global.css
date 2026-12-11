@@ -110,6 +110,42 @@
 }
 
 /* --------------------------------------------------------------------------
+   2.5 间距令牌（M3 space scale）
+   编号取 2.5 是为了不重排后续节号（原节 11 就已缺失，重排会造成大 diff）。
+
+   来源：M3 官方 Spacing 系统（m3.material.io/m3/pages/spacing/overview），
+   token 名 md.sys.measurement.space*。规则是 **8dp 基准、2dp 步进**：
+   「The spacing system is measured on an 8dp scale, where space100 = 8dp」
+
+   mdui **不提供** spacing 令牌（design-tokens.md 只有颜色/圆角/排版/状态层/
+   抬升/动画/断点七章，grep --mdui-*spacing 零命中）→ 间距基准必须自己立。
+
+   取值规则（照 M3，不是拍脑袋）：
+   - 元素**之间** → ≥ --space-100 (8dp)。官方原话：「targets separated by
+     8dp of space or more promote balanced information density and usability」
+   - 元素**内部**（键帽网格、数据段、工具条）→ 可到 --space-75/50/25 (6/4/2dp)
+   - 区块**之间** → --space-300 (24dp) / --space-400 (32dp)
+   - M3 还明确：组件内**优先 padding 与 gap，少用 margin**
+     （「Material rarely uses margins in components」）
+   -------------------------------------------------------------------------- */
+:root {
+	--space-0: 0;
+	--space-25: 0.125rem; /*   2dp */
+	--space-50: 0.25rem; /*    4dp */
+	--space-75: 0.375rem; /*   6dp */
+	--space-100: 0.5rem; /*    8dp  ← 基准 */
+	--space-125: 0.625rem; /*  10dp */
+	--space-150: 0.75rem; /*   12dp */
+	--space-175: 0.875rem; /*  14dp */
+	--space-200: 1rem; /*      16dp */
+	--space-250: 1.25rem; /*   20dp */
+	--space-300: 1.5rem; /*    24dp */
+	--space-400: 2rem; /*      32dp */
+	--space-500: 2.5rem; /*    40dp */
+	--space-600: 3rem; /*      48dp */
+}
+
+/* --------------------------------------------------------------------------
    3. 基础
    -------------------------------------------------------------------------- */
 * {
@@ -149,7 +185,7 @@ body {
 .brand {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-100);
 	text-decoration: none;
 	color: rgb(var(--mdui-color-on-surface));
 }
@@ -213,26 +249,28 @@ body {
 .stack {
 	display: flex;
 	flex-direction: column;
-	gap: 1.5rem;
+	gap: var(--space-300);
 }
 
 .stack-sm {
 	display: flex;
 	flex-direction: column;
-	gap: 0.75rem;
+	gap: var(--space-150);
 }
 
 .stack-xs {
 	display: flex;
 	flex-direction: column;
-	gap: 0.4rem;
+	/* 8px：0.4rem(6.4px) 不在 M3 的 4dp 网格上（最接近 4px 或 8px），
+	   作为「元素之间」的间距偏紧。改后 stack 体系为 8 / 12 / 24px，全在网格上。 */
+	gap: var(--space-100);
 }
 
 .row {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.75rem;
+	gap: var(--space-150);
 }
 
 .row-between {
@@ -240,7 +278,7 @@ body {
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: var(--space-200);
 }
 
 .muted {
@@ -274,14 +312,14 @@ body {
 }
 
 .page-lead {
-	margin-top: 0.4rem;
+	margin-top: var(--space-100);
 	color: rgb(var(--mdui-color-on-surface-variant));
 }
 
 /* 内容网格 */
 .tool-grid {
 	display: grid;
-	gap: 0.85rem;
+	gap: var(--space-175);
 	grid-template-columns: 1fr;
 }
 
@@ -332,7 +370,9 @@ body {
 .field {
 	display: flex;
 	flex-direction: column;
-	gap: 0.35rem;
+	/* 8px：label 与控件之间。原 0.35rem = 5.6px 偏紧且不在 4dp 网格上，
+	   9 个工具页的表单都吃这里 —— M3 静态 label 与字段的典型间距是 8px。 */
+	gap: var(--space-100);
 }
 
 .field > label {
@@ -372,6 +412,21 @@ body {
 	border-radius: var(--mdui-shape-corner-large);
 	padding: 1.5rem;
 }
+
+/*
+	【相邻面板间距】刻意**不写** `.panel + .panel { margin-top }` 全局规则。
+
+	.panel/.panel-lg 只有 padding 没有 margin，父容器也未必有 gap —— hanzi 这类
+	页面（CSS 里 gap 数为 0）平铺的面板确实会贴死。但全局相邻规则会踩两个坑：
+	  1. morse 的 .duo 是 display:grid + ≥840px 两栏并排 → 给第二栏加 margin-top
+	     会让它比第一栏低 24px，**并排布局直接错位**；
+	  2. fonttest 的 .stack 已有 gap:14dp → margin 与 gap **叠加**成 38px。
+	margin 在 flex/grid 子项上不折叠，CSS 又无法判断父容器有没有 gap，
+	所以"一条全局规则搞定"这个思路本身不成立。
+
+	正确做法：父容器有 gap 的用 gap（符合上方「由 gap 统一控制」的注释），
+	没有 gap 的平铺页面逐页补间距。已知需要补的是 hanzi（见其页面内处理）。
+*/
 
 /* --------------------------------------------------------------------------
    9. 博客正文
@@ -522,7 +577,8 @@ body {
 
 /* 页面头部：标题 + 副标题 */
 .tool-head {
-	margin-bottom: 1.75rem;
+	/* 32dp：原 1.75rem(28px) 脱网格，M3 无 28dp 档，标题与首个面板取 32dp */
+	margin-bottom: var(--space-400);
 }
 
 .tool-head h1 {
@@ -532,7 +588,7 @@ body {
 }
 
 .tool-head p {
-	margin-top: 0.35rem;
+	margin-top: var(--space-100);
 	color: rgb(var(--mdui-color-on-surface-variant));
 }
 
@@ -546,7 +602,7 @@ display: flex;
 flex-wrap: wrap;
 align-items: flex-end;
 justify-content: space-between;
-gap: 0.75rem 1.5rem;
+gap: var(--space-150) 1.5rem;
 }
 
 .tool-head .head-title {
@@ -558,7 +614,7 @@ min-width: 0;
 display: flex;
 flex-wrap: wrap;
 align-items: flex-end;
-gap: 0.75rem;
+gap: var(--space-150);
 }
 
 @media (max-width: 599px) {
@@ -583,7 +639,7 @@ justify-content: space-between;
 /* 主内容 + 侧栏 */
 .tool-split {
 	display: grid;
-	gap: 1.5rem;
+	gap: var(--space-300);
 }
 
 @media (min-width: 840px) {
@@ -611,13 +667,13 @@ justify-content: space-between;
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 0.6rem;
+	gap: var(--space-125);
 }
 
 /* 两栏文本区 */
 .duo {
 	display: grid;
-	gap: 1.25rem;
+	gap: var(--space-250);
 }
 
 @media (min-width: 840px) {
@@ -668,7 +724,7 @@ justify-content: space-between;
 .keypad {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 0.5rem;
+	gap: var(--space-100);
 	margin-top: 0.75rem;
 }
 
@@ -799,7 +855,7 @@ mdui-layout-main.site-main {
 .sample-row {
 	display: flex;
 	align-items: baseline;
-	gap: 1rem;
+	gap: var(--space-200);
 }
 
 .sample-w {
@@ -812,7 +868,7 @@ mdui-layout-main.site-main {
 
 .weight-map {
 	display: grid;
-	column-gap: 2rem;
+	column-gap: var(--space-400);
 	margin-top: 0.75rem;
 }
 
@@ -824,7 +880,7 @@ mdui-layout-main.site-main {
 
 .weight-row {
 	display: flex;
-	gap: 0.75rem;
+	gap: var(--space-150);
 	padding-block: 0.25rem;
 	font-size: var(--mdui-typescale-body-medium-size);
 	border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));

@@ -30,7 +30,7 @@ const codes = Object.entries(TABLE);
 				<mdui-slider id="wpm" min="5" max="40" value="20" step="1"></mdui-slider>
 			</div>
 			<div class="field" style="flex: 0 0 auto; justify-content: flex-end">
-				<div class="row" style="gap: 0.5rem">
+				<div class="row" style="gap: var(--space-100)">
 					<mdui-button variant="filled" id="play">▶ 播放</mdui-button>
 					<mdui-button variant="outlined" id="stop" disabled>■ 停止</mdui-button>
 				</div>
@@ -116,7 +116,7 @@ const codes = Object.entries(TABLE);
 		<div class="kbd-wrap">
 			<div class="row-between" style="align-items: baseline; margin-bottom: 0.6rem">
 				<h3 class="block-title">电码键盘</h3>
-				<div class="row" style="gap: 0.75rem">
+				<div class="row" style="gap: var(--space-150)">
 					<span class="text-xs faint">每键为一个数字，标注的是该码代表的字</span>
 					<mdui-button variant="text" id="kbdClear">清空</mdui-button>
 				</div>
@@ -183,13 +183,13 @@ const codes = Object.entries(TABLE);
 	.ctrl-row {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: var(--space-200);
 	}
 
 	.table-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		column-gap: 1.5rem;
+		column-gap: var(--space-300);
 	}
 
 	@media (min-width: 600px) {
@@ -200,7 +200,7 @@ const codes = Object.entries(TABLE);
 
 	.table-cell {
 		display: flex;
-		gap: 0.75rem;
+		gap: var(--space-150);
 		padding-block: 0.25rem;
 		font-size: var(--mdui-typescale-body-medium-size);
 		border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
@@ -238,14 +238,14 @@ const codes = Object.entries(TABLE);
 	.kbd {
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: 0.5rem;
+		gap: var(--space-100);
 	}
 
 	.kbd-key {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.1rem;
+		gap: var(--space-25);
 		padding: 0.6rem 0.25rem;
 		border-radius: var(--mdui-shape-corner-medium);
 		cursor: pointer;
@@ -282,14 +282,14 @@ const codes = Object.entries(TABLE);
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--space-100);
 		margin-top: 0.85rem;
 	}
 
 	.mark-key {
 		display: inline-flex;
 		align-items: baseline;
-		gap: 0.4rem;
+		gap: var(--space-100);
 		padding: 0.35rem 0.8rem;
 		border-radius: var(--mdui-shape-corner-medium);
 		cursor: pointer;
@@ -331,7 +331,7 @@ const codes = Object.entries(TABLE);
 		font-size: var(--mdui-typescale-headline-small-size);
 		letter-spacing: 0.35em;
 		font-variant-numeric: tabular-nums;
-		margin-top: 0.2rem;
+		margin-top: var(--space-75);
 	}
 
 	.kbd-pending {
@@ -341,7 +341,7 @@ const codes = Object.entries(TABLE);
 
 	.kbd-result {
 		min-height: 1.6rem;
-		margin-top: 0.35rem;
+		margin-top: var(--space-100);
 		font-size: var(--mdui-typescale-headline-small-size);
 	}
 

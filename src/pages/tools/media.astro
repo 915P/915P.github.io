@@ -677,7 +677,7 @@ import Page from '../../layouts/Page.astro';
 .media-tab-body {
 	display: flex;
 	flex-direction: column;
-	gap: 0.25rem;
+	gap: var(--space-50);
 	padding: 1.15rem;
 }
 
@@ -696,19 +696,19 @@ import Page from '../../layouts/Page.astro';
  */
 .media-form {
 	display: grid;
-	gap: 0.85rem;
+	gap: var(--space-175);
 	align-items: start;
 	margin-top: 1.5rem;
 	grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
 }
 
 .media-picker {
-	margin-top: 0.35rem;
+	margin-top: var(--space-100);
 }
 
 /* 面板内的导语，说明这个标签页是干什么的 */
 .media-lede {
-	margin-top: 0.35rem;
+	margin-top: var(--space-100);
 	color: rgb(var(--mdui-color-on-surface-variant));
 	font-size: var(--mdui-typescale-body-medium-size);
 	line-height: 1.65;
@@ -734,7 +734,7 @@ import Page from '../../layouts/Page.astro';
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.85rem;
+	gap: var(--space-175);
 	padding: 1.1rem 1.25rem;
 	border: 1px dashed rgb(var(--mdui-color-outline-variant));
 	border-radius: var(--mdui-shape-corner-medium);
@@ -764,7 +764,7 @@ import Page from '../../layouts/Page.astro';
 /* 压制前的检查结果：几行「结论」，比一整段文字更容易扫 */
 .media-check {
 	display: grid;
-	gap: 0.35rem;
+	gap: var(--space-100);
 	margin-top: 1.35rem;
 	padding: 0.85rem 1rem;
 	border-radius: var(--mdui-shape-corner-medium);
@@ -800,12 +800,12 @@ import Page from '../../layouts/Page.astro';
 
 .media-notice-row {
 	align-items: flex-start;
-	gap: 0.75rem;
+	gap: var(--space-150);
 }
 
 .media-notice-row mdui-icon-warning {
 	flex: 0 0 auto;
-	margin-top: 0.1rem;
+	margin-top: var(--space-75);
 	color: rgb(var(--mdui-color-primary));
 }
 
@@ -814,17 +814,17 @@ import Page from '../../layouts/Page.astro';
 }
 
 .media-notice-body p + p {
-	margin-top: 0.35rem;
+	margin-top: var(--space-100);
 }
 
 .media-notice-actions {
-	gap: 0.5rem;
+	gap: var(--space-100);
 	margin-top: 0.85rem;
 }
 
 /* 进度面板：贴住进度条的头部，label 与百分比分列两端 */
 .media-progress-head {
-	margin-bottom: 0.45rem;
+	margin-bottom: var(--space-100);
 }
 
 .media-hint {
@@ -834,7 +834,7 @@ import Page from '../../layouts/Page.astro';
 }
 
 .media-actions {
-	gap: 0.75rem;
+	gap: var(--space-150);
 	margin-top: 1.5rem;
 }
 
@@ -850,7 +850,7 @@ import Page from '../../layouts/Page.astro';
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.85rem;
+	gap: var(--space-175);
 	margin-top: 1.1rem;
 }
 
@@ -861,7 +861,7 @@ import Page from '../../layouts/Page.astro';
 /* 拼接列表：可拖动排序的卡片行 */
 .media-list {
 	display: grid;
-	gap: 0.5rem;
+	gap: var(--space-100);
 	margin: 1.35rem 0 0;
 	padding: 0;
 	list-style: none;
@@ -874,7 +874,7 @@ import Page from '../../layouts/Page.astro';
 .media-item {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: var(--space-125);
 	padding: 0.5rem 0.75rem;
 	border: 1px solid rgb(var(--mdui-color-outline-variant));
 	border-radius: var(--mdui-shape-corner-small);
@@ -925,12 +925,12 @@ import Page from '../../layouts/Page.astro';
 
 .media-formats-body {
 	display: grid;
-	gap: 0.85rem;
+	gap: var(--space-175);
 }
 
 .media-formats-group {
 	display: grid;
-	gap: 0.25rem;
+	gap: var(--space-50);
 }
 
 .media-formats-label {
@@ -955,7 +955,7 @@ import Page from '../../layouts/Page.astro';
 /* 文件信息：容器 / 每条轨道各一张卡片，键值两列对齐 */
 .media-info {
 	display: grid;
-	gap: 1rem;
+	gap: var(--space-200);
 	margin-top: 1.35rem;
 }
 
@@ -974,7 +974,7 @@ import Page from '../../layouts/Page.astro';
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-100);
 	margin: 0 0 0.65rem;
 	color: rgb(var(--mdui-color-primary));
 	font-size: var(--mdui-typescale-title-small-size);
@@ -994,7 +994,7 @@ import Page from '../../layouts/Page.astro';
 .media-info-row {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.35rem 0.85rem;
+	gap: var(--space-100) var(--space-175);
 	padding: 0.2rem 0;
 	font-size: var(--mdui-typescale-body-small-size);
 	line-height: 1.6;

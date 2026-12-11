@@ -63,7 +63,7 @@ const ROWS = [...PRESETS, 'custom'];
 				spellcheck="false"
 				value="255 128 64 32"
 			></mdui-text-field>
-			<p class="text-xs faint" style="margin-top: 0.35rem">
+			<p class="text-xs faint" style="margin-top: var(--space-100)">
 				空格、下划线、逗号与全角字符都会被忽略；每一段单独转换，结果逐行对应。
 			</p>
 		</div>
@@ -76,7 +76,7 @@ const ROWS = [...PRESETS, 'custom'];
 				<mdui-slider id="prec" min="2" max="32" value="16" step="1"></mdui-slider>
 			</div>
 			<div class="field" style="flex: 1 1 10rem">
-				<span style="display: block; margin-bottom: 0.35rem">输出分组</span>
+				<span style="display: block; margin-bottom: var(--space-100)">输出分组</span>
 				<mdui-radio-group id="grp" value="off">
 					<mdui-radio value="off">不分组</mdui-radio>
 					<mdui-radio value="space">空格</mdui-radio>
@@ -112,7 +112,7 @@ const ROWS = [...PRESETS, 'custom'];
 	.ctrl-row {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: var(--space-200);
 		align-items: flex-end;
 	}
 

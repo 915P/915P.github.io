@@ -71,7 +71,7 @@ import Page from '../../layouts/Page.astro';
 						纠错等级：<span id="ecVal" style="color: rgb(var(--mdui-color-primary))">M</span>
 					</label>
 					<mdui-slider id="ec" min="0" max="3" value="1" step="1"></mdui-slider>
-					<div class="row-between text-xs faint" style="gap: 0">
+					<div class="row-between text-xs faint" style="gap: var(--space-0)">
 						<span>L</span><span>M</span><span>Q</span><span>H</span>
 					</div>
 				</div>
@@ -82,8 +82,8 @@ import Page from '../../layouts/Page.astro';
 					<mdui-slider id="size" min="100" max="600" value="240" step="10"></mdui-slider>
 				</div>
 				<div class="field">
-					<span style="display: block; margin-bottom: 0.35rem">前景 / 背景色</span>
-					<div class="row" style="gap: 0.75rem">
+					<span style="display: block; margin-bottom: var(--space-100)">前景 / 背景色</span>
+					<div class="row" style="gap: var(--space-150)">
 						<input type="color" id="qrColor" value="#000000" style="height: 2.5rem; flex: 1" />
 						<input type="color" id="qrBg" value="#ffffff" style="height: 2.5rem; flex: 1" />
 					</div>
@@ -107,7 +107,7 @@ import Page from '../../layouts/Page.astro';
 					<mdui-slider id="h" min="30" max="300" value="100" step="1"></mdui-slider>
 				</div>
 				<div class="field">
-					<span style="display: block; margin-bottom: 0.35rem">显示数值</span>
+					<span style="display: block; margin-bottom: var(--space-100)">显示数值</span>
 					<mdui-radio-group id="dv" value="yes">
 						<mdui-radio value="yes">是</mdui-radio>
 						<mdui-radio value="no">否</mdui-radio>

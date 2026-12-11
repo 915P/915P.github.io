@@ -649,7 +649,7 @@ import Page from '../../layouts/Page.astro';
 <style is:global>
 	.scope-row {
 		display: grid;
-		gap: 0.9rem 1rem;
+		gap: var(--space-175) var(--space-200);
 		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 		align-items: end;
 	}
@@ -674,7 +674,7 @@ import Page from '../../layouts/Page.astro';
 	.scope-status {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem 1rem;
+		gap: var(--space-100) var(--space-200);
 		font-size: var(--mdui-typescale-body-small-size);
 	}
 
@@ -710,7 +710,7 @@ import Page from '../../layouts/Page.astro';
 	.scope-actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
+		gap: var(--space-125);
 	}
 
 	@media (max-width: 559px) {

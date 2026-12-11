@@ -86,7 +86,7 @@ const fmt = (d: Date) =>
 	}
 
 	.post-item::part(description) {
-		margin-top: 0.2rem;
+		margin-top: var(--space-75);
 	}
 
 	.post-date {
@@ -96,7 +96,7 @@ const fmt = (d: Date) =>
 
 	.post-desc {
 		display: grid;
-		gap: 0.4rem;
+		gap: var(--space-100);
 	}
 
 	.post-summary {
@@ -109,6 +109,6 @@ const fmt = (d: Date) =>
 	.post-tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: var(--space-100);
 	}
 </style>

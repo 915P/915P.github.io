@@ -453,7 +453,7 @@ import { guideTabs } from '../data/guide';
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			gap: 2.5rem;
+			gap: var(--space-500);
 			min-height: 100vh;
 			padding: clamp(3rem, 12vh, 7rem) 1.25rem 6rem;
 			box-sizing: border-box;
@@ -502,7 +502,7 @@ import { guideTabs } from '../data/guide';
 		.guide-search-row {
 			display: flex;
 			align-items: center;
-			gap: 0.6rem;
+			gap: var(--space-125);
 		}
 
 		/* 浮层的定位基准：贴着引擎按钮左上角往下展开 */
@@ -630,7 +630,7 @@ import { guideTabs } from '../data/guide';
 		}
 
 		.engine-pop-note {
-			margin: 0.4rem 0.75rem 0;
+			margin: var(--space-100) var(--space-150) 0;
 			color: rgb(var(--mdui-color-on-surface-variant));
 			font-size: var(--mdui-typescale-label-small-size);
 			line-height: 1.5;
@@ -638,7 +638,7 @@ import { guideTabs } from '../data/guide';
 
 		.engine-pop-reset {
 			width: 100%;
-			margin-top: 0.25rem;
+			margin-top: var(--space-75);
 			justify-content: flex-start;
 		}
 
@@ -669,7 +669,7 @@ import { guideTabs } from '../data/guide';
 			z-index: 2;
 			display: flex;
 			align-items: center;
-			gap: 0.55rem;
+			gap: var(--space-100);
 			max-width: calc(100vw - 2.5rem);
 			padding: 0.3rem 0.4rem 0.3rem 0.85rem;
 			border-radius: 999px;
@@ -697,7 +697,7 @@ import { guideTabs } from '../data/guide';
 		.net-items {
 			display: flex;
 			align-items: center;
-			gap: 0.4rem;
+			gap: var(--space-100);
 			flex: 0 0 auto;
 		}
 
@@ -705,7 +705,7 @@ import { guideTabs } from '../data/guide';
 		.net-item {
 			display: inline-flex;
 			align-items: center;
-			gap: 0.25rem;
+			gap: var(--space-50);
 			color: rgb(var(--mdui-color-on-surface-variant));
 			white-space: nowrap;
 		}
@@ -759,7 +759,7 @@ import { guideTabs } from '../data/guide';
 	.guide-tabbar {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.4rem;
+		gap: var(--space-100);
 		width: 100%;
 		max-width: 60rem;
 	}
@@ -775,7 +775,7 @@ import { guideTabs } from '../data/guide';
 		place-items: center;
 		width: 2.75rem;
 		height: 2.75rem;
-		margin-top: 0.35rem;
+		margin-top: var(--space-100);
 		border: none;
 		border-radius: 50%;
 		background: rgb(var(--mdui-color-surface));
@@ -871,7 +871,7 @@ import { guideTabs } from '../data/guide';
 			display: grid;
 			grid-template-columns: repeat(auto-fill, 6.5rem);
 			justify-content: center;
-			gap: 1.25rem 0.75rem;
+			gap: var(--space-250) var(--space-150);
 			max-width: 60rem;
 			width: 100%;
 		}
@@ -881,7 +881,7 @@ import { guideTabs } from '../data/guide';
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			gap: 0.5rem;
+			gap: var(--space-100);
 			width: 6.5rem;
 			padding: 0.5rem 0.25rem;
 			border-radius: var(--mdui-shape-corner-medium);
@@ -1058,7 +1058,7 @@ import { guideTabs } from '../data/guide';
 	.guide-tile-dialog::part(body) {
 		display: flex;
 		flex-direction: column;
-		gap: 0.85rem;
+		gap: var(--space-175);
 		padding-block-start: 0.85rem;
 		/* 任何子项都不该再撑出横向滚动条 */
 		overflow-x: hidden;
@@ -1072,7 +1072,7 @@ import { guideTabs } from '../data/guide';
 
 	.guide-tile-dialog .tile-field {
 		display: grid;
-		gap: 0.35rem;
+		gap: var(--space-100);
 	}
 
 	.guide-tile-dialog .tile-field-label {
@@ -1117,7 +1117,7 @@ import { guideTabs } from '../data/guide';
 
 	.guide-set-dialog .set-group {
 		display: grid;
-		gap: 0.5rem;
+		gap: var(--space-100);
 		margin-bottom: 1.1rem;
 	}
 
@@ -1135,7 +1135,7 @@ import { guideTabs } from '../data/guide';
 
 	.set-row {
 		display: flex;
-		gap: 0.4rem;
+		gap: var(--space-100);
 	}
 
 	/* 看板娘开关行：文字左、开关右，整行可点（label+for 天然整行点击） */
@@ -1143,7 +1143,7 @@ import { guideTabs } from '../data/guide';
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
+		gap: var(--space-150);
 		cursor: pointer;
 	}
 
@@ -1156,7 +1156,7 @@ import { guideTabs } from '../data/guide';
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--space-200);
 		width: 100%;
 		cursor: pointer;
 	}
@@ -1164,7 +1164,7 @@ import { guideTabs } from '../data/guide';
 	.set-switch > span {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--space-50);
 		color: rgb(var(--mdui-color-on-surface));
 		font-size: var(--mdui-typescale-body-medium-size);
 		line-height: 1.5;
@@ -1180,7 +1180,7 @@ import { guideTabs } from '../data/guide';
 	.set-swatches {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.55rem;
+		gap: var(--space-100);
 	}
 
 	.set-swatch {
@@ -1215,7 +1215,7 @@ import { guideTabs } from '../data/guide';
 	.set-walls {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
-		gap: 0.5rem;
+		gap: var(--space-100);
 	}
 
 	/*
@@ -1225,7 +1225,7 @@ import { guideTabs } from '../data/guide';
 	 */
 	.set-wall-group {
 		grid-column: 1 / -1;
-		margin: 0.4rem 0 0.1rem;
+		margin: var(--space-100) 0 var(--space-75);
 		color: rgb(var(--mdui-color-on-surface-variant));
 		font-size: var(--mdui-typescale-label-small-size);
 		font-weight: var(--mdui-typescale-label-small-weight);
@@ -1270,7 +1270,7 @@ import { guideTabs } from '../data/guide';
 	/* 导入/导出条：只在编辑态出现 */
 	.guide-io {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-100);
 		margin-top: -1.5rem;
 	}
 

@@ -56,12 +56,12 @@ active="tools"
 ></mdui-text-field>
 </label>
 
-<div class="row" style="gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-top: 0.8rem">
+<div class="row" style="gap: var(--space-125); flex-wrap: wrap; align-items: center; margin-top: 0.8rem">
 <mdui-button variant="filled" id="go">开始计算</mdui-button>
 <mdui-button variant="outlined" id="clear">清空</mdui-button>
 </div>
 
-<div class="row" style="gap: 0.45rem; flex-wrap: wrap; margin-top: 0.9rem">
+<div class="row" style="gap: var(--space-100); flex-wrap: wrap; margin-top: 0.9rem">
 <span class="text-xs faint" style="align-self: center">试试：</span>
 {EXAMPLES.map((e) => (
 <mdui-chip class="example-chip" variant="suggestion" data-expr={e}>{e}</mdui-chip>
@@ -72,7 +72,7 @@ active="tools"
 <div id="resultPanel" class="result-panel hidden" style="margin-top: 1rem" aria-live="polite">
 <p class="text-sm">结果</p>
 <p id="result" class="result-value"></p>
-<p id="error" class="text-sm" style="color: rgb(var(--mdui-color-error)); margin-top: 0.3rem"></p>
+<p id="error" class="text-sm" style="color: rgb(var(--mdui-color-error)); margin-top: var(--space-100)"></p>
 </div>
 
 <section id="stackPanel" class="panel" style="margin-top: 1.25rem">
@@ -109,7 +109,7 @@ active="tools"
 
 <div id="stepAction" class="stack-action stack-only" aria-live="polite"></div>
 
-<div class="row stack-only" style="gap: 0.5rem; flex-wrap: wrap; margin-top: 0.9rem">
+<div class="row stack-only" style="gap: var(--space-100); flex-wrap: wrap; margin-top: 0.9rem">
 <mdui-button variant="outlined" id="prevStep">上一步</mdui-button>
 <mdui-button variant="filled" id="playStep">▶ 自动演示</mdui-button>
 <mdui-button variant="outlined" id="nextStep">下一步</mdui-button>
@@ -215,7 +215,7 @@ active="tools"
 	display: grid;
 	/* 类别名一列、内容一列，窄屏自动塌成单列 */
 	grid-template-columns: max-content 1fr;
-	gap: 0.4rem 0.9rem;
+	gap: var(--space-100) var(--space-175);
 	margin: 0.7rem 0 0;
 	font-size: 0.8125rem;
 	line-height: 1.7;
@@ -251,7 +251,7 @@ active="tools"
 @media (max-width: 599px) {
 	.syntax-help dl {
 		grid-template-columns: 1fr;
-		gap: 0.1rem;
+		gap: var(--space-25);
 	}
 
 	.syntax-help dd {
@@ -278,7 +278,7 @@ display: none;
 display: grid;
 /* 操作数栈 · 运算符栈 · 变量 并排；变量列略宽以容下名称+数值两个输入框 */
 grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(15rem, 1.3fr);
-gap: 1rem;
+gap: var(--space-200);
 margin-top: 0.5rem;
 align-items: start;
 }
@@ -297,7 +297,7 @@ color: rgb(var(--mdui-color-on-surface-variant));
 display: flex;
 flex-direction: column;
 justify-content: flex-end;
-gap: 0.3rem;
+gap: var(--space-75);
 min-height: 12rem;
 padding: 0.5rem;
 border: 1px solid rgb(var(--mdui-color-outline-variant));
@@ -385,7 +385,7 @@ background-color: rgb(var(--mdui-color-surface-container-low));
 display: flex;
 align-items: center;
 justify-content: space-between;
-gap: 0.4rem;
+gap: var(--space-100);
 min-height: 2rem;
 }
 
@@ -396,8 +396,8 @@ margin-bottom: 0;
 .var-list {
 display: flex;
 flex-direction: column;
-gap: 0.5rem;
-margin-top: 0.4rem;
+gap: var(--space-100);
+margin-top: var(--space-100);
 }
 
 .var-hint {
@@ -409,7 +409,7 @@ margin: 0.5rem 0 0;
 display: grid;
 /* 变量名与数值各占一半，右侧留给删除按钮 */
 grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-gap: 0.4rem;
+gap: var(--space-100);
 align-items: center;
 }
 
