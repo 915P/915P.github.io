@@ -21,12 +21,13 @@ const iconTag = `<mdui-icon-${tool.icon}></mdui-icon-${tool.icon}>`;
 	mdui-card 是 shadow DOM 组件。卡片整体可点（href），配色通过自定义属性
 	从外部传入，由卡内元素引用。
 
-	variant 用 filled 而非默认的 elevated：工具网格是密集列表，M3 惯例是
-	列表/网格卡片走 tonal surface 分层，elevated 留给需要独立层次的单卡。
-	卡内图标已经用 tonal 容器色（--card-tone-container），改 filled 后
-	整张卡零阴影、纯 surface 色阶分层，与图标容器同一套语言。
+	variant 保持 elevated（= surface-container-low + elevation level1 阴影）。
+	**不要改成 filled**：曾按「密集网格走 tonal 分层」改过 filled，站长实测
+	「这卡片是不是比以前亮了」—— 暗色模式下 filled 的 surface-container-highest
+	恰是色阶最亮一档（实测 lowest 29,27,32 vs highest 54,52,59，亮一整档），
+	亮色方向反而更深，两种主题方向相反。推断的「M3 惯例」输给真实观感。
 */}
-<mdui-card href={tool.href} variant="filled" class={`tool-card tool-card--${tone}`}>
+<mdui-card href={tool.href} variant="elevated" class={`tool-card tool-card--${tone}`}>
 	<span class="stack-sm card-body">
 		<span
 			class="card-icon"
