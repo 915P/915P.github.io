@@ -265,10 +265,9 @@ import { guideTabs } from '../data/guide';
 	<mdui-dialog id="warnDialog" class="guide-warn-dialog">
 		<div slot="headline">可能打不开</div>
 		<div slot="description" id="warnText"></div>
-		<div slot="action">
-			<mdui-button id="warnCancel" variant="text">算了</mdui-button>
-			<mdui-button id="warnGo" variant="filled">仍然打开</mdui-button>
-		</div>
+		{/* 裸放：包 <div slot="action"> 会让 ::slotted 间距失效（见 index.astro traceDialog 注释） */}
+		<mdui-button slot="action" variant="text" id="warnCancel">算了</mdui-button>
+		<mdui-button slot="action" variant="filled" id="warnGo">仍然打开</mdui-button>
 	</mdui-dialog>
 
 	{/*
@@ -355,10 +354,9 @@ import { guideTabs } from '../data/guide';
 		<div slot="headline">导入配置</div>
 		<div slot="description" id="ioSummary"></div>
 		<div class="guide-io-detail faint text-xs" id="ioDetail"></div>
-		<div slot="action">
-			<mdui-button id="ioCancel" variant="text">取消</mdui-button>
-			<mdui-button id="ioConfirm" variant="filled">覆盖导入</mdui-button>
-		</div>
+		{/* 裸放：包 <div slot="action"> 会让 ::slotted 间距失效（见 index.astro traceDialog 注释） */}
+		<mdui-button slot="action" variant="text" id="ioCancel">取消</mdui-button>
+		<mdui-button slot="action" variant="filled" id="ioConfirm">覆盖导入</mdui-button>
 	</mdui-dialog>
 
 	{/*

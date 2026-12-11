@@ -65,6 +65,16 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 				</label>
 				<p class="l2d-hint" id="l2d-hint">默认关闭；开启后出现在页面右下角</p>
 			</div>
+
+		{/*
+		 * 关闭按钮：mdui-dialog **不自带**（docs/zh-cn/components/dialog.md 全文只有
+		 * close-on-esc / close-on-overlay-click 两个自动出口，关闭按钮要自己放）。
+		 * 原本这个弹窗只有 Esc 和点遮罩两个出口，全站其它 dialog 都有按钮，就它漏了。
+		 *
+		 * 必须裸放 slot="action"，不能包 <div slot="action"> —— mdui 的按钮间距靠
+		 * .action::slotted(:not(:first-child))，只匹配直接投送 slot 的元素，包 div 会归零。
+		 */}
+		<mdui-button slot="action" variant="filled" id="themeClose">关闭</mdui-button>
 	</mdui-dialog>
 
 <script>
@@ -90,6 +100,10 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 	const dlg = document.getElementById('theme-dialog') as HTMLElement & { open: boolean };
 	const themeBtn = document.getElementById('theme-btn');
 	themeBtn?.addEventListener('click', () => { if (dlg) dlg.open = true; });
+	// 关闭按钮（弹窗本身只有 Esc / 点遮罩两个自动出口，这个按钮是第三个出口）
+	document.getElementById('themeClose')?.addEventListener('click', () => {
+		if (dlg) dlg.open = false;
+	});
 
 	/** 读取当前生效的色值：优先 localStorage，回退到默认种子色 */
 	function readColor(): string {
@@ -348,6 +362,23 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 	 */
 	.theme-dialog::part(panel) {
 		max-width: min(92vw, 24rem);
+	}
+
+	/*
+	 * 弹窗底部那条「拖不动的横向滚动条」—— 站长报「外观设置底下还有拖动滑块」。
+	 *
+	 * 根因（实测，不是猜）：三个 .theme-sec 是 display:block，**永远填满 .body 宽度**
+	 * → 内容宽 ≡ 容器宽 → Chrome 对 overflow:auto auto 恒给
+	 * `scrollWidth = clientWidth + 1`，于是 body 必然溢出 1px 并渲染横向滚动条。
+	 * 内容侧无解：给 panel 固定 384（余量 96px）实测仍 overflow=1，
+	 * 因为 block 子项会跟着一起填满成 336 —— 恒等关系打不破。
+	 * 对照组：guide 页 4 个 dialog 的 body 内容窄于容器 → diff 全是 0，只有本弹窗中招。
+	 *
+	 * 修法照 guide.astro:1058 的先例（那里注释就是「任何子项都不该再撑出横向滚动条」）：
+	 * overflow-x 不渲染滚动条 UI；纵向仍 auto，内容超高照常可滚。
+	 */
+	.theme-dialog::part(body) {
+		overflow-x: hidden;
 	}
 
 	/* 看板娘开关行：文字左、开关右，整行可点 */

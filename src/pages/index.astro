@@ -104,10 +104,15 @@ const fmt = (d: Date) =>
 		<div slot="headline">开发者模式 · 边缘追踪</div>
 		<div slot="description" id="traceDesc">数据取自 /cdn-cgi/trace</div>
 		<div class="trace-wrap" id="traceWrap"></div>
-		<div slot="action">
-			<mdui-button variant="tonal" id="traceClearSW">清除 SW 与缓存</mdui-button>
-			<mdui-button variant="filled" id="traceClose">关闭</mdui-button>
-		</div>
+		{/*
+			两个按钮必须**裸放**在 slot="action" 下，不能包 <div slot="action"> ——
+			mdui 给 action 区的按钮间距是 `::slotted(:not(:first-child))` 规则，
+			只匹配直接投送到 slot 的元素；包一层 div 后按钮成了 div 的子元素，
+			::slotted 匹配不到 → margin 归零、两按钮贴死（实测 0 vs 裸放 8px）。
+			同款写法见 pdf.astro 的密码确认框。
+		*/}
+		<mdui-button slot="action" variant="tonal" id="traceClearSW">清除 SW 与缓存</mdui-button>
+		<mdui-button slot="action" variant="filled" id="traceClose">关闭</mdui-button>
 	</mdui-dialog>
 </Page>
 
