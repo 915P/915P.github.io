@@ -10,7 +10,7 @@ const RANGES = [
 ---
 
 <Page title="BMI 计算器" description="输入身高体重，算出 BMI 与健康区间，并列出现行成人 BMI 范围标准" active="tools">
-<div class="tool-head">
+<div class="tool-head tool-narrow">
 <h1>BMI 计算器</h1>
 <p>根据身高与体重计算身体质量指数</p>
 </div>
@@ -96,6 +96,14 @@ font-size: var(--mdui-typescale-body-medium-size);
 padding: var(--space-175) var(--space-200);
 text-align: left;
 border-bottom: 1px solid rgb(var(--mdui-color-surface-variant));
+/* 必须允许换行：三列都 nowrap 时最小宽度 ≈409px > 容器 384px
+   （.tool-narrow 416 − panel padding 32），表格被撑破容器、右侧 25px 被裁，
+   表现就是「说明列几个字看不全」。 */
+white-space: normal;
+}
+
+/* 唯独范围列不换行 —— 「18.5 ≤ BMI < 24.0」断行就没法读了 */
+.bmi-table .mono {
 white-space: nowrap;
 }
 

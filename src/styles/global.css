@@ -545,18 +545,58 @@ body {
 
 .prose table {
 	width: 100%;
-	border-collapse: collapse;
+	/* 圆角方案（踩过两个坑才定下来）：
+	   ① `border-collapse: collapse` 时 table 上的 border-radius **不生效**
+	      （单元格共享边框，没有可裁的外框）→ 这是「表格不是圆角」的直接根因。
+	   ② 改 separate + `overflow-x:auto` 也不行 —— **overflow 对 display:table
+	      无效**（CSS 2.1 只作用于 block 容器），实测计算值仍是 visible、
+	      四角 elementFromPoint 命中 TD，内容没被裁。
+	      官方 .mdui-table 之所以包一层 wrapper，正是为了这个。
+	   ③ 本站博客表格由 Markdown 渲染（astro Content Collections 的 <Content />），
+	      加不了 wrapper div；也没有 remark/rehype 插件，为圆角引依赖不值当。
+	   最终：**外框不设在 table 上**，改由四边单元格提供（各 1px、位置不重叠，
+	   不会双线），圆角设在四个角的单元格上 —— td 是独立 box，自己的
+	   border-radius 真实生效。 */
+	border-collapse: separate;
+	border-spacing: 0;
 	font-size: var(--mdui-typescale-body-medium-size);
 }
 
 .prose th,
 .prose td {
-	/* 照官方 .mdui-table：surface-variant 描边（本站原用 outline-variant），
-	   padding 从 0.5em 加到 0.875rem/1rem 更透气。竖线保留 —— 官方 .mdui-table
-	   有 border-left，「M3 表格不画竖线」是误传。 */
-	border: 0.0625rem solid rgb(var(--mdui-color-surface-variant));
+	/* 内部网格只给 right/bottom；外框的上边由 thead 首行补、左边由每行首格补，
+	   这样任何位置都只有一条 1px 线。竖线保留 —— 官方 .mdui-table 确实有
+	   border-left，「M3 表格不画竖线」是误传。 */
+	border-right: 0.0625rem solid rgb(var(--mdui-color-surface-variant));
+	border-bottom: 0.0625rem solid rgb(var(--mdui-color-surface-variant));
 	padding: var(--space-175) var(--space-200);
 	text-align: left;
+}
+
+/* 表格顶边 + 左边（外框） */
+.prose thead tr:first-child > * {
+	border-top: 0.0625rem solid rgb(var(--mdui-color-surface-variant));
+}
+
+.prose tr > *:first-child {
+	border-left: 0.0625rem solid rgb(var(--mdui-color-surface-variant));
+}
+
+/* 四角圆角：设在角上的单元格（它们此时四邻边都有 border，圆角才有东西可画） */
+.prose thead tr:first-child > *:first-child {
+	border-top-left-radius: var(--mdui-shape-corner-large);
+}
+
+.prose thead tr:first-child > *:last-child {
+	border-top-right-radius: var(--mdui-shape-corner-large);
+}
+
+.prose tbody tr:last-child > *:first-child {
+	border-bottom-left-radius: var(--mdui-shape-corner-large);
+}
+
+.prose tbody tr:last-child > *:last-child {
+	border-bottom-right-radius: var(--mdui-shape-corner-large);
 }
 
 .prose th {
@@ -643,12 +683,22 @@ justify-content: space-between;
 }
 
 /* 窄版内容容器 */
+/*
+	窄容器：限宽后**必须居中**，否则内容贴左、右侧留大片空白（bmi 曾经就是
+	只写了 max-width 没有 margin auto，用户直接问「为什么靠左」）。
+
+	⚠️ 用这两个类时，**连 .tool-head 一起套**（如 `<div class="tool-head tool-narrow">`）：
+	否则标题撑满全宽而正文只有 26rem，左边缘错开、观感更差。
+	目前使用方：bmi(.tool-narrow)、pinyin(.tool-mid)。
+*/
 .tool-narrow {
 	max-width: 26rem;
+	margin-inline: auto;
 }
 
 .tool-mid {
 	max-width: 40rem;
+	margin-inline: auto;
 }
 
 /* 主内容 + 侧栏 */
