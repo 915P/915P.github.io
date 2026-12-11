@@ -287,7 +287,9 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 		border-radius: 50%;
 		cursor: pointer;
 		background-color: var(--sw);
-		box-shadow: inset 0 0 0 1px rgb(var(--mdui-color-outline) / 0.25);
+		/* 逗号令牌带 alpha 必须用 rgba()：rgb(121,116,126 / 0.25) 非法，描边会整条丢失，
+		   相邻浅色色板会粘连。alpha 0.25 保持原有的轻描边观感。 */
+		box-shadow: inset 0 0 0 1px rgba(var(--mdui-color-outline), 0.25);
 		transition: transform var(--mdui-motion-duration-short2);
 	}
 
