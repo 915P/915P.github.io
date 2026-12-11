@@ -1221,9 +1221,6 @@ Viewed in four parts: the widget code is GPLv3, the rendering core is under the 
   "Redistributable Code" as that which is listed by this list and the agreement's appendix (**the list is not in the agreement body**); §5 permits distribution per
   the list — the EULA original text has been checked (both the English version and the Chinese translation v2.1 read through, clauses identical); the agreement's conditions
   (redistribute unmodified, require end users to accept equivalent terms, hold harmless against third-party claims) continue to apply.
-  **About `gpt-dragon` (moc3 v6)**: the required core version exceeds the active (latestMocVersion=5)
-  capability; upgrading requires the full official Cubism SDK (download = accepting the agreement); after evaluation the site owner **decided not to upgrade the
-  core, and the model file has been removed** (see §22.3); this site keeps the 05 core as-is
 - Fulfillment of obligations under this license: the core file is distributed unmodified, without alteration; the Live2D trademark is not used to name this site or this
   component, and no implication of "made / endorsed / recommended by Live2D" is made (§5.3.1); the agreement link
   is kept here
@@ -1244,25 +1241,17 @@ unless explicitly stated otherwise.
 | `miku-xuanbao` (初音 · 玄宝酱 version) | reproduced from `GardenHamster/live2d-web`; **original author = B站 画师 玄宝酱** (the `born` group in `miku.model3.json` embeds the attribution "BY-B站画师-玄宝酱" and the link `BV1cAtN69ET2`) | 33 MB (moc3 v5, 6×4096 textures) | the repository `LICENSE` is **MIT**, but covers only code; **the original author 玄宝酱 explicitly wrote in the debut video BV1B1Mo67E3g "no re-uploads or modifications" and "commercial use of this model in any form strictly prohibited", granting no third-party redistribution rights** (`BV1cAtN69ET2` additionally notes "non-commercial, resale and modified-resale prohibited"); the 初音 character-design rights belong to Crypton Future Media (official policy name **PCL**, not PiAP) | modelling redistribution rights **cannot be confirmed**; non-commercial display risk is relatively low but not zero, **removed immediately upon a claim by the rights holder** |
 | `luotianyi` (洛天依 ×3 texture variants: `luotianyi-xiaoluo` / `lty-doudou` / `lty-xiaolaohu`) | `HuxiaoRoar/NewLuotianyi-Live2D` | 11.6 MB (moc3 ×3) | README original text: "the open-source content **does not include the model files** … the copyright of 洛天依 belongs to 上海禾念, and the copyright of the model belongs to the original author" | **cannot be confirmed**: neither the character-design rights (上海禾念) nor the modelling rights (original author) layer has any proof of authorization, **removed immediately upon a claim by the rights holder** |
 | `claude-chan` | `claude-pordlm` ← `pordlm/dsh-simroundtable` | 5.3 MB (moc3) | **NOTICE §2.2 explicitly states** that all character rigs under `assets/build/**` are **CC BY-NC-SA 4.0** (GPL-3.0 covers only code); the character's design/name/trademarks still belong to the respective platform rights holders | **explicitly permits redistribution**; this site fulfills it under NC+SA (attribution, non-commercial, ShareAlike); **removed immediately upon a claim by the rights holder** |
-| `pordlm-grok` (pordlm AI round-table seat) | `pordlm/dsh-simroundtable` (same repository as claude-pordlm) | 6.6 MB (moc3) | Same as above: **NOTICE §2.2 explicitly states CC BY-NC-SA 4.0**; the README records the round table's 10 public seats | **explicitly permits redistribution**; this site fulfills it under NC+SA; **removed immediately upon a claim by the rights holder** (the gemini/豆奶/glm/qwen/kimi five seats were trial-installed then removed per the site owner's acceptance; only grok is kept) |
+| `pordlm-grok` (pordlm AI round-table seat) | `pordlm/dsh-simroundtable` (same repository as claude-pordlm) | 6.6 MB (moc3) | Same as above: **NOTICE §2.2 explicitly states CC BY-NC-SA 4.0**; the README records the round table's 10 public seats | **explicitly permits redistribution**; this site fulfills it under NC+SA; **removed immediately upon a claim by the rights holder** |
 | `deepseek` (×2 versions) | `dsh-alps` ← `Alps-Link/deepseek-whale-Desktop-pet`; `dsh-nope-gao` ← `nope-gao/Deepseek-Whale-Girl` | 4.0 + 109 MB (moc3) | Alps-Link: `使用须知.txt` original text "commercial livestreaming √ self-printed merchandise √ theft and resale prohibited", redistribution explicitly under **CC BY-NC-SA 4.0**; nope-gao: NOTICE **states in its own NOTICE that some components' ownership is unverified** ⚠️ | **Alps-Link explicitly permits redistribution** (this site fulfills under NC+SA: attribution, non-commercial, ShareAlike); the nope-gao side is **ownership unverified**, **removed immediately upon a claim by the rights holder** |
-
-**Removed / not mounted directories**:
-`gpt-dragon/` was once deployed with the repository (moc3 v6, `ycwycw2020/GPT_Dragon_girl_transformation`);
-because the active 05 core does not recognize it and the site owner decided not to upgrade the core and ordered a rollback, **the files have been deleted** (the upstream repository can be
-re-fetched at any time); `tianyi/` — a Cubism 2 model, never mounted,
-deleted on 2026-12-08 together with the site owner's "keep only mounted" cleanup order.
 
 - **Provenance trail**: the 96 files of `22` / `33` were each verified against the GitHub tree API's `size`
   and passed; `miku`'s 4 original files were verified against npm `dist.unpackedSize` and passed
   (`miku.moc` 192026 B, `texture_00.png` 776587 B, `miku.physics.json` 1206 B,
   byte-identical to those inside the tarball); **the remaining 6 upstream repositories, 1007 in-site files in total, were each compared against the GitHub
   tree API `size`, with 0 mismatches** (131+454+224+145+32+21; `LOCAL-ONLY` are all
-  `.git/` internal files, not entered into the site); **pordlm's 6 new directories (claude-v3 +
-  the round table's 5 seats), 244 files, were each compared against the tree API `size`, with 0 mismatches** (the `.cmo3` projects and preview gifs
-  were not downloaded, and runtime does not depend on them; the gemini/豆奶/glm/qwen/kimi five directories were trial-installed then removed per acceptance, and the three retained directories `claude-pordlm` /
-  `claude-pordlm-v3` / `pordlm-grok` also all matched; `claude-pordlm-v3` was later deleted in round 11 per the site owner's
-  acceptance (no visual difference between the two versions), retaining `claude-pordlm` / `pordlm-grok`)
+  `.git/` internal files, not entered into the site); **the pordlm directories this site actually
+  ships (`claude-pordlm` + `pordlm-grok`, 28 files) were each compared against the tree API `size`, with 0 mismatches**
+  (the `.cmo3` projects and preview gifs were not downloaded, and runtime does not depend on them)
 - **`miku/index.json` is newly created by this site** (the upstream package only has the
   `miku.model.json` used by the old-version live2d-widget): the `model` / `textures` / `physics` fields are copied verbatim from the original file; the motion groups
   were renamed from the old version's `null` to `tap_body`, and one of them was hooked to `flick_head`,

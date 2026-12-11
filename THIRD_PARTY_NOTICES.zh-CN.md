@@ -1046,9 +1046,6 @@ DeepSeek 与 pordlm 系列（claude、grok）附明文 CC BY-NC-SA 4.0 再分发
   「可转发代码」定义为由该清单与协议附录列明（**清单不在协议正文里**），§5 允许按
   清单分发 —— EULA 原文已核对（英文版与中文译本 v2.1 均已通读，条文一致）；协议条件
   （按原状转发、要求终端用户同意同等条款、对第三方索赔免责）继续适用。
-  **关于 `gpt-dragon`（moc3 v6）**：所需核心版本超出现役（latestMocVersion=5）
-  能力，升级须官方 Cubism SDK 整套（下载 = 接受协议）；站长评估后**决定不升级
-  核心、该模型文件已移除**（见 §22.3），本站维持 05 核心现状
 - 该许可下的义务履行：核心文件按原状分发，未作修改；不以 Live2D 商标为本站或本
   组件命名，也不作任何「由 Live2D 制作 / 认可 / 推荐」的暗示（§5.3.1）；协议链接
   在此留存
@@ -1069,20 +1066,14 @@ Cubism 3+（`.moc3`，本站现有最高 v5）。模型列表共 **7 条条目�
 | `miku-xuanbao`（初音·玄宝酱版） | `GardenHamster/live2d-web` 转载；**原作者 = B 站画师玄宝酱**（`miku.model3.json` 的 `born` 组内嵌署名「BY-B站画师-玄宝酱」与链接 `BV1cAtN69ET2`） | 33 MB（moc3 v5、6×4096 纹理） | 仓库 `LICENSE` 为 **MIT**，但仅覆盖代码；**原作者玄宝酱在首发视频 BV1B1Mo67E3g 明写『不可二传二改』『严禁将该模型用于任何商业途径』，未授予第三方再分发权**（`BV1cAtN69ET2` 另注『非商用，禁止二次售卖/二改倒卖』）；初音形象权归 Crypton Future Media（官方政策名 **PCL**，非 PiAP） | 建模再分发权**无法确认**；非商用展示风险相对低但非零，**权利人主张即删** |
 | `luotianyi`（洛天依 ×3 皮肤：`luotianyi-xiaoluo` / `lty-doudou` / `lty-xiaolaohu`） | `HuxiaoRoar/NewLuotianyi-Live2D` | 11.6 MB（moc3 ×3） | README 原句「开源内容**不包含模型文件**……洛天依版权归属上海禾念，模型版权归属原作者」 | **无法确认**：形象权（上海禾念）与建模权（原作者）两层均无授权证明，**权利人主张即删** |
 | `claude-chan` | `claude-pordlm` ← `pordlm/dsh-simroundtable` | 5.3 MB（moc3） | **NOTICE §2.2 明示** `assets/build/**` 全部角色 rig 为 **CC BY-NC-SA 4.0**（GPL-3.0 仅覆盖代码），角色形象/名称/商标仍归对应平台权利人 | **明示可再分发**，本站按 NC+SA 履行（署名、非商用、相同方式共享）；**权利人主张即删** |
-| `pordlm-grok`（pordlm AI 圆桌席位） | `pordlm/dsh-simroundtable`（与 claude-pordlm 同仓） | 6.6 MB（moc3） | 同上：**NOTICE §2.2 明示 CC BY-NC-SA 4.0**；README 载明圆桌 10 席公开角色 | **明示可再分发**，本站按 NC+SA 履行；**权利人主张即删**（gemini/豆奶/glm/qwen/kimi 五席试装后按站长验收摘除，仅 grok 留存） |
+| `pordlm-grok`（pordlm AI 圆桌席位） | `pordlm/dsh-simroundtable`（与 claude-pordlm 同仓） | 6.6 MB（moc3） | 同上：**NOTICE §2.2 明示 CC BY-NC-SA 4.0**；README 载明圆桌 10 席公开角色 | **明示可再分发**，本站按 NC+SA 履行；**权利人主张即删** |
 | `deepseek`（×2 版） | `dsh-alps` ← `Alps-Link/deepseek-whale-Desktop-pet`；`dsh-nope-gao` ← `nope-gao/Deepseek-Whale-Girl` | 4.0 + 109 MB（moc3） | Alps-Link：`使用须知.txt` 原句「商用直播√ 自印物料√ 禁止盗用出售」，再分发以 **CC BY-NC-SA 4.0** 明示；nope-gao：NOTICE **自曝部分组件权属待核** ⚠️ | **Alps-Link 明文允许再分发**（本站按 NC+SA 履行：署名、非商用、相同方式共享）；nope-gao 侧**权属待核**，**权利人主张即删** |
-
-**已移除 / 未挂载的目录**：
-`gpt-dragon/` 曾随仓部署（moc3 v6，`ycwycw2020/GPT_Dragon_girl_transformation`），
-因现役 05 核心不识别、站长决定不升级核心并指令回滚，**文件已删除**（上游仓库可随时
-重取）；`tianyi/` — Cubism 2 模型，始终未挂载，
-2026-12-08 按站长「只保留挂载」的清理指令一并删除。
 
 - **溯源核验**：`22` / `33` 的 96 个文件逐个按 GitHub tree API 的 `size` 校验通过；
   `miku` 的 4 个原始文件按 npm `dist.unpackedSize` 校验通过（`miku.moc` 192026 B、
   `texture_00.png` 776587 B、`miku.physics.json` 1206 B，与 tarball 内字节一致）；
   **其余 6 个上游仓库共 1007 个站内文件逐一按 GitHub tree API `size` 比对，
-  0 处不符**（131+454+224+145+32+21，`LOCAL-ONLY` 均为 `.git/` 内部文件、未入站）；**pordlm 新增 6 目录（claude-v3 + 圆桌 5 席）244 个文件逐一按 tree API `size` 比对，0 处不符**（`.cmo3` 工程与预览 gif 未下载，运行不依赖；gemini/豆奶/glm/qwen/kimi 五目录试装后按验收摘除，留存三目录 `claude-pordlm` / `claude-pordlm-v3` / `pordlm-grok` 亦全数匹配；`claude-pordlm-v3` 后于第十一轮按站长验收（两版视觉无差异）删除，留存 `claude-pordlm` / `pordlm-grok`）
+  0 处不符**（131+454+224+145+32+21，`LOCAL-ONLY` 均为 `.git/` 内部文件、未入站）；**pordlm 本站实际分发的 2 个目录（`claude-pordlm` + `pordlm-grok`，28 个文件）逐一按 tree API `size` 比对，0 处不符**（`.cmo3` 工程与预览 gif 未下载，运行不依赖）
 - **`miku/index.json` 为本站新建**（上游包只有旧版 live2d-widget 用的
   `miku.model.json`）：`model` / `textures` / `physics` 字段照搬原文件，动作分组由
   旧版的 `null` 改名为 `tap_body`，并把其中一条挂到 `flick_head`，使点击与抚摸头部
