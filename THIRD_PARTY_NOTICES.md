@@ -35,6 +35,28 @@ package metadata, not merely against claims in the local copies.
 
 ---
 
+## Licence disclosures (what each licence obliges us to publish, and what we publish)
+
+This section is the **single place** where the mandatory disclosure duties of
+each licence are collected. Itemised provenance lives in the numbered sections
+below; this table only answers *"who requires what, and where is it fulfilled"*.
+Paths are relative to the repository root and are shipped with the site.
+
+| Licence (and where used) | Obligation on a redistributor | How this site discharges it |
+| --- | --- | --- |
+| **SIL OFL 1.1**<br/>Questrial §9b · XITS §9a · NotoSansSC §15 | ① Ship the copyright notice **together with** the font files.<br/>② A **Modified Version** must not use a Reserved Font Name. | ① Three OFL texts ship beside their fonts: `public/fonts/Questrial-LICENSE.txt` (4,390 B), `public/fonts/math/XITS-OFL.txt` (4,998 B), `public/fonts/pdf/NotoSansSC-OFL.txt` (4,388 B).<br/>② Questrial declares **no RFN** → the subset keeps the original name (§9b). `Source` **does** reserve its name → that subset was renamed `Noto Sans SC Subset` (§15). Both are declared as modified versions. |
+| **BSD-3-Clause**<br/>CeJS §1 | ① Keep the copyright notice, the conditions and the disclaimer.<br/>② Do not use the authors' names to endorse derived products. | ① `public/apps/cejs-original/CeJS/LICENSE` (1,679 B) ships with the runtime.<br/>② This site makes no endorsement claim in CeJS's name. |
+| **Apache-2.0**<br/>OpenCC §20.3 · `@cantoo/fontkit` §14 · pdf.js §12 · OpenCV §20.4 · chinese-calligraphy-dataset §20 | ① Keep copyright and licence text.<br/>② Ship the upstream `NOTICE` file if one exists.<br/>③ State whether the work was modified. | ① Upstream licence text is retained at the path each numbered section records.<br/>② The upstreams used here publish no `NOTICE` file, so none is required to be carried.<br/>③ §15 declares an explicit modification; the OpenCC character tables are used **unmodified** as lookup data (§20.3). |
+| **MIT**<br/>mdui §0 · `@mdui/icons` §0.1 · pell §3.1 · fghrsh §22 · and others | Keep the copyright notice and the licence text. | Retained either in the vendored file header or at the path recorded in each numbered section; where a file ships without a header (pell), the upstream MIT grant is stated in §3.1. |
+| **GPL-2.0-or-later**<br/>`@ffmpeg/core` §16 | Provide the **corresponding source** and the licence notice for any binary you distribute. | **No binary is distributed.** The core is fetched from a CDN at runtime; `package.json`, `public/vendor/` and `dist/` contain no `@ffmpeg/*` files. Reasoning recorded in §16.3. |
+| **GPL-3.0**<br/>Live2D widget §22 | ① Carry the licence and rights notices.<br/>② Make the **corresponding source** available. | ① `public/vendor/live2d/` ships the widget source and `LICENSE`.<br/>② Corresponding source = the upstream commit + the local source maps + the js-patch source-level record listed in §22 item 4. |
+| **CC BY-NC-SA 4.0**<br/>§20 data · §22 models (claude-chan, pordlm-grok, Alps-Link deepseek) | ① Attribution ② Link to the licence ③ State changes ④ ShareAlike ⑤ NonCommercial | Each numbered section names the author, links the licence and states modification. This site uses the works **non-commercially** only; no commercial use, no relicensing. |
+| **CC BY-NC 4.0**<br/>HCSU §20 | Attribution, licence link, statement of changes, no implied endorsement. | §20 credits each contributor, links the licence, marks changes and states that the work is not endorsed by the original authors. |
+| **EUPL-1.2**<br/>GeoGebra §17 | Keep notices; state modifications. | `public/apps/geogebra/LICENSE-EUPL-1.2.txt` (13,792 B) ships with the app; modifications are described in §17. |
+| **Live2D Proprietary Software License 2.1**<br/>§22 | Keep the rights notice; redistribute the Redistributable Code unmodified; require end users to accept equivalent terms. | `RedistributableFiles.txt` and `CUBISM-LICENSE.md` ship in `public/vendor/live2d/`; the Redistributable Code itself is not modified. |
+
+---
+
 ## 0. mdui 2 (site UI library)
 
 - **Location**: `public/vendor/mdui/` (`mdui.css` + `mdui.global.js`)
@@ -368,7 +390,7 @@ Telecommunications' 《标准电码本》.
   the character set was narrowed. The upstream `XITSMath-*` files were dropped
   because their italic variants are the same glyphs as `XITS-Italic`.
 - **Usage**: optional math typeface for `/tools/latex/`, selectable in the page
-  header of the “渲染结果” panel, and persisted in `localStorage` under
+  header of the “Rendered result” panel, and persisted in `localStorage` under
   `915p-latex-math-font`.
   It replaces KaTeX's `KaTeX_Main` and `KaTeX_Math` families only; the symbol
   families (`KaTeX_Size1/2/3/4`, `KaTeX_AMS`, …) remain KaTeX's own.
@@ -520,8 +542,9 @@ Telecommunications' 《标准电码本》.
   a derivative work, as OFL clause 3 requires. No glyph outlines were altered.
   Because it is a subset, characters outside that coverage (rare hanzi,
   traditional-only forms, Japanese and Korean kana) will not render.
-- **Note**: the subsetting is reproducible but not scripted; the build step is
-  documented in `AGENTS.md` rather than in `package.json`.
+- **Note**: the subsetting is reproducible but is not yet scripted — this
+  repository ships no build script for it, so the subsetting must be redone by
+  hand following the description in **Site modifications** above.
 
 ---
 
@@ -634,7 +657,7 @@ is worse than not offering it:
 | --- | --- |
 | **H.265 / HEVC** (`libx265`) | Included in the build, but **hangs forever**. The encoder initialises ("Thread pool created using 1 threads") and then emits no progress at all; 361 s of wall clock produced zero `frame=` lines. `pools=1:frame-threads=1` did not help. `--disable-pthreads` and x265's internal thread pool do not get along. |
 | **VP9** (`libvpx-vp9`) | Encodes **exactly one frame** and then dies with `RuntimeError: memory access out of bounds`, in both constant-quality and bitrate mode, and at every resolution tried. Reproduced through the site's own custom-command tab with hand-written flags, so it is the core, not this site's argument building. |
-| **AV1** (`libaom-av1`, `libsvtav1`, `libdav1d`) | Never compiled in, **in either direction**. The configuration line contains no `--enable-libaom`, `--enable-libsvtav1` *or* `--enable-libdav1d`, and FFmpeg's own `av1` decoder is still experimental in 5.1. Confirmed against a real 4K AV1 file (Bilibili, `av01`, 3840×2160): ffmpeg fails with `Error while opening decoder for input stream #0:0 : Not yet implemented in FFmpeg, patches welcome`. So this build can neither encode **nor decode** AV1. Stream-copying operations (remux, extract audio, trim, concat, subtitle mux) still work on AV1 input, because `-c copy` never touches a decoder; anything that must read picture frames (压制, 封面帧提取) cannot. This is the one capability of the reference tool this page was modelled on that cannot be matched at all. |
+| **AV1** (`libaom-av1`, `libsvtav1`, `libdav1d`) | Never compiled in, **in either direction**. The configuration line contains no `--enable-libaom`, `--enable-libsvtav1` *or* `--enable-libdav1d`, and FFmpeg's own `av1` decoder is still experimental in 5.1. Confirmed against a real 4K AV1 file (Bilibili, `av01`, 3840×2160): ffmpeg fails with `Error while opening decoder for input stream #0:0 : Not yet implemented in FFmpeg, patches welcome`. So this build can neither encode **nor decode** AV1. Stream-copying operations (remux, extract audio, trim, concat, subtitle mux) still work on AV1 input, because `-c copy` never touches a decoder; anything that must read picture frames (re-encoding, cover-frame extraction) cannot. This is the one capability of the reference tool this page was modelled on that cannot be matched at all. |
 
 Consequences worth stating plainly: **WebM output is still possible** (via VP8,
 which works), but the modern efficient choice of VP9 is not available.
@@ -765,7 +788,7 @@ forever.
   `package.json` declares `GNU GPLv3`; **not MIT**). Full text kept verbatim at
   `public/apps/it-tools/LICENSE`
 - **Attribution**: the license text ships in the app directory; the tool index
-  labels the entry 「第三方，GPLv3」; the app's own footer links back to upstream
+  labels the entry "Third-party, GPLv3"; the app's own footer links back to upstream
 - **Verified from**: the upstream repository's `LICENSE` file (GPLv3 full text)
   and `package.json` `license` field
 - **Contents**: 86 tools in 10 categories (crypto, converter, web, images,
@@ -928,10 +951,10 @@ root [LICENSE](LICENSE):
   **50,485 (87.8%) from `ccd`** (§20.2). 7,249 closely matches HCSU's released
   Bei+Tie total of 7,020. **HCSU is not the bulk of the glyph data — its contribution
   is the expert annotation layer** (calligrapher, dynasty, script, ink/stroke style,
-  structure, and the written appraisal) that powers the 真迹库 filters and the
+  structure, and the written appraisal) that powers the authentic-work gallery filters and the
   per-sample descriptions. The volume comes from §20.2.
 - **CC BY-NC 4.0 obligations (fulfilled)**:
-  - **Credit the creators** — the in-page 致谢与版权 section on the tool page and §20.5
+  - **Credit the creators** — the in-page "Acknowledgements and copyright" section on the tool page and §20.5
   - **Link the license**: <https://creativecommons.org/licenses/by-nc/4.0/>
   - **State whether modified**: yes — see §20.6
   - **No endorsement**: nothing on this site implies the authors or Tongji University
@@ -972,7 +995,7 @@ root [LICENSE](LICENSE):
   `数据源/`; the browser build is the merged `db/conv.json`).
 - **Upstream**: [BYVoid/OpenCC](https://github.com/BYVoid/OpenCC), **Apache-2.0** (LICENSE first line `Apache License Version 2.0`; `gh api` `spdx_id=Apache-2.0`, verified 2026-12-11).
 - **Use**: single-character simplified↔traditional lookup behind the search box
-  (繁→简 tried first, then 简→繁). Only the per-character tables are used — **not** the
+  (traditional→simplified tried first, then simplified→traditional). Only the per-character tables are used — **not** the
   phrase dictionaries — and the table content is unmodified.
 
 ### 20.4 OpenCV.js — Apache-2.0
@@ -999,7 +1022,7 @@ at the repository root.
 - **No original pixels are altered**: masks are re-derived from the display images, and
   the shipped PNGs were only losslessly re-encoded with `optipng` (8-bit grayscale →
   1-bit palette; identical pixels).
-- The UI, the IoU scoring, the 集字 layout engine and the page rendering code are
+- The UI, the IoU scoring, the character-collection layout engine and the page rendering code are
   written from scratch for this site and are covered by the repository MIT license.
 
 > **Licensing boundary**: the [LICENSE](LICENSE) at the repository root covers this
@@ -1039,30 +1062,30 @@ at the repository root.
   SPDX identifier, no copyleft, no formal disclaimer. The permission explicitly
   covers redistribution *within third-party software*, which is what shipping the
   processed rows in `intl.json` is.
-- **Attribution**: the app's 说明页 links to the upstream and states
+- **Attribution**: the app's instructions page links to the upstream and states
   “Free to copy + distribute”. The upstream site is **not mirrored** — only the
   processed rows and code look-ups are shipped.
 
 ### 21.2 Xiaomage's Blog — frequency tables and the stream list, CC BY-NC-SA 4.0
 
 - **Sources**, all from [Xiaomage's Blog](https://blog.xmgspace.me):
-  1. B26 主流国际电台对华短波广播频率表 —
+  1. B26 shortwave broadcast frequency table of mainstream international stations targeting China —
      <https://blog.xmgspace.me/archives/international-shortwave-to-cn.html>
      (open-markdown release linked from that page),
-  2. B26 中国境内国家级、省级电台短波广播频率表 —
+  2. B26 shortwave broadcast frequency table of national- and province-level stations within China —
      <https://blog.xmgspace.me/archives/domestic-shortwave-radio-frequencies-in-china.html>,
-     whose header states **授权协议：署名-非商业性使用-相同方式共享 4.0 (CC BY-NC-SA 4.0)**,
-  3. *Shortwave DXing & Radio Listening* (the online-stream list behind 「在线收听」) —
+     whose header states the license **Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)**,
+  3. *Shortwave DXing & Radio Listening* (the online-stream list behind the "Online listening" tab) —
      <https://blog.xmgspace.me/swdx.html>, same license, carrying the site's note
-     「只要您标明转载自 Xiaomage's Blog，就可转载本文」.
+     "You may reproduce this article as long as you mark it as reproduced from Xiaomage's Blog".
 - **License**: **CC BY-NC-SA 4.0** — <https://creativecommons.org/licenses/by-nc-sa/4.0/>.
 - **What this site uses**: rows EiBi does not carry (merged into the short-wave master
-  table in EiBi's column format), per-frequency annotations shown in the 「Xiaomage 备注」
-  column, the domestic short-wave tab, and the stream list shown under 「在线收听」.
+  table in EiBi's column format), per-frequency annotations shown in the "Xiaomage notes"
+  column, the domestic short-wave tab, and the stream list shown under "Online listening".
 - **Obligations (fulfilled)**:
   - **Attribution** — every shard records it in `meta` (`source` / `download` /
-    `license`), and the app shows the source links plus the license on 说明页 and in
-    the 「在线收听」 block.
+    `license`), and the app shows the source links plus the license on the instructions page and in
+    the "Online listening" block.
   - **NonCommercial** — the site runs no ads, sells nothing, accepts no payment.
     ⚠️ **If the site ever becomes commercial, this data must be removed.**
   - **ShareAlike** — the merged/derived rows are redistributed **under the same
@@ -1072,33 +1095,33 @@ at the repository root.
     converted from Beijing to UTC, station names normalized and duplicate rows merged;
     those changes are stated here.
 
-### 21.3 NRTA（国家广播电视总局）directories — official public data
+### 21.3 NRTA (National Radio and Television Administration) directories — official public data
 
 - **Sources**:
-  - 地级以上广播电视播出机构及频道频率名录 / 县级融媒体中心名录 —
+  - Directory of broadcasting institutions and their channels/frequencies at prefectural level and above / Directory of county-level converged-media centers —
     <https://www.nrta.gov.cn/col/col69/index.html> (the app records `published`
     2026-12-02 from that page);
-  - 2018 《经批准可使用频率频道表》 — the basis of the national FM/MW table
+  - 2018 *Table of Approved Frequencies and Channels* — the basis of the national FM/MW table
     (recorded in `region.json` → `local._meta` as `经批准可使用频率频道表.zip`).
 - **Nature**: publications of factual regulatory records (station names, licence
   holders, programme counts, assigned frequencies) issued by the regulator itself.
   No separate license is asserted by the authority; the app cites the official URL and
-  labels them 「官方公开数据」. **If the authority asks for a record to be dropped,
+  labels them "official public data". **If the authority asks for a record to be dropped,
   drop it.**
 - **Staleness**: the 2018 assignment table is dated — individual frequencies and names
-  have changed since; the app says so on 说明页 instead of presenting it as current.
+  have changed since; the app says so on the instructions page instead of presenting it as current.
 
-### 21.4 中文寻星 · 地面数字电视参数表 — attribution required by the source site
+### 21.4 中文寻星 · ground digital television parameter table — attribution required by the source site
 
 - **Upstream**: <http://dtmb.saoing.com/> — data snapshot dated 2026-12-05,
   33,301 parameter rows across 332 cities (see `dtmb.json` → `meta`).
-- **The source site's own notice, quoted**: 「转载参数表，务必备注出处，包括但不限于
-  中文寻星地面数字电视参数表网址、提供参数的发烧友名字」.
+- **The source site's own notice, quoted**: "When reproducing the parameter tables, please note the source, including but not limited to
+  the URL of the 中文寻星 ground digital television parameter table and the names of the enthusiasts who provided the parameters".
 - **Obligations (fulfilled)**:
   - **Credit the site** — `dtmb.saoing.com` is linked from the DTMB tab and from
-    说明页, and recorded in `meta.source` / `meta.license` of the shard.
+    the instructions page, and recorded in `meta.source` / `meta.license` of the shard.
   - **Credit the individual contributors** — the app keeps the source table's
-    per-row 「来源」 column (the DTMB table's 10th column), so every parameter row still
+    per-row "source" column (the DTMB table's 10th column), so every parameter row still
     names the hobbyist who supplied it.
 - Only the derived parameter table is shipped; the upstream HTML pages themselves are
   not mirrored in this repository.
@@ -1115,171 +1138,167 @@ at the repository root.
 - **Obligations (fulfilled)**:
   - **Hyperlink kept** — the picture is wrapped in
     `<a href="https://www.hamqsl.com/solar.html" target="_blank">`.
-  - **Credit visible** — directly under it: 「图为 **hamqsl.com（N0NBH）实时生成** 的波段条件表」.
+  - **Credit visible** — directly under it: "Image: band-conditions table generated in real time by **hamqsl.com (N0NBH)**".
   - **Nothing is copied** — the picture is requested at view time (`<img>` with
     `referrerpolicy="no-referrer"`, hidden by `onerror` if unreachable); no copy is
     stored in this repository and no other resource is requested from that host.
 - This is the only request the radio app makes to a third-party host at runtime (§7).
 
-## 22. Live2D widget（首页 / 博客 / 起始页右下角的看板娘）⚠️ **GPL-3.0 代码 + Live2D 专有核心 + 授权无法确认的模型**
+## 22. Live2D widget (the 看板娘 at the bottom-right of the home page / blog / start page) ⚠️ **GPL-3.0 code + Live2D proprietary core + models whose redistribution rights cannot be confirmed**
 
-分四块看：widget 代码是 GPLv3，渲染核心是 Live2D 专有许可，**7 条模型条目（11 份
-挂载的自托管模型文件）**各自来源不同、**多数再分发权无法从上游确认**（Alps-Link 的
-DeepSeek 与 pordlm 系列（claude、grok）附明文 CC BY-NC-SA 4.0 再分发声明），运行时
-**零外部请求**。
+Viewed in four parts: the widget code is GPLv3, the rendering core is under the Live2D proprietary license, **the 7 model entries (11 mounted self-hosted model files)** each have different provenance and **most redistribution rights cannot be confirmed from upstream** (the Alps-Link DeepSeek and the pordlm series (claude, grok) come with an explicit CC BY-NC-SA 4.0 redistribution statement), and there are **zero external requests** at runtime.
 
-### 22.1 live2d-widget（widget 本体）— **GPL-3.0**
+### 22.1 live2d-widget (the widget itself) — **GPL-3.0**
 
-- **Location**: `public/vendor/live2d/` — `autoload.js`、`waifu-tips.js`、`waifu.css`、
-  `waifu-tips.json`、`chunk/index.js`、`live2d.min.js`
+- **Location**: `public/vendor/live2d/` — `autoload.js`, `waifu-tips.js`, `waifu.css`,
+  `waifu-tips.json`, `chunk/index.js`, `live2d.min.js`
 - **Upstream**: <https://github.com/stevenjoezhang/live2d-widget>
-- **Version**: npm `live2d-widgets@1.0.1`（`dist/` 产物原样取自该版本，未经重新构建）
-- **License**: **GNU GPLv3**, © stevenjoezhang 及贡献者
-  - **Verified from**: 上游仓库 `LICENSE` 文件（GPLv3 全文，本地留档于
-    `public/vendor/live2d/LICENSE`）与上游 README 的许可段落
-  - 上游 README 原文：「本仓库的代码（**不包括受 Live2D Proprietary Software License
-    和 Live2D Open Software License 约束的部分**）基于 GNU General Public License v3
-    协议开源」— 即这是**混合许可仓库**，GPL 覆盖其自身代码，Live2D 核心另按专有许可
+- **Version**: npm `live2d-widgets@1.0.1` (the `dist/` artifacts are taken verbatim from that version, not rebuilt)
+- **License**: **GNU GPLv3**, © stevenjoezhang and contributors
+  - **Verified from**: the upstream repository's `LICENSE` file (GPLv3 full text, archived locally at
+    `public/vendor/live2d/LICENSE`) and the license paragraph of the upstream README
+  - Upstream README, original text: "The code in this repository (**excluding the parts governed by the Live2D Proprietary Software License
+    and the Live2D Open Software License**) is open-sourced under the GNU General Public License v3"
+    — i.e. this is a **mixed-license repository**: the GPL covers its own code, and the Live2D core is separately under a proprietary license
 - **Corresponding source**:
-  1. 上游源码仓库（链接见上）
-  2. 本地随包附带 `waifu-tips.js.map`（49 KB）与 `chunk/index.js.map`（111 KB），
-     即这两个打包产物的原始源码（`chunk/index2.js` 的 map 同理随包）
-  3. `scripts/live2d/retarget-tips.py` —— `waifu-tips.json` 改写的完整、可重复脚本
-  4. **全部 js 层 patch 的源级记录在同仓库 `public/vendor/live2d/AGENTS.md` §8 变更记录**（逐处给出锚点
-     文本与替换内容，起始第五轮），配合各文件 sourcemap 可还原全部修改
-- **Site modifications**（本站对上游 dist 产物的修改，均记录在案）:
-  1. `autoload.js`：`live2d_path` 由 jsdelivr 改为 `/vendor/live2d/`；
-     `tools` 数组移除 `hitokoto` 与 `asteroids` 两个按钮（各自会发外部请求，见 §22.4）；
-     `drag` 由上游默认的 `false` 改为 `true`（站长要求可拖动）
-  2. `waifu-tips.json`：由 `scripts/live2d/retarget-tips.py` 初始化重写（`models`
-     由 4 条 CDN 路径改为本地路径；`mouseover`/`click` 由 Hexo NexT 主题的选择器
-     改为本站真实 DOM；删除 `hitokoto` 项），此后持续维护 —— 现为 **7 条模型条目、
-     每条带 `message` 开场句与 `lines` 专属台词池**（合计 46+ 条，部分取自萌娘
-     百科条目的短句梗，出处逐条记于 public/vendor/live2d/AGENTS.md 第十八、十九轮）、按 `modelId` 混入
-     hover/tap 池的 selector 与文案（含 `.post-row, .post-item` 复合选择器）
-  3. `waifu-tips.js`：`initWidget` 注入段 patch —— **waifu-toggle 永不创建**
-     （quit 按钮改为写 `l2d-enabled=false` 关站级开关；开关组件与桥接见站点自有代码
-     `src/components/Live2D.astro`，属根 LICENSE 覆盖范围，无需许可段）；
-     `live2d:tapbody` / `live2d:hoverbody` 监听 patch —— 池表达式
-     `.concat((t.models[+localStorage.modelId]||{}).lines||[])` 把当前模型的
-     `lines` 混入随机池（第十八轮）
-  4. `chunk/index2.js`（Cubism 3+）：**第五轮交互三层修复**（拖拽坐标按
-     `offsetLeft` 换算、`hitTest` 的 HitArea 命名适配、pointer 监听被子类覆盖
-     导致从未注册）+ **换肤顺序与强制注册补丁** + 第八轮鼠标事件竞态空保护
-     （`hitTest` 处 `!this._modelSetting` 守卫）+ **第二十一轮 `hitTest` 尾部
-     `return"Body"==t` 兜底**（模型普遍缺 HitAreas 导致命中恒 false、说话/悬停
-     全灭；Head 保持精确匹配以免吃掉 TapBody 动作分支）
-  5. `chunk/index.js`（Cubism 2）：第八轮竞态空保护（`!i.model` 守卫两处）+
-     第二十一轮同款 `hitTest` Body 兜底
-  6. `live2d.min.js`（Cubism 2 核心）**未作任何修改**，原样分发
-- **Copyleft boundary**: 与 §19 的 IT-Tools 同理 —— GPLv3 适用于
-  `public/vendor/live2d/` 下的 widget 代码（含本站对它的修改），**不扩散到本站其余
-  部分**：仓库根 [LICENSE](LICENSE)（MIT）覆盖的站点自有代码只是把它聚合在旁边，
-  看板娘**不会**被以本站 MIT 许可再分发
-- **Load timing**: `src/components/Live2D.astro` 在 `load` 事件之后经
-  `requestIdleCallback` 才注入 `autoload.js`，不参与首屏关键路径
+  1. The upstream source repository (link above)
+  2. Bundled locally with the package: `waifu-tips.js.map` (49 KB) and `chunk/index.js.map` (111 KB) —
+     i.e. the original sources of these two bundle artifacts (the map for `chunk/index2.js` is likewise bundled)
+  3. `scripts/live2d/retarget-tips.py` — the complete, reproducible script that rewrites `waifu-tips.json`
+  4. **The source-level record of every js-layer patch is in the same repository's `public/vendor/live2d/PATCHES.md`** (16 numbered entries, each giving the
+     file, the changed text and the reason); together with each file's sourcemap, all modifications can be reconstructed
+- **Site modifications** (this site's modifications to the upstream dist artifacts, all recorded):
+  1. `autoload.js`: `live2d_path` changed from jsdelivr to `/vendor/live2d/`;
+     the `tools` array has the `hitokoto` and `asteroids` buttons removed (each would issue an external request, see §22.4);
+     `drag` changed from the upstream default `false` to `true` (the site owner requires it to be draggable)
+  2. `waifu-tips.json`: initialized and rewritten by `scripts/live2d/retarget-tips.py` (`models`
+     changed from 4 CDN paths to local paths; `mouseover`/`click` changed from Hexo NexT theme selectors
+     to this site's real DOM; the `hitokoto` entry removed), continuously maintained since — now **7 model entries,
+     each with a `message` opening line and a dedicated `lines` dialogue pool** (46+ entries in total, some taken from short-quote gags in 萌娘百科
+     entries), with selectors and copy mixed by `modelId`
+     into the hover/tap pool (including the `.post-row, .post-item` compound selector)
+  3. `waifu-tips.js`: patch to the `initWidget` injection section — **waifu-toggle is never created**
+     (the quit button is changed to write `l2d-enabled=false` to toggle the site-level switch; the switch component and bridge are in the site's own code
+     `src/components/Live2D.astro`, within the scope of the root LICENSE, no license paragraph needed);
+     patch to the `live2d:tapbody` / `live2d:hoverbody` listeners — the pool expression
+     `.concat((t.models[+localStorage.modelId]||{}).lines||[])` mixes the current model's
+     `lines` into the random pool (round 18)
+  4. `chunk/index2.js` (Cubism 3+): **round-5 three-layer interaction fix** (drag coordinates converted via
+     `offsetLeft`, `hitTest` adapted to the HitArea naming, pointer listeners overridden by the subclass
+     and thus never registered) + **texture-variant switching order and forced-registration patch** + round-8 mouse-event race null guard
+     (`!this._modelSetting` guard at `hitTest`) + **round-21 `hitTest` tail
+     `return"Body"==t` fallback** (models generally lack HitAreas, so hits are always false and both speech and hover die;
+     Head keeps exact matching so as not to swallow the TapBody action branch)
+  5. `chunk/index.js` (Cubism 2): round-8 race null guards (two `!i.model` guards) +
+     the same round-21 `hitTest` Body fallback
+  6. `live2d.min.js` (Cubism 2 core) **has not been modified in any way**, distributed as-is
+- **Copyleft boundary**: same reasoning as IT-Tools in §19 — GPLv3 applies to
+  the widget code under `public/vendor/live2d/` (including this site's modifications to it), and **does not spread to the rest of this site**:
+  the site's own code covered by the repository root [LICENSE](LICENSE) (MIT) merely aggregates it alongside;
+  the 看板娘 **will not** be redistributed under this site's MIT license
+- **Load timing**: `src/components/Live2D.astro` injects `autoload.js` via
+  `requestIdleCallback` only after the `load` event; it does not participate in the first-screen critical path
 
-### 22.2 Live2D Cubism Core（渲染核心）— **Live2D 专有软件许可**
+### 22.2 Live2D Cubism Core (the rendering core) — **Live2D proprietary software license**
 
-- **File**: `public/vendor/live2d/live2d.min.js`（129 KB），即 **Cubism SDK 2.1 的
-  Cubism 2 Core**
+- **File**: `public/vendor/live2d/live2d.min.js` (129 KB), i.e. **Cubism 2 Core of the
+  Cubism SDK 2.1**
 - **License**: Live2D SDK License Agreement (Public) —
   <https://docs.google.com/document/d/10tz1WrycskzGGBOhrAfGiTSsgmyFy8D9yHx9r_PsN8I/>
-  （链接取自上游 README 的许可段落与 `live2d.min.js` 文件头注释）
-- **Why it is here**: 该文件是上游 npm 包 `live2d-widgets@1.0.1/dist/` 的组成部分，
-  随上游的分发一并取得；上游 README 声明「本仓库使用的代码满足 Live2D 许可协议中
-  Redistributable Code 相关条款」
-- **现役核心与来源**: 上游默认从 `cubism.live2d.com` 拉取 `live2dcubismcore.min.js`
-  （该地址现已 404），本站不走该地址 —— `cubism5Path` 指向本地
-  `public/vendor/live2d/live2dcubismcore.js`。现役文件为 **222,757 B 版**
-  （`csmGetLatestMocVersion()=5`，取自 `wan-h/awesome-digital-human-live2d`；npm
-  `live2dcubismcore@1.0.2` 为 2019 老版、与 widget 不兼容故弃用），渲染 8 份 moc3
-  模型（v3/v4/v5）；Cubism 2 模型（`.moc`）走 `live2d.min.js`，两条链路互不干扰
-- **Redistributable 清单已核**（启用 moc3 的前置条件，已履行）：许可组
-  `RedistributableFiles.txt` 与 `CUBISM-LICENSE.md` 随核心入
-  `public/vendor/live2d/`。Live2D Proprietary Software License 2.1 §1.15 把
-  「可转发代码」定义为由该清单与协议附录列明（**清单不在协议正文里**），§5 允许按
-  清单分发 —— EULA 原文已核对（英文版与中文译本 v2.1 均已通读，条文一致）；协议条件
-  （按原状转发、要求终端用户同意同等条款、对第三方索赔免责）继续适用。
-  **关于 `gpt-dragon`（moc3 v6）**：所需核心版本超出现役（latestMocVersion=5）
-  能力，升级须官方 Cubism SDK 整套（下载 = 接受协议）；站长评估后**决定不升级
-  核心、该模型文件已移除**（见 §22.3），本站维持 05 核心现状
-- 该许可下的义务履行：核心文件按原状分发，未作修改；不以 Live2D 商标为本站或本
-  组件命名，也不作任何「由 Live2D 制作 / 认可 / 推荐」的暗示（§5.3.1）；协议链接
-  在此留存
+  (the link is taken from the license paragraph of the upstream README and the header comment of `live2d.min.js`)
+- **Why it is here**: this file is part of the upstream npm package `live2d-widgets@1.0.1/dist/`,
+  obtained together with the upstream distribution; the upstream README states that "the code used in this repository satisfies the
+  Redistributable Code provisions of the Live2D license agreement"
+- **Active core and provenance**: upstream fetches `live2dcubismcore.min.js` from `cubism.live2d.com` by default
+  (that address now 404s); this site does not use that address — `cubism5Path` points to the local
+  `public/vendor/live2d/live2dcubismcore.js`. The active file is the **222,757 B version**
+  (`csmGetLatestMocVersion()=5`, taken from `wan-h/awesome-digital-human-live2d`; npm
+  `live2dcubismcore@1.0.2` is a 2019 old version, incompatible with the widget, hence abandoned), rendering 8 moc3
+  models (v3/v4/v5); Cubism 2 models (`.moc`) go through `live2d.min.js` — the two paths do not interfere with each other
+- **Redistributable list verified** (prerequisite for enabling moc3, fulfilled): the license group's
+  `RedistributableFiles.txt` and `CUBISM-LICENSE.md` ship with the core into
+  `public/vendor/live2d/`. Live2D Proprietary Software License 2.1 §1.15 defines
+  "Redistributable Code" as that which is listed by this list and the agreement's appendix (**the list is not in the agreement body**); §5 permits distribution per
+  the list — the EULA original text has been checked (both the English version and the Chinese translation v2.1 read through, clauses identical); the agreement's conditions
+  (redistribute unmodified, require end users to accept equivalent terms, hold harmless against third-party claims) continue to apply.
+  **About `gpt-dragon` (moc3 v6)**: the required core version exceeds the active (latestMocVersion=5)
+  capability; upgrading requires the full official Cubism SDK (download = accepting the agreement); after evaluation the site owner **decided not to upgrade the
+  core, and the model file has been removed** (see §22.3); this site keeps the 05 core as-is
+- Fulfillment of obligations under this license: the core file is distributed unmodified, without alteration; the Live2D trademark is not used to name this site or this
+  component, and no implication of "made / endorsed / recommended by Live2D" is made (§5.3.1); the agreement link
+  is kept here
 
-### 22.3 模型 — ⚠️ **多数再分发权无法确认**
+### 22.3 Models — ⚠️ **most redistribution rights cannot be confirmed**
 
-模型全部自托管于 `public/vendor/live2d/model/`，格式横跨 Cubism 2（`.moc`）与
-Cubism 3+（`.moc3`，本站现有最高 v5）。模型列表共 **7 条条目、11 份模型文件**。
-**共同事实**：这些模型素材的著作权**不属于**各转载仓库作者或本站，各上游的
-仓库级许可（MIT / GPL-3.0 等）**只覆盖其代码与仓库本身，不覆盖角色模型素材**，
-除非另有明示。
+All models are self-hosted under `public/vendor/live2d/model/`, in formats spanning Cubism 2 (`.moc`) and
+Cubism 3+ (`.moc3`, this site's current highest is v5). The model list totals **7 entries, 11 model files**.
+**Shared fact**: the copyright of these model assets **does not belong** to the authors of the reproducing repositories or to this site; each upstream's
+repository-level license (MIT / GPL-3.0 etc.) **covers only its code and the repository itself, not the character-model assets**,
+unless explicitly stated otherwise.
 
-| 模型 | 来源 | 体积 | 上游许可声明 | 本站结论 |
+| Model | Source | Size | Upstream license statement | This site's conclusion |
 | --- | --- | --- | --- | --- |
-| `bilibili-live/22` | <https://github.com/fghrsh/live2d_api> | 2.61 MB | 仓库 `LICENSE` 为 **MIT**，但仅写「the Software」，未涉模型素材；README「版权声明」节明写『API 内所有模型 版权均属于原作者，仅供研究学习，不得用于商业用途』（MIT © FGHRSH，`ref=61d02c0` 2019-02-09 起） | Bilibili 22（哔哩哔哩看板娘）为商业 IP，**再分发权无法确认** |
-| `bilibili-live/33` | 同上 | 2.05 MB | 同上 | 同上，**无法确认** |
-| `miku` | npm `live2d-widget-model-miku@1.0.5`（作者 xiazeyu，仓库 <https://github.com/xiazeyu/live2d-widget-models>） | 0.95 MB | npm `license` 字段为 **GPL-2.0**（针对包内代码），模型本体为初音未来，权利归 Crypton Future Media | 再分发权**无法确认**；与 §6 同类，**如实标注而非默认可用** |
-| `miku-xuanbao`（初音·玄宝酱版） | `GardenHamster/live2d-web` 转载；**原作者 = B 站画师玄宝酱**（`miku.model3.json` 的 `born` 组内嵌署名「BY-B站画师-玄宝酱」与链接 `BV1cAtN69ET2`） | 33 MB（moc3 v5、6×4096 纹理） | 仓库 `LICENSE` 为 **MIT**，但仅覆盖代码；**原作者玄宝酱在首发视频 BV1B1Mo67E3g 明写『不可二传二改』『严禁将该模型用于任何商业途径』，未授予第三方再分发权**（`BV1cAtN69ET2` 另注『非商用，禁止二次售卖/二改倒卖』）；初音形象权归 Crypton Future Media（官方政策名 **PCL**，非 PiAP） | 建模再分发权**无法确认**；非商用展示风险相对低但非零，**权利人主张即删** |
-| `luotianyi`（洛天依 ×3 皮肤：`luotianyi-xiaoluo` / `lty-doudou` / `lty-xiaolaohu`） | `HuxiaoRoar/NewLuotianyi-Live2D` | 11.6 MB（moc3 ×3） | README 原句「开源内容**不包含模型文件**……洛天依版权归属上海禾念，模型版权归属原作者」 | **无法确认**：形象权（上海禾念）与建模权（原作者）两层均无授权证明，**权利人主张即删** |
-| `claude-chan` | `claude-pordlm` ← `pordlm/dsh-simroundtable` | 5.3 MB（moc3） | **NOTICE §2.2 明示** `assets/build/**` 全部角色 rig 为 **CC BY-NC-SA 4.0**（GPL-3.0 仅覆盖代码），角色形象/名称/商标仍归对应平台权利人 | **明示可再分发**，本站按 NC+SA 履行（署名、非商用、相同方式共享）；**权利人主张即删** |
-| `pordlm-grok`（pordlm AI 圆桌席位） | `pordlm/dsh-simroundtable`（与 claude-pordlm 同仓） | 6.6 MB（moc3） | 同上：**NOTICE §2.2 明示 CC BY-NC-SA 4.0**；README 载明圆桌 10 席公开角色 | **明示可再分发**，本站按 NC+SA 履行；**权利人主张即删**（gemini/豆奶/glm/qwen/kimi 五席试装后按站长验收摘除，仅 grok 留存） |
-| `deepseek`（×2 版） | `dsh-alps` ← `Alps-Link/deepseek-whale-Desktop-pet`；`dsh-nope-gao` ← `nope-gao/Deepseek-Whale-Girl` | 4.0 + 109 MB（moc3） | Alps-Link：`使用须知.txt` 原句「商用直播√ 自印物料√ 禁止盗用出售」，再分发以 **CC BY-NC-SA 4.0** 明示；nope-gao：NOTICE **自曝部分组件权属待核** ⚠️ | **Alps-Link 明文允许再分发**（本站按 NC+SA 履行：署名、非商用、相同方式共享）；nope-gao 侧**权属待核**，**权利人主张即删** |
+| `bilibili-live/22` | <https://github.com/fghrsh/live2d_api> | 2.61 MB | the repository `LICENSE` is **MIT**, but it only says "the Software" and does not touch model assets; the README's "Copyright notice" section explicitly states "All models in the API — copyright belongs to the original authors, for research and study only, may not be used for commercial purposes" (MIT © FGHRSH, from `ref=61d02c0` 2019-02-09) | Bilibili 22 (the 哔哩哔哩 看板娘) is a commercial IP, **redistribution rights cannot be confirmed** |
+| `bilibili-live/33` | Same as above | 2.05 MB | Same as above | Same as above, **cannot be confirmed** |
+| `miku` | npm `live2d-widget-model-miku@1.0.5` (author xiazeyu, repository <https://github.com/xiazeyu/live2d-widget-models>) | 0.95 MB | the npm `license` field is **GPL-2.0** (for the code in the package); the model itself is 初音未来, rights belong to Crypton Future Media | redistribution rights **cannot be confirmed**; same class as §6, **marked truthfully rather than assumed usable** |
+| `miku-xuanbao` (初音 · 玄宝酱 version) | reproduced from `GardenHamster/live2d-web`; **original author = B站 画师 玄宝酱** (the `born` group in `miku.model3.json` embeds the attribution "BY-B站画师-玄宝酱" and the link `BV1cAtN69ET2`) | 33 MB (moc3 v5, 6×4096 textures) | the repository `LICENSE` is **MIT**, but covers only code; **the original author 玄宝酱 explicitly wrote in the debut video BV1B1Mo67E3g "no re-uploads or modifications" and "commercial use of this model in any form strictly prohibited", granting no third-party redistribution rights** (`BV1cAtN69ET2` additionally notes "non-commercial, resale and modified-resale prohibited"); the 初音 character-design rights belong to Crypton Future Media (official policy name **PCL**, not PiAP) | modelling redistribution rights **cannot be confirmed**; non-commercial display risk is relatively low but not zero, **removed immediately upon a claim by the rights holder** |
+| `luotianyi` (洛天依 ×3 texture variants: `luotianyi-xiaoluo` / `lty-doudou` / `lty-xiaolaohu`) | `HuxiaoRoar/NewLuotianyi-Live2D` | 11.6 MB (moc3 ×3) | README original text: "the open-source content **does not include the model files** … the copyright of 洛天依 belongs to 上海禾念, and the copyright of the model belongs to the original author" | **cannot be confirmed**: neither the character-design rights (上海禾念) nor the modelling rights (original author) layer has any proof of authorization, **removed immediately upon a claim by the rights holder** |
+| `claude-chan` | `claude-pordlm` ← `pordlm/dsh-simroundtable` | 5.3 MB (moc3) | **NOTICE §2.2 explicitly states** that all character rigs under `assets/build/**` are **CC BY-NC-SA 4.0** (GPL-3.0 covers only code); the character's design/name/trademarks still belong to the respective platform rights holders | **explicitly permits redistribution**; this site fulfills it under NC+SA (attribution, non-commercial, ShareAlike); **removed immediately upon a claim by the rights holder** |
+| `pordlm-grok` (pordlm AI round-table seat) | `pordlm/dsh-simroundtable` (same repository as claude-pordlm) | 6.6 MB (moc3) | Same as above: **NOTICE §2.2 explicitly states CC BY-NC-SA 4.0**; the README records the round table's 10 public seats | **explicitly permits redistribution**; this site fulfills it under NC+SA; **removed immediately upon a claim by the rights holder** (the gemini/豆奶/glm/qwen/kimi five seats were trial-installed then removed per the site owner's acceptance; only grok is kept) |
+| `deepseek` (×2 versions) | `dsh-alps` ← `Alps-Link/deepseek-whale-Desktop-pet`; `dsh-nope-gao` ← `nope-gao/Deepseek-Whale-Girl` | 4.0 + 109 MB (moc3) | Alps-Link: `使用须知.txt` original text "commercial livestreaming √ self-printed merchandise √ theft and resale prohibited", redistribution explicitly under **CC BY-NC-SA 4.0**; nope-gao: NOTICE **states in its own NOTICE that some components' ownership is unverified** ⚠️ | **Alps-Link explicitly permits redistribution** (this site fulfills under NC+SA: attribution, non-commercial, ShareAlike); the nope-gao side is **ownership unverified**, **removed immediately upon a claim by the rights holder** |
 
-**已移除 / 未挂载的目录**：
-`gpt-dragon/` 曾随仓部署（moc3 v6，`ycwycw2020/GPT_Dragon_girl_transformation`），
-因现役 05 核心不识别、站长决定不升级核心并指令回滚，**文件已删除**（上游仓库可随时
-重取，评估过程记于 public/vendor/live2d/AGENTS.md 第九、十轮）；`tianyi/` — Cubism 2 模型，始终未挂载，
-2026-12-08 按站长「只保留挂载」的清理指令一并删除。
+**Removed / not mounted directories**:
+`gpt-dragon/` was once deployed with the repository (moc3 v6, `ycwycw2020/GPT_Dragon_girl_transformation`);
+because the active 05 core does not recognize it and the site owner decided not to upgrade the core and ordered a rollback, **the files have been deleted** (the upstream repository can be
+re-fetched at any time); `tianyi/` — a Cubism 2 model, never mounted,
+deleted on 2026-12-08 together with the site owner's "keep only mounted" cleanup order.
 
-- **Provenance trail**: `22` / `33` 的 96 个文件逐个按 GitHub tree API 的 `size`
-  校验通过；`miku` 的 4 个原始文件按 npm `dist.unpackedSize` 校验通过
-  （`miku.moc` 192026 B、`texture_00.png` 776587 B、`miku.physics.json` 1206 B，
-  与 tarball 内字节一致）；**其余 6 个上游仓库共 1007 个站内文件逐一按 GitHub
-  tree API `size` 比对，0 处不符**（131+454+224+145+32+21，`LOCAL-ONLY` 均为
-  `.git/` 内部文件、未入站）；**pordlm 新增 6 目录（claude-v3 +
-  圆桌 5 席）244 个文件逐一按 tree API `size` 比对，0 处不符**（`.cmo3` 工程与预览 gif
-  未下载，运行不依赖；gemini/豆奶/glm/qwen/kimi 五目录试装后按验收摘除，留存三目录 `claude-pordlm` /
-  `claude-pordlm-v3` / `pordlm-grok` 亦全数匹配；`claude-pordlm-v3` 后于第十一轮按站长
-  验收（两版视觉无差异）删除，留存 `claude-pordlm` / `pordlm-grok`）
-- **`miku/index.json` 为本站新建**（上游包只有旧版 live2d-widget 用的
-  `miku.model.json`）：`model` / `textures` / `physics` 字段照搬原文件，动作分组
-  由旧版的 `null` 改名为 `tap_body`，并把其中一条挂到 `flick_head`，
-  使点击与抚摸头部有反应
-- **`miku-xuanbao/miku.model3.json` 为本站修改**：删除上游 `Motions.tap_head` 组
-  （6 项只有 `Expression` 没有 `File`，系上游自家框架语义；widget 按标准 motion
-  组遍历会发出 6 个 `NullValue` 404）。删组后加载期控制台干净，代价是点头不切表情
-- **模型许可的自我约束**：若任一权利人主张权利，本站会立即移除对应模型
-- **模型专属台词的引用**：`message` / `lines` 合计 46+ 条，多数为本站改写或自创，
-  少量为对**萌娘百科**条目所载短句梗的引用（如 22「要帮忙吗？」、Claude 二创
-  「你刚刚……说了中文对吧？」，均在 `public/vendor/live2d/AGENTS.md` 第十八、十九轮逐条标注出处）——
-  引用量级为一句以内；萌娘百科内容按其站内声明采用 CC BY-NC-SA 许可，
-  此处构成评论性引用而非复制，权利人主张即删（同上一行的自我约束）
-- 挂载模型体积合计约 **134 MiB（≈141 MB，实测 `du`，不含 widget 的 192.6 KB）**。
-  **不在 SW 预缓存清单内**
-  （`PRECACHE_DIRS` 不含 `vendor/live2d`），仅在访客真正打开对应页面、idle 之后
-  才按需加载，随后由 `/vendor/**` 的缓存优先策略留住；`scripts/build-sw.mjs` 把
-  `dist/vendor/live2d` 的内容摘要编入 SW 版本号，模型文件一变即换缓存容器，
-  不会滞留旧模型
+- **Provenance trail**: the 96 files of `22` / `33` were each verified against the GitHub tree API's `size`
+  and passed; `miku`'s 4 original files were verified against npm `dist.unpackedSize` and passed
+  (`miku.moc` 192026 B, `texture_00.png` 776587 B, `miku.physics.json` 1206 B,
+  byte-identical to those inside the tarball); **the remaining 6 upstream repositories, 1007 in-site files in total, were each compared against the GitHub
+  tree API `size`, with 0 mismatches** (131+454+224+145+32+21; `LOCAL-ONLY` are all
+  `.git/` internal files, not entered into the site); **pordlm's 6 new directories (claude-v3 +
+  the round table's 5 seats), 244 files, were each compared against the tree API `size`, with 0 mismatches** (the `.cmo3` projects and preview gifs
+  were not downloaded, and runtime does not depend on them; the gemini/豆奶/glm/qwen/kimi five directories were trial-installed then removed per acceptance, and the three retained directories `claude-pordlm` /
+  `claude-pordlm-v3` / `pordlm-grok` also all matched; `claude-pordlm-v3` was later deleted in round 11 per the site owner's
+  acceptance (no visual difference between the two versions), retaining `claude-pordlm` / `pordlm-grok`)
+- **`miku/index.json` is newly created by this site** (the upstream package only has the
+  `miku.model.json` used by the old-version live2d-widget): the `model` / `textures` / `physics` fields are copied verbatim from the original file; the motion groups
+  were renamed from the old version's `null` to `tap_body`, and one of them was hooked to `flick_head`,
+  so that clicking and head-petting produce a reaction
+- **`miku-xuanbao/miku.model3.json` modified by this site**: removed the upstream `Motions.tap_head` group
+  (its 6 entries have only `Expression` and no `File` — the semantics of the upstream's own framework; the widget traversing by standard motion
+  groups would emit 6 `NullValue` 404s). After removing the group the load-time console is clean; the cost is that the head-nod no longer switches expressions
+- **Self-imposed constraint on model licensing**: if any rights holder asserts a claim, this site will immediately remove the corresponding model
+- **Quotation of model-specific lines**: `message` / `lines` total 46+ entries, most rewritten or self-created by this site;
+  a few are quotations of short-line gags carried in **萌娘百科** entries (e.g. 22's "Want a hand?", the Claude derivative work's
+  "You just … spoke Chinese, didn't you?") —
+  the quotation magnitude is within one sentence; 萌娘百科 content is under a CC BY-NC-SA license per its in-site statement;
+  here it constitutes commentative quotation rather than reproduction, removed immediately upon a claim by the rights holder (the same self-imposed constraint as the line above)
+- The mounted models total about **134 MiB (≈141 MB, measured with `du`, excluding the widget's 192.6 KB)**.
+  **Not in the SW precache list**
+  (`PRECACHE_DIRS` does not include `vendor/live2d`); they are loaded on demand only after the visitor actually opens the corresponding page and goes idle,
+  then retained by the `/vendor/**` cache-first policy; `scripts/build-sw.mjs` weaves
+  the content digest of `dist/vendor/live2d` into the SW version number, so when the model files change the cache container changes as well,
+  and stale models do not linger
 
-### 22.4 运行时网络请求 — **零**
+### 22.4 Runtime network requests — **zero**
 
-看板娘链路**不向任何第三方主机发起请求**。核实方式与三处需要说明的字符串：
+The 看板娘 path **makes no requests to any third-party host**. Verification method and the three strings that need explaining:
 
-1. `autoload.js` 的 `live2d_path` 指向本站 `/vendor/live2d/`；`models` 是 7 条条目
-   （11 份本地模型路径，含多皮肤数组）；`cubism2Path` / `cubism5Path` 分别指向本站
-   本地的 `live2d.min.js` 与 `live2dcubismcore.js` —— 无 CDN、无模型 API、无
+1. `live2d_path` in `autoload.js` points to this site's `/vendor/live2d/`; `models` is 7 entries
+   (11 local model paths, including the multi-texture-variant array); `cubism2Path` / `cubism5Path` point to this site's
+   local `live2d.min.js` and `live2dcubismcore.js` respectively — no CDN, no model API, no
    `cubism.live2d.com`
-2. `waifu-tips.js` 中仍**存在** `v1.hitokoto.cn`（一言）与
-   `fastly.jsdelivr.net/gh/stevenjoezhang/asteroids` 两个字符串：它们在
-   `hitokoto` / `asteroids` 两个工具的 `callback` 里，而这两个工具已从 `tools`
-   数组移除，`registerTools()` 因此**不会**为它们注册按钮与回调 —— 字符串在，
-   代码路径不执行。删除它们需要改动上游打包产物，代价高于收益，故以配置关闭
-3. `info` 按钮会打开上游 GitHub 仓库，属**用户点击后**的主动跳转，与站内其他
-   外部链接同性质；`autoload.js` 与 `waifu-tips.js` 中的 GitHub / GNU /
-   fontawesome / `w3.org` 字符串分别是文件头注释、sourcemap 注释、SVG 的
-   `viewBox` 归属说明与 XML 命名空间，均非请求目标
+2. Two strings still **exist** in `waifu-tips.js`: `v1.hitokoto.cn` (Hitokoto) and
+   `fastly.jsdelivr.net/gh/stevenjoezhang/asteroids`: they sit inside the `callback` of the two tools
+   `hitokoto` / `asteroids`, and these two tools have been removed from the `tools`
+   array, so `registerTools()` **will not** register buttons and callbacks for them — the strings are there,
+   but the code path does not execute. Removing them would require modifying the upstream bundle artifacts, whose cost exceeds the benefit, so they are disabled via configuration
+3. The `info` button opens the upstream GitHub repository — an active navigation **after the user clicks**, of the same nature as the site's other
+   external links; the GitHub / GNU / fontawesome / `w3.org` strings in `autoload.js` and `waifu-tips.js` are respectively the file-header comment, the sourcemap comment, the SVG's
+   `viewBox` attribution note and the XML namespace — none of them is a request target
 
 > **Licensing boundary**: the [LICENSE](LICENSE) at the repository root covers this
 > site's own code only. It does **not** relicense the EiBi schedules (the author's own

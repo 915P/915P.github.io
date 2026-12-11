@@ -31,6 +31,27 @@
 
 ---
 
+## 许可证披露义务（各许可证强制要求公开什么、本站给了什么）
+
+本节是**唯一的集中披露处**：逐条列出各许可证对**再分发者**的强制披露义务，
+以及本站在哪履行。具体来源与版本信息见下文编号章节，本表只回答
+**「谁要求什么、在哪兑现」**。路径均相对仓库根目录，且随站一起分发。
+
+| 许可证（用在哪） | 对再分发者的强制义务 | 本站的履行 |
+| --- | --- | --- |
+| **SIL OFL 1.1**<br/>Questrial §9b · XITS §9a · NotoSansSC §15 | ① 版权声明必须**随字体文件一同**分发。<br/>② **修改版不得使用保留字体名（RFN）**。 | ① 三份 OFL 全文均随字体分发：`public/fonts/Questrial-LICENSE.txt`（4,390 B）、`public/fonts/math/XITS-OFL.txt`（4,998 B）、`public/fonts/pdf/NotoSansSC-OFL.txt`（4,388 B）。<br/>② Questrial **未声明 RFN** → 子集沿用原名（§9b）；`Source` **声明了 RFN** → 该子集已改名 `Noto Sans SC Subset`（§15）。**两者均声明为修改版**。 |
+| **BSD-3-Clause**<br/>CeJS §1 | ① 保留版权、许可条件与免责声明。<br/>② 不得用作者名义为衍生品背书。 | ① `public/apps/cejs-original/CeJS/LICENSE`（1,679 B）随运行时分发。<br/>② 本站未以 CeJS 名义作任何背书或推广。 |
+| **Apache-2.0**<br/>OpenCC §20.3 · `@cantoo/fontkit` §14 · pdf.js §12 · OpenCV §20.4 · chinese-calligraphy-dataset §20 | ① 保留版权与许可文本。<br/>② 上游若有 `NOTICE` 文件须一并分发。<br/>③ 须声明是否修改。 | ① 上游许可文本按各编号章节所列路径保留。<br/>② 本站在用的这几处上游**均未发布 `NOTICE` 文件**，故无须携带。<br/>③ §15 明确声明为修改版；OpenCC 单字表**未作修改**、仅作查询数据使用（§20.3）。 |
+| **MIT**<br/>mdui §0 · `@mdui/icons` §0.1 · pell §3.1 · fghrsh §22 等 | 保留版权声明与许可文本。 | 版权与许可保留在 vendored 文件头部，或记于各编号章节所列路径；对无 header 的文件（pell）由 §3.1 明确援引上游 MIT 授权。 |
+| **GPL-2.0-or-later**<br/>`@ffmpeg/core` §16 | 分发二进制须提供**对应源**与许可声明。 | **本站不分发任何二进制**：core 运行时从 CDN 加载，`package.json`、`public/vendor/`、`dist/` 均不含 `@ffmpeg/*`。推理见 §16.3。 |
+| **GPL-3.0**<br/>Live2D widget §22 | ① 随附许可与权利声明。<br/>② **提供对应源**。 | ① `public/vendor/live2d/` 随站分发 widget 源码与 `LICENSE`。<br/>② 对应源 = 上游 commit + 本地 sourcemap + §22 第 4 条所列的 js patch 源级记录。 |
+| **CC BY-NC-SA 4.0**<br/>§20 数据 · §22 部分模型（claude-chan、pordlm-grok、Alps-Link deepseek） | ① 署名 ② 链接许可 ③ 声明是否修改 ④ 相同方式共享 ⑤ 非商用 | 各编号章节逐项署名、链接许可、声明修改；本站**仅非商用**，不作商业用途、不另行授权。 |
+| **CC BY-NC 4.0**<br/>HCSU §20 | 署名、链接许可、声明变更、不得暗示背书。 | §20 逐项署名、链接许可、标注变更，并声明与原作者无背书关系。 |
+| **EUPL-1.2**<br/>GeoGebra §17 | 保留声明、声明修改。 | `public/apps/geogebra/LICENSE-EUPL-1.2.txt`（13,792 B）随应用分发；改动说明见 §17。 |
+| **Live2D 专有软件许可 2.1**<br/>§22 | 保留权利声明、原样分发 Redistributable Code、要求最终用户接受同等条款。 | `RedistributableFiles.txt` 与 `CUBISM-LICENSE.md` 随站分发于 `public/vendor/live2d/`；Redistributable Code 本身未作修改。 |
+
+---
+
 ## 0. mdui 2（本站界面库）
 
 - **位置**：`public/vendor/mdui/`（`mdui.css` + `mdui.global.js`）
@@ -433,8 +454,8 @@ translatewiki，采用 **CC BY 3.0**，不在 BSD-3-Clause 覆盖范围内。
   `Noto Sans SC Subset`，以免衍生作品使用 OFL 第 3 条禁止使用的保留字体名
   `Source`。未改动任何字形轮廓。由于是子集，覆盖范围之外的字符（生僻字、
   仅繁体字形、日文与韩文假名）不会显示。
-- **说明**：子集制作过程可复现但未写成脚本，构建步骤记录在 `AGENTS.md` 而非
-  `package.json` 里。
+- **说明**：子集制作过程可复现，但**尚未脚本化** —— 本仓库不含该构建脚本，
+  需按上文「本站改动」的描述手工重做。
 
 ---
 
@@ -969,8 +990,8 @@ DeepSeek 与 pordlm 系列（claude、grok）附明文 CC BY-NC-SA 4.0 再分发
   2. 本地随包附带 `waifu-tips.js.map`（49 KB）与 `chunk/index.js.map`（111 KB），
      即这两个打包产物的原始源码（`chunk/index2.js` 的 map 同理随包）
   3. `scripts/live2d/retarget-tips.py` —— `waifu-tips.json` 改写的完整、可重复脚本
-  4. **全部 js 层 patch 的源级记录在同仓库 `public/vendor/live2d/AGENTS.md` §8 变更记录**（逐处给出锚点
-     文本与替换内容，起始第五轮），配合各文件 sourcemap 可还原全部修改
+  4. **全部 js 层 patch 的源级记录在同仓库 `public/vendor/live2d/PATCHES.md`**（16 条编号条目，逐条给出
+     文件、改动文本与原因），配合各文件 sourcemap 可还原全部修改
 - **站点修改**（本站对上游 dist 产物的修改，均记录在案）：
   1. `autoload.js`：`live2d_path` 由 jsdelivr 改为 `/vendor/live2d/`；
      `tools` 数组移除 `hitokoto` 与 `asteroids` 两个按钮（各自会发外部请求，见 §22.4）；
@@ -979,7 +1000,7 @@ DeepSeek 与 pordlm 系列（claude、grok）附明文 CC BY-NC-SA 4.0 再分发
      由 4 条 CDN 路径改为本地路径；`mouseover`/`click` 由 Hexo NexT 主题的选择器
      改为本站真实 DOM；删除 `hitokoto` 项），此后持续维护 —— 现为 **7 条模型条目、
      每条带 `message` 开场句与 `lines` 专属台词池**（合计 46+ 条，部分取自萌娘
-     百科条目的短句梗，出处逐条记于 public/vendor/live2d/AGENTS.md 第十八、十九轮）、按 `modelId` 混入
+     百科条目的短句梗）、按 `modelId` 混入
      hover/tap 池的 selector 与文案（含 `.post-row, .post-item` 复合选择器）
   3. `waifu-tips.js`：`initWidget` 注入段 patch —— **waifu-toggle 永不创建**
      （quit 按钮改为写 `l2d-enabled=false` 关站级开关；开关组件与桥接见站点自有代码
@@ -1054,7 +1075,7 @@ Cubism 3+（`.moc3`，本站现有最高 v5）。模型列表共 **7 条条目�
 **已移除 / 未挂载的目录**：
 `gpt-dragon/` 曾随仓部署（moc3 v6，`ycwycw2020/GPT_Dragon_girl_transformation`），
 因现役 05 核心不识别、站长决定不升级核心并指令回滚，**文件已删除**（上游仓库可随时
-重取，评估过程记于 public/vendor/live2d/AGENTS.md 第九、十轮）；`tianyi/` — Cubism 2 模型，始终未挂载，
+重取）；`tianyi/` — Cubism 2 模型，始终未挂载，
 2026-12-08 按站长「只保留挂载」的清理指令一并删除。
 
 - **溯源核验**：`22` / `33` 的 96 个文件逐个按 GitHub tree API 的 `size` 校验通过；
@@ -1072,7 +1093,7 @@ Cubism 3+（`.moc3`，本站现有最高 v5）。模型列表共 **7 条条目�
 - **模型许可的自我约束**：若任一权利人主张权利，本站会立即移除对应模型
 - **模型专属台词的引用**：`message` / `lines` 合计 46+ 条，多数为本站改写或自创，
   少量为对**萌娘百科**条目所载短句梗的引用（如 22「要帮忙吗？」、Claude 二创
-  「你刚刚……说了中文对吧？」，均在 `public/vendor/live2d/AGENTS.md` 第十八、十九轮逐条标注出处）——
+  「你刚刚……说了中文对吧？」）——
   引用量级为一句以内；萌娘百科内容按其站内声明采用 CC BY-NC-SA 许可，
   此处构成评论性引用而非复制，权利人主张即删（同上一行的自我约束）
 - 挂载模型体积合计约 **134 MiB（≈141 MB，实测 `du`，不含 widget 的 192.6 KB）**。
