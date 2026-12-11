@@ -587,6 +587,19 @@ const MANUAL_DIR = join(OUT_DIR, 'manual');
 const SHARED_MANUAL = new Map([
 	['tj-lib', 'logo.png'],
 	/*
+	 * 站长口径（2026-12 修订）：**只换新抓的那批** —— 磁贴里显示发糊的
+	 * 128×128 归一版换高清校徽；**原有各站真 logo 的保留不动**（tj-mail 的
+	 * 邮箱图标、tj-canvas、tj-yunpan 云盘、tj-v、tj-rank、tj-car、tj-agi），
+	 * 换掉就认不出是哪个站了。
+	 * 这 5 个是本轮 guide 更新新抓的：tj-opac 抓失败退了徽标，其余是
+	 * 各自站点 favicon 的低清归一版 —— 而它们本来也基本就是同一个校徽。
+	 */
+	['tj-cloud', 'logo.png'],
+	['tj-hall', 'logo.png'],
+	['tj-opac', 'logo.png'],
+	['tj-seat', 'logo.png'],
+	['tj-yikatong', 'logo.png'],
+	/*
 	 * 校内系统一律用校徽，不要首字徽标。
 	 *
 	 * 这批站点的 /favicon.ico 在校外根本抓不到（DNS 或直接拒连），

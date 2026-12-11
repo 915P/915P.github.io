@@ -294,6 +294,41 @@ export const navLinks: NavLink[] = [
 		icon: '🖥️',
 		group: 'official',
 	},
+	{
+		id: 'tj-hall',
+		title: '办事大厅',
+		desc: '一网通办：证明打印、场地与各类事项申请',
+		url: 'https://all.tongji.edu.cn/new/index.html#/',
+		icon: '🏛️',
+		group: 'official',
+		auth: true,
+	},
+	{
+		id: 'tj-yikatong',
+		title: '一卡通',
+		desc: '余额与消费流水、挂失与圈存',
+		url: 'https://yikatong.tongji.edu.cn/ppage/service',
+		icon: '💳',
+		group: 'official',
+		auth: true,
+	},
+	{
+		id: 'tj-seat',
+		title: '座位预约',
+		desc: '图书馆座位与研习室预约',
+		url: 'https://space.tongji.edu.cn/h5/#/home',
+		icon: '💺',
+		group: 'official',
+		auth: true,
+	},
+	{
+		id: 'tj-opac',
+		title: '图书馆检索',
+		desc: '馆藏统一检索：书目、单册与借阅状态',
+		url: 'https://webpac.tongji.edu.cn/s12/',
+		icon: '🔍',
+		group: 'official',
+	},
 
 	// ───────────────────────────────────────────── 课程常用
 	{
@@ -349,6 +384,16 @@ export const navLinks: NavLink[] = [
 	 * 需要的人把配置导出成 JSON，自己发给需要的人，全程不经过服务器，
 	 * 仓库里也就只剩公开可达的那部分。
 	 */
+
+	{
+		id: 'tj-cloud',
+		title: '云课堂',
+		desc: '学校云课堂：课程录播与资源回放',
+		url: 'https://courses.tongji.edu.cn',
+		icon: '☁️',
+		group: 'course',
+		auth: true,
+	},
 
 	// ───────────────────────────────────────────── 学术资源
 	{
@@ -484,6 +529,14 @@ export const navLinks: NavLink[] = [
 		icon: '📄',
 		group: 'academic',
 	},
+	{
+		id: 'cernet-scholar',
+		title: '学术资源服务',
+		desc: '学术浏览器与文献工具的官方下载',
+		url: 'https://scholar.edu.cn/',
+		icon: '🎓',
+		group: 'academic',
+	},
 
 	{
 		id: 'course-filter',
@@ -575,6 +628,15 @@ export const navLinks: NavLink[] = [
 		icon: '🛰️',
 		intl: true,
 		group: 'ai',
+	},
+	{
+		id: 'tj-agi',
+		title: 'AGI 平台',
+		desc: '学校人工智能服务平台：多模型对话与 API',
+		url: 'https://agi.tongji.edu.cn/',
+		icon: '🤖',
+		group: 'ai',
+		auth: true,
 	},
 
 	// ───────────────────────────────────────────── 实用工具
@@ -778,6 +840,42 @@ export const navLinks: NavLink[] = [
 		url: '/apps/mindmap/index.html',
 		icon: '🔧',
 		materialIcon: 'account-tree',
+		group: 'toolbox',
+	},
+	{
+		id: 'tool-bmi',
+		title: 'BMI 计算器',
+		desc: '身高体重指数计算与体型判断',
+		url: '/tools/bmi/',
+		icon: '🔧',
+		materialIcon: 'monitor-weight',
+		group: 'toolbox',
+	},
+	{
+		id: 'tool-radio',
+		title: '广播频率表',
+		desc: '短波·调频·中波·地面数字电视的频率与时刻查询',
+		url: '/apps/radio/index.html',
+		icon: '🔧',
+		materialIcon: 'podcasts',
+		group: 'toolbox',
+	},
+	{
+		id: 'tool-3dweb',
+		title: '3D 流体模拟',
+		desc: '实时三维流体粒子演示',
+		url: '/apps/3dweb/index.html',
+		icon: '🔧',
+		materialIcon: 'water-drop',
+		group: 'toolbox',
+	},
+	{
+		id: 'tool-moping',
+		title: '墨评 · 书法临写',
+		desc: '碑帖临写与逐字点评',
+		url: '/apps/moping/index.html',
+		icon: '🔧',
+		materialIcon: 'brush',
 		group: 'toolbox',
 	},
 ];
