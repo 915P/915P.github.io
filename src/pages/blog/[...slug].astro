@@ -67,6 +67,45 @@ const toc = headings.filter((h) => h.depth === 2);
 	</article>
 </Page>
 
+<script>
+	/* 代码块复制按钮：Markdown 渲染出的每个 .prose pre 外包一层 .pre-wrap
+	   （按钮要挂在 wrap 上 —— pre 自己 overflow-x:auto，挂在里面会跟着横向滚动）。
+	   图标 content-copy 已在 icons.ts 登记、check 是 mdui 内置；
+	   clipboard 失败（非安全上下文）沿用 pinyin 页口径：提示手动复制。 */
+	function initCopyButtons(): void {
+		document.querySelectorAll('.prose pre').forEach((pre) => {
+			if (pre.parentElement?.classList.contains('pre-wrap')) return;
+			const wrap = document.createElement('div');
+			wrap.className = 'pre-wrap';
+			pre.replaceWith(wrap);
+			wrap.appendChild(pre);
+
+			const btn = document.createElement('mdui-button-icon');
+			btn.setAttribute('variant', 'standard');
+			btn.setAttribute('aria-label', '复制代码');
+			btn.title = '复制代码';
+			const icon = document.createElement('mdui-icon-content-copy');
+			btn.appendChild(icon);
+			btn.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(pre.textContent?.replace(/\n$/, '') ?? '');
+					btn.replaceChildren(document.createElement('mdui-icon-check'));
+					btn.title = '已复制';
+					setTimeout(() => {
+						btn.replaceChildren(icon);
+						btn.title = '复制代码';
+					}, 1500);
+				} catch {
+					btn.title = '请手动复制';
+					setTimeout(() => (btn.title = '复制代码'), 1500);
+				}
+			});
+			wrap.appendChild(btn);
+		});
+	}
+	initCopyButtons();
+</script>
+
 <style is:global>
 	.toc-list {
 		margin-top: var(--space-300);
@@ -106,5 +145,37 @@ const toc = headings.filter((h) => h.depth === 2);
 		margin-top: var(--space-250);
 		padding-bottom: var(--space-300);
 		border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
+	}
+</style>
+
+<style is:global>
+	/*
+		代码块复制按钮（脚本注入 .pre-wrap 包裹 + mdui-button-icon）。
+		按钮挂 wrap 而非 pre 内部：pre 自己 overflow-x:auto，挂里面会跟着横向滚动。
+		平时隐藏，悬停/键盘聚焦出现；触屏（hover:none）常显，否则够不着。
+	*/
+	.pre-wrap {
+		position: relative;
+	}
+
+	.pre-wrap > mdui-button-icon {
+		position: absolute;
+		top: var(--space-75);
+		right: var(--space-75);
+		background: rgb(var(--mdui-color-surface-container-low));
+		border-radius: var(--mdui-shape-corner-small);
+		opacity: 0;
+		transition: opacity var(--mdui-motion-duration-short2);
+	}
+
+	.pre-wrap:hover > mdui-button-icon,
+	.pre-wrap > mdui-button-icon:focus-visible {
+		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.pre-wrap > mdui-button-icon {
+			opacity: 1;
+		}
 	}
 </style>
