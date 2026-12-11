@@ -182,6 +182,13 @@ const fmt = (d: Date) =>
 	.post-desc {
 		font-size: var(--mdui-typescale-body-medium-size);
 		color: rgb(var(--mdui-color-on-surface-variant));
+		/* 单行截断：最近两篇的 description 有 263/380 字，会把列表行撑开。
+		   基线就没有截断样式（不是回归，是一直没做）。
+		   截断链已齐：.post-row 里 .stack-xs 是 flex:1 + min-width:0（inline），
+		   .post-desc 在 flex column 容器里宽度被约束 → ellipsis 能生效。 */
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.about-list {
