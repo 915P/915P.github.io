@@ -75,8 +75,8 @@
 
 - **位置**：`public/apps/cejs-original/CeJS/`（原版完整运行时 + `testsuite/era.htm`）
 - **入口**：`/tools/cejs/`（Astro 页面在构建期读取原版 `era.htm` 的 body/CSS，直接渲染原版 DOM；不是 iframe 嵌入）
-- **上游**：<https://github.com/kanasimi/CeJS>（npm 包 `vimunci`）
-- **版本**：4.5.6（上游最新版 4.5.10，建议更新）
+- **上游**：<https://github.com/kanasimi/CeJS>（npm 包 `cejs`；作者名为 vimunci，`npm view vimunci` = E404）
+- **版本**：4.5.6（npm 最新 4.5.10；上游仓库 `package.json` 已 4.5.13，建议更新）
 - **许可证**：**BSD-3-Clause** —— *并非 GPL*
   - 核实依据：本地 `LICENSE` 与上游 `master` 分支的 `LICENSE` 逐字节一致；
     `package.json` 声明 `"license": "BSD-3-Clause"`；npm registry 元数据一致
@@ -783,11 +783,11 @@ ffmpeg.wasm 的 `exec()` 只在 worker 本身死掉时才 reject；ffmpeg 自己
   本站只分发派生图片），并在本节**注明已作修改**。
 - 与 §20.1 同样的学习与研究用途。
 
-### 20.3 OpenCC 单字表 —— BSD-3-Clause
+### 20.3 OpenCC 单字表 —— Apache-2.0
 
 - **文件**：`STCharacters.txt` / `TSCharacters.txt`（位于课程作业仓库 `数据源/`，
   浏览器端为合并后的 `db/conv.json`）。
-- **上游**：[BYVoid/OpenCC](https://github.com/BYVoid/OpenCC)，**BSD-3-Clause**。
+- **上游**：[BYVoid/OpenCC](https://github.com/BYVoid/OpenCC)，**Apache-2.0**（LICENSE 首行 `Apache License Version 2.0`；`gh api` `spdx_id=Apache-2.0`，2026-12-11 核验）。
 - **用途**：搜索框后的单字繁↔简查询（先繁→简，再简→繁）。**仅使用单字表**，
   未使用词组词典，表内容未作修改。
 
@@ -816,7 +816,7 @@ ffmpeg.wasm 的 `exec()` 只在 worker 本身死掉时才 reject；ffmpeg 自己
 
 > **许可边界**：仓库根目录的 [LICENSE](LICENSE) 只覆盖本站自有代码，
 > **不构成对以下内容的再许可**：HCSU 数据（CC BY-NC 4.0）、
-> chinese-calligraphy-dataset（Apache-2.0）、OpenCC（BSD-3-Clause）、
+> chinese-calligraphy-dataset（Apache-2.0）、OpenCC（Apache-2.0）、
 > OpenCV（Apache-2.0）。
 
 ---
@@ -1012,10 +1012,10 @@ Cubism 3+（`.moc3`，本站现有最高 v5）。模型列表共 **7 条条目�
 
 | 模型 | 来源 | 体积 | 上游许可声明 | 本站结论 |
 | --- | --- | --- | --- | --- |
-| `bilibili-live/22` | <https://github.com/fghrsh/live2d_api> | 2.61 MB | 仓库 `LICENSE` 为 **MIT**，但仅写「the Software」，未涉模型素材；README 无模型授权声明 | Bilibili 22（哔哩哔哩看板娘）为商业 IP，**再分发权无法确认** |
+| `bilibili-live/22` | <https://github.com/fghrsh/live2d_api> | 2.61 MB | 仓库 `LICENSE` 为 **MIT**，但仅写「the Software」，未涉模型素材；README「版权声明」节明写『API 内所有模型 版权均属于原作者，仅供研究学习，不得用于商业用途』（MIT © FGHRSH，`ref=61d02c0` 2019-02-09 起） | Bilibili 22（哔哩哔哩看板娘）为商业 IP，**再分发权无法确认** |
 | `bilibili-live/33` | 同上 | 2.05 MB | 同上 | 同上，**无法确认** |
 | `miku` | npm `live2d-widget-model-miku@1.0.5`（作者 xiazeyu，仓库 <https://github.com/xiazeyu/live2d-widget-models>） | 0.95 MB | npm `license` 字段为 **GPL-2.0**（针对包内代码），模型本体为初音未来，权利归 Crypton Future Media | 再分发权**无法确认**；与 §6 同类，**如实标注而非默认可用** |
-| `miku-xuanbao`（初音·玄宝酱版） | `GardenHamster/live2d-web` 转载；**原作者 = B 站画师玄宝酱**（`miku.model3.json` 的 `born` 组内嵌署名「BY-B站画师-玄宝酱」与链接 `BV1cAtN69ET2`） | 33 MB（moc3 v5、6×4096 纹理） | 仓库 `LICENSE` 为 **MIT**，但仅覆盖代码；**模型建模授权无任何声明**；初音形象权归 Crypton Future Media（其 PiAP 同人政策对非商用较宽松） | 建模再分发权**无法确认**；非商用展示风险相对低但非零，**权利人主张即删** |
+| `miku-xuanbao`（初音·玄宝酱版） | `GardenHamster/live2d-web` 转载；**原作者 = B 站画师玄宝酱**（`miku.model3.json` 的 `born` 组内嵌署名「BY-B站画师-玄宝酱」与链接 `BV1cAtN69ET2`） | 33 MB（moc3 v5、6×4096 纹理） | 仓库 `LICENSE` 为 **MIT**，但仅覆盖代码；**原作者玄宝酱在首发视频 BV1B1Mo67E3g 明写『不可二传二改』『严禁将该模型用于任何商业途径』，未授予第三方再分发权**（`BV1cAtN69ET2` 另注『非商用，禁止二次售卖/二改倒卖』）；初音形象权归 Crypton Future Media（官方政策名 **PCL**，非 PiAP） | 建模再分发权**无法确认**；非商用展示风险相对低但非零，**权利人主张即删** |
 | `luotianyi`（洛天依 ×3 皮肤：`luotianyi-xiaoluo` / `lty-doudou` / `lty-xiaolaohu`） | `HuxiaoRoar/NewLuotianyi-Live2D` | 11.6 MB（moc3 ×3） | README 原句「开源内容**不包含模型文件**……洛天依版权归属上海禾念，模型版权归属原作者」 | **无法确认**：形象权（上海禾念）与建模权（原作者）两层均无授权证明，**权利人主张即删** |
 | `claude-chan` | `claude-pordlm` ← `pordlm/dsh-simroundtable` | 5.3 MB（moc3） | **NOTICE §2.2 明示** `assets/build/**` 全部角色 rig 为 **CC BY-NC-SA 4.0**（GPL-3.0 仅覆盖代码），角色形象/名称/商标仍归对应平台权利人 | **明示可再分发**，本站按 NC+SA 履行（署名、非商用、相同方式共享）；**权利人主张即删** |
 | `pordlm-grok`（pordlm AI 圆桌席位） | `pordlm/dsh-simroundtable`（与 claude-pordlm 同仓） | 6.6 MB（moc3） | 同上：**NOTICE §2.2 明示 CC BY-NC-SA 4.0**；README 载明圆桌 10 席公开角色 | **明示可再分发**，本站按 NC+SA 履行；**权利人主张即删**（gemini/豆奶/glm/qwen/kimi 五席试装后按站长验收摘除，仅 grok 留存） |

@@ -85,8 +85,8 @@ package metadata, not merely against claims in the local copies.
   `testsuite/era.htm`)
 - **Entry point**: `/tools/cejs/` (the Astro page reads the upstream `era.htm`
   body/CSS at build time and renders the upstream DOM directly; not an iframe)
-- **Upstream**: <https://github.com/kanasimi/CeJS> (npm package `vimunci`)
-- **Version**: 4.5.6 (latest upstream is 4.5.10; updating is recommended)
+- **Upstream**: <https://github.com/kanasimi/CeJS> (npm package `cejs`; the package author's name is `vimunci`, `npm view vimunci` = E404)
+- **Version**: 4.5.6 (npm latest 4.5.10; upstream repo `package.json` already 4.5.13; updating is recommended)
 - **License**: **BSD-3-Clause** — *not GPL*
   - Verified by byte-for-byte comparison of the local `LICENSE` with the
     upstream `master` `LICENSE`, the `"license": "BSD-3-Clause"` field in
@@ -931,11 +931,11 @@ root [LICENSE](LICENSE):
   are), and **state that modifications were made** (this section).
 - Used for the same study purposes as §20.1.
 
-### 20.3 OpenCC character tables — BSD-3-Clause
+### 20.3 OpenCC character tables — Apache-2.0
 
 - **Files**: `STCharacters.txt` / `TSCharacters.txt` (in the coursework repo under
   `数据源/`; the browser build is the merged `db/conv.json`).
-- **Upstream**: [BYVoid/OpenCC](https://github.com/BYVoid/OpenCC), **BSD-3-Clause**.
+- **Upstream**: [BYVoid/OpenCC](https://github.com/BYVoid/OpenCC), **Apache-2.0** (LICENSE first line `Apache License Version 2.0`; `gh api` `spdx_id=Apache-2.0`, verified 2026-12-11).
 - **Use**: single-character simplified↔traditional lookup behind the search box
   (繁→简 tried first, then 简→繁). Only the per-character tables are used — **not** the
   phrase dictionaries — and the table content is unmodified.
@@ -969,7 +969,7 @@ at the repository root.
 
 > **Licensing boundary**: the [LICENSE](LICENSE) at the repository root covers this
 > site's own code only. It does **not** relicense the HCSU data (CC BY-NC 4.0),
-> chinese-calligraphy-dataset (Apache-2.0), OpenCC (BSD-3-Clause) or OpenCV (Apache-2.0).
+> chinese-calligraphy-dataset (Apache-2.0), OpenCC (Apache-2.0) or OpenCV (Apache-2.0).
 
 ---
 
@@ -1183,10 +1183,10 @@ Cubism 3+（`.moc3`，本站现有最高 v5）。模型列表共 **7 条条目�
 
 | 模型 | 来源 | 体积 | 上游许可声明 | 本站结论 |
 | --- | --- | --- | --- | --- |
-| `bilibili-live/22` | <https://github.com/fghrsh/live2d_api> | 2.61 MB | 仓库 `LICENSE` 为 **MIT**，但仅写「the Software」，未涉模型素材；README 无模型授权声明 | Bilibili 22（哔哩哔哩看板娘）为商业 IP，**再分发权无法确认** |
+| `bilibili-live/22` | <https://github.com/fghrsh/live2d_api> | 2.61 MB | 仓库 `LICENSE` 为 **MIT**，但仅写「the Software」，未涉模型素材；README「版权声明」节明写『API 内所有模型 版权均属于原作者，仅供研究学习，不得用于商业用途』（MIT © FGHRSH，`ref=61d02c0` 2019-02-09 起） | Bilibili 22（哔哩哔哩看板娘）为商业 IP，**再分发权无法确认** |
 | `bilibili-live/33` | 同上 | 2.05 MB | 同上 | 同上，**无法确认** |
 | `miku` | npm `live2d-widget-model-miku@1.0.5`（作者 xiazeyu，仓库 <https://github.com/xiazeyu/live2d-widget-models>） | 0.95 MB | npm `license` 字段为 **GPL-2.0**（针对包内代码），模型本体为初音未来，权利归 Crypton Future Media | 再分发权**无法确认**；与 §6 同类，**如实标注而非默认可用** |
-| `miku-xuanbao`（初音·玄宝酱版） | `GardenHamster/live2d-web` 转载；**原作者 = B 站画师玄宝酱**（`miku.model3.json` 的 `born` 组内嵌署名「BY-B站画师-玄宝酱」与链接 `BV1cAtN69ET2`） | 33 MB（moc3 v5、6×4096 纹理） | 仓库 `LICENSE` 为 **MIT**，但仅覆盖代码；**模型建模授权无任何声明**；初音形象权归 Crypton Future Media（其 PiAP 同人政策对非商用较宽松） | 建模再分发权**无法确认**；非商用展示风险相对低但非零，**权利人主张即删** |
+| `miku-xuanbao`（初音·玄宝酱版） | `GardenHamster/live2d-web` 转载；**原作者 = B 站画师玄宝酱**（`miku.model3.json` 的 `born` 组内嵌署名「BY-B站画师-玄宝酱」与链接 `BV1cAtN69ET2`） | 33 MB（moc3 v5、6×4096 纹理） | 仓库 `LICENSE` 为 **MIT**，但仅覆盖代码；**原作者玄宝酱在首发视频 BV1B1Mo67E3g 明写『不可二传二改』『严禁将该模型用于任何商业途径』，未授予第三方再分发权**（`BV1cAtN69ET2` 另注『非商用，禁止二次售卖/二改倒卖』）；初音形象权归 Crypton Future Media（官方政策名 **PCL**，非 PiAP） | 建模再分发权**无法确认**；非商用展示风险相对低但非零，**权利人主张即删** |
 | `luotianyi`（洛天依 ×3 皮肤：`luotianyi-xiaoluo` / `lty-doudou` / `lty-xiaolaohu`） | `HuxiaoRoar/NewLuotianyi-Live2D` | 11.6 MB（moc3 ×3） | README 原句「开源内容**不包含模型文件**……洛天依版权归属上海禾念，模型版权归属原作者」 | **无法确认**：形象权（上海禾念）与建模权（原作者）两层均无授权证明，**权利人主张即删** |
 | `claude-chan` | `claude-pordlm` ← `pordlm/dsh-simroundtable` | 5.3 MB（moc3） | **NOTICE §2.2 明示** `assets/build/**` 全部角色 rig 为 **CC BY-NC-SA 4.0**（GPL-3.0 仅覆盖代码），角色形象/名称/商标仍归对应平台权利人 | **明示可再分发**，本站按 NC+SA 履行（署名、非商用、相同方式共享）；**权利人主张即删** |
 | `pordlm-grok`（pordlm AI 圆桌席位） | `pordlm/dsh-simroundtable`（与 claude-pordlm 同仓） | 6.6 MB（moc3） | 同上：**NOTICE §2.2 明示 CC BY-NC-SA 4.0**；README 载明圆桌 10 席公开角色 | **明示可再分发**，本站按 NC+SA 履行；**权利人主张即删**（gemini/豆奶/glm/qwen/kimi 五席试装后按站长验收摘除，仅 grok 留存） |
