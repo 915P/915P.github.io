@@ -308,6 +308,36 @@ translatewiki，采用 **CC BY 3.0**，不在 BSD-3-Clause 覆盖范围内。
 
 ---
 
+## 9b. Questrial（全站正文字体）
+
+- **位置**：`public/fonts/`
+- **上游**：npm [`@fontsource/questrial`](https://www.npmjs.com/package/@fontsource/questrial)
+  （上游项目 <https://github.com/googlefonts/questrial>）
+- **版本**：`package.json` 锁 `^5.3.0`；实际分发的 WOFF2 从
+  `node_modules/@fontsource/questrial/files/` 复制而来。
+- **许可证**：**SIL Open Font License 1.1**
+- **文件**（三者均由 `/fonts/` 提供，Service Worker 以 `CacheFirst` 前缀
+  `/fonts/` 缓存，见 `scripts/sw-template.js`）：
+  - `questrial-latin-400-normal.woff2`（20,668 B）
+  - `questrial-latin-ext-400-normal.woff2`（31,524 B）
+  - `Questrial-LICENSE.txt`（4,390 B —— 与
+    `node_modules/@fontsource/questrial/LICENSE` **逐字节一致**）
+- **修改说明**：只分发上游字体族的**两个预生成子集**（`latin`、`latin-ext`），
+  其余子集未分发；**未改动任何字形轮廓**。`src/styles/global.css` 中的
+  `unicode-range` 取值照抄该包 `index.css`，因此浏览器选中的子集与上游意图一致。
+  覆盖字符集收窄即构成 OFL §3 意义上的 **Modified Version**。
+- **保留字体名（OFL §3）**：上游版权行（`Copyright 2011 The Questrial Project
+  Authors`）之后**没有**任何「with the font name … reserved」声明，即该字体族
+  **未声明保留字体名（RFN）**。故 OFL §3 允许修改版沿用原字体名，本站即如此。
+  （对照 §15：`Source` 字体族**有** RFN，所以那个子集必须改名为
+  `Noto Sans SC Subset`。）
+- **用途**：全站默认正文字体 —— `src/styles/global.css` 字体栈首项，
+  `latin` 与 `latin-ext` 各自带显式 `unicode-range`。
+- **版权声明**：`Questrial-LICENSE.txt` 与 WOFF2 文件一同分发于 `public/fonts/`，
+  满足 OFL 的保留声明义务。
+
+---
+
 ## 10. html-to-image（LaTeX 公式导出）
 
 - **位置**：`public/vendor/html-to-image/`

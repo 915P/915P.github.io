@@ -381,6 +381,41 @@ Telecommunications' 《标准电码本》.
 
 ---
 
+## 9b. Questrial (site body font)
+
+- **Location**: `public/fonts/`
+- **Upstream**: npm [`@fontsource/questrial`](https://www.npmjs.com/package/@fontsource/questrial)
+  (upstream project <https://github.com/googlefonts/questrial>)
+- **Version**: `package.json` pins `^5.3.0`; the shipped WOFF2 files were copied
+  from `node_modules/@fontsource/questrial/files/`.
+- **License**: **SIL Open Font License 1.1**
+- **Files** (all three are served from `/fonts/`, which the service worker
+  caches under the `CacheFirst` prefix `/fonts/` — see `scripts/sw-template.js`):
+  - `questrial-latin-400-normal.woff2` (20,668 B)
+  - `questrial-latin-ext-400-normal.woff2` (31,524 B)
+  - `Questrial-LICENSE.txt` (4,390 B — byte-identical to
+    `node_modules/@fontsource/questrial/LICENSE`)
+- **Modifications**: only two of the upstream family's **pre-generated
+  `@fontsource` subsets** are shipped (`latin`, `latin-ext`); the remaining
+  subsets are not. No glyph outlines were altered. The `unicode-range` values in
+  `src/styles/global.css` are copied verbatim from the package's `index.css`,
+  so the browser selects exactly the subset upstream intends. Narrowing the
+  covered character set makes this a **Modified Version** under OFL §3.
+- **Reserved Font Name (OFL §3)**: the upstream copyright line
+  (`Copyright 2011 The Questrial Project Authors`) is **not** followed by any
+  "with the font name … reserved" declaration, so the family declares **no
+  Reserved Font Name**. OFL §3 therefore permits a Modified Version to keep the
+  original family name, which this site does. (Contrast §15: the `Source`
+  family does reserve its name, which is why that subset had to be renamed to
+  `Noto Sans SC Subset`.)
+- **Usage**: the default body and UI typeface of the whole site — first entry
+  of the font stack in `src/styles/global.css`, where `latin` and `latin-ext`
+  each carry an explicit `unicode-range`.
+- **Copyright notice**: `Questrial-LICENSE.txt` ships alongside the WOFF2 files
+  in `public/fonts/`, satisfying OFL's notice-retention requirement.
+
+---
+
 ## 10. html-to-image (LaTeX formula export)
 
 - **Location**: `public/vendor/html-to-image/`
