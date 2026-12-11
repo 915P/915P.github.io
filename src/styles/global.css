@@ -481,14 +481,19 @@ body {
 
 .prose th,
 .prose td {
-	border: 1px solid rgb(var(--mdui-color-outline-variant));
-	padding: 0.5em 0.7em;
+	/* 照官方 .mdui-table：surface-variant 描边（本站原用 outline-variant），
+	   padding 从 0.5em 加到 0.875rem/1rem 更透气。竖线保留 —— 官方 .mdui-table
+	   有 border-left，「M3 表格不画竖线」是误传。 */
+	border: 0.0625rem solid rgb(var(--mdui-color-surface-variant));
+	padding: 0.875rem 1rem;
 	text-align: left;
 }
 
 .prose th {
 	background-color: rgb(var(--mdui-color-surface-container));
-	font-weight: 600;
+	/* 官方 thead 用 elevation-level1 阴影，本站改用 surface-container 色阶 ——
+	   M3 的分层趋势是 surface 而非 elevation，这一处保持本站写法。 */
+	font-weight: var(--mdui-typescale-title-medium-weight);
 }
 
 /* --------------------------------------------------------------------------

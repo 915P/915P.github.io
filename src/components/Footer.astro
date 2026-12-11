@@ -54,7 +54,9 @@ const days = Math.floor((Date.now() - new Date('2019-08-22').getTime()) / 86_400
 			<span class="pwa-version" data-pwa-version>
 				<span class="faint" title="服务器上的最新构建">版本 <b data-pwa-latest>—</b></span>
 				<span class="faint" title="本机已缓存的版本">本机 <b data-pwa-installed>—</b></span>
-				<button type="button" class="pwa-update" data-pwa-action>检查更新</button>
+				<mdui-button variant="text" class="pwa-update" data-pwa-action
+					>检查更新</mdui-button
+				>
 			</span>
 		</div>
 	</div>
@@ -145,22 +147,19 @@ const days = Math.floor((Date.now() - new Date('2019-08-22').getTime()) / 86_400
 		font-variant-numeric: tabular-nums;
 	}
 
+	/*
+		原生 <button> 已换 <mdui-button variant="text">（原生控件白名单外）。
+		页脚是密集小字区，mdui button 默认 40px 最小高度会撑破这一行 ——
+		宿主级压掉高度与内边距（mdui-button 无 CSS Parts，改不了内部 container，
+		只能压宿主）。hover 的 state layer 与 disabled 态交给组件自带，
+		原来的下划线 hover 与手写 disabled 颜色一并删除。
+	*/
 	.pwa-update {
-		font: inherit;
-		color: rgb(var(--mdui-color-primary));
-		background: none;
-		border: 0;
+		min-height: 0;
 		padding: 0;
-		cursor: pointer;
-	}
-
-	.pwa-update:hover:not(:disabled) {
-		text-decoration: underline;
-	}
-
-	.pwa-update:disabled {
-		color: rgb(var(--mdui-color-outline));
-		cursor: default;
+		font-size: inherit;
+		font-weight: inherit;
+		letter-spacing: inherit;
 	}
 
 
