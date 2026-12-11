@@ -70,3 +70,9 @@ jobs:
       - name: 部署到 GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          # Pages 后端 syncing_files 阶段偶发超过默认 10 分钟（2026-11 起大面积
+          # 已知问题，见 community discussions 212629/212697）：build 与 artifact
+          # 都正常，唯独同步拖死导致 Timeout。放宽到 20 分钟，让慢但正常的同步
+          # 能跑完；若 20 分钟仍不完结，则是 Pages 侧真故障，等恢复后重跑即可。
+          timeout: '1200000'
