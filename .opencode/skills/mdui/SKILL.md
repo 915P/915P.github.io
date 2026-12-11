@@ -37,7 +37,9 @@ metadata:
 4. **改集成方式（引入、主题、导航、图标、CSS 令牌）→ 读 `references/集成约定.md`。**
 5. **写任何 gap / padding / margin → 读 `references/间距与M3规范要点.md`**
    —— mdui **不提供** spacing 令牌（实测），间距基准照 M3 的 space scale，
-   本站已立 `--space-*` 14 档且 137 处 gap 全部 token 化。**选档，不要写数字。**
+   本站已立 `--space-*` **18 档**，gap/padding/margin 已全部 token 化
+   （残余仅 5rem 导航让位与负值，有意保留）。**选档，不要写数字。**
+   排版（字号/圆角/表格照官方）与标题字重 475 同一文件 §3/§8。
 6. **要"组合多个组件"（做侧栏、文章页、目录页、上一章下一章）→ 读 `references/文档站UI参照.md`**
    —— 单组件文档只教怎么用一个组件，**组合层次官方没写文档**，那份是从 mdui.org
    完整 SSR DOM 反推的，含哪些**不可照抄**（字体依赖）。
@@ -55,7 +57,9 @@ metadata:
 | 改主题、暗色、配色 | `references/集成约定.md` |
 | 改导航栏定位/滚动隐藏 | `references/集成约定.md` §导航栏 |
 | 改 `global.css` 令牌或第一行 | `references/集成约定.md` §CSS |
-| **写 gap / padding / margin** | **`references/间距与M3规范要点.md`**（M3 space scale 14 档 + 取值规则；mdui 不提供 spacing 令牌） |
+| **写 gap / padding / margin** | **`references/间距与M3规范要点.md`**（M3 space scale 18 档 + 取值规则；mdui 不提供 spacing 令牌） |
+| 标题字重该多少 / 改 variant 怕变亮 | `references/间距与M3规范要点.md` §8（475 的由来与安全边界、card variant 教训） |
+| **弹窗按钮贴一起没间距 / 写了 `slot` 却没生效** | `references/组件陷阱.md` §6 —— `::slotted` 只匹配**直接**投送 slot 的元素，包一层 `<div slot="action">` 间距就归零 |
 | 查某组件全部属性/事件/slot | `docs/zh-cn/components/<name>.md`（本地）|
 | 某个属性在线上最新文档确认 | `<页面URL>.md`（如 `.../components/select.md`）|
 | 找实现机制（为何异步、为何被内联压过）| `gh repo clone zdhxiong/mdui` → `packages/mdui/src/` |

@@ -183,6 +183,41 @@ for (const file of files) {
       warns.push(`${at} 写死 font-weight: ${line.match(/font-weight:\s*(\d+)/)?.[1]} → 标题类应读 --mdui-typescale-* 令牌（语义强调/数据类可保留）`);
     }
   });
+
+  // ── 7. action 区包一层 div → mdui 的 ::slotted 间距静默归零 ──────────
+  // mdui 只用 `.action::slotted(:not(:first-child)){margin-left:.5rem}` 给按钮间距，
+  // ::slotted **只匹配直接投送到 slot 的元素**；包 <div slot="action"> 后按钮成了
+  // div 的子元素 → 匹配不到 → 两按钮贴死。而 .action 的 flex 自身 gap:normal，
+  // 没有第二间距来源，所以不会有任何兜底、也不会报错。
+  // 实测：包 div 间距 0、裸放 8px；本站在 traceDialog/warnDialog/ioDialog 同时踩了 3 处。
+  // 注释里出现 <div slot="action"> 不会误报 —— stripComments 已把块注释整行清空。
+  lines.forEach((line, i) => {
+    const m = line.match(/<div[^>]*\bslot=["']action["']/);
+    if (!m) return;
+    // 同行已闭合（`<div slot="action" class="flex-grow"></div>` 这种空占位 div，
+    // tileDialog 用它把按钮推到右侧）—— 它内部没有按钮，不是本规则的目标，
+    // 且从 i+1 起扫会因永远等不到 </div> 而一路数到文件尾、把后面裸放的按钮全算进来。
+    if (line.slice(m.index).includes('</div>')) return;
+    let depth = 1;
+    let buttons = 0;
+    for (let j = i + 1; j < lines.length && j < i + 60; j++) {
+      const l = lines[j];
+      if (/<div[\s>]/.test(l)) depth += 1;
+      if (/<\/div>/.test(l)) {
+        depth -= 1;
+        if (depth === 0) break;
+      }
+      const bm = l.match(/<mdui-button[\s>]/g);
+      if (bm) buttons += bm.length;
+    }
+    if (buttons >= 2) {
+      errors.push(
+        `${rel(file)}:${i + 1} <div slot="action"> 里有 ${buttons} 个 mdui-button → ` +
+          `包 div 会让 .action::slotted(:not(:first-child)) 匹配不到，间距静默归零（两按钮贴死）\n` +
+          `      改：按钮裸放 <mdui-button slot="action">（见 references/组件陷阱.md §6、pdf.astro 范例）`,
+      );
+    }
+  });
 }
 
 // ── 报告 ────────────────────────────────────────────────────────
