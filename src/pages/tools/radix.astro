@@ -53,7 +53,7 @@ const ROWS = [...PRESETS, 'custom'];
 			</div>
 		</div>
 
-		<div class="field" style="margin-top: 1rem">
+		<div class="field" style="margin-top: var(--space-200)">
 			<label for="input">数值</label>
 			<mdui-text-field
 				id="input"
@@ -68,7 +68,7 @@ const ROWS = [...PRESETS, 'custom'];
 			</p>
 		</div>
 
-		<div class="ctrl-row" style="margin-top: 1rem; align-items: center">
+		<div class="ctrl-row" style="margin-top: var(--space-200); align-items: center">
 			<div class="field" style="flex: 1 1 10rem">
 				<label for="prec">
 					小数位保留：<span id="precVal" class="mono" style="color: rgb(var(--mdui-color-primary))">16</span>
@@ -88,8 +88,8 @@ const ROWS = [...PRESETS, 'custom'];
 
 	<p id="err" class="footnote" style="color: rgb(var(--mdui-color-error))" role="alert"></p>
 
-	<div id="out" class="panel-lg" style="margin-top: 1.5rem">
-		<p class="block-title" style="margin-bottom: 0.75rem">转换结果</p>
+	<div id="out" class="panel-lg" style="margin-top: var(--space-300)">
+		<p class="block-title" style="margin-bottom: var(--space-150)">转换结果</p>
 		<table class="conv">
 			<thead>
 				<tr>
@@ -124,17 +124,20 @@ const ROWS = [...PRESETS, 'custom'];
 
 	.conv th {
 		text-align: left;
-		font-weight: 500;
+		font-weight: var(--mdui-typescale-title-medium-weight);
 		font-size: var(--mdui-typescale-label-medium-size);
 		color: rgb(var(--mdui-color-on-surface-variant));
-		padding-bottom: 0.4rem;
-		border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
+		/* 照官方 .mdui-table：14/16dp。原 th 只有 padding-bottom（无水平/顶部），
+		   td 左内边距为 0 → 第一列文字贴容器边 */
+		padding: var(--space-175) var(--space-200);
+		background-color: rgb(var(--mdui-color-surface-container));
+		border-bottom: 1px solid rgb(var(--mdui-color-surface-variant));
 	}
 
 	.conv td {
-		padding: 0.45rem 0.75rem 0.45rem 0;
+		padding: var(--space-175) var(--space-200);
 		vertical-align: top;
-		border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
+		border-bottom: 1px solid rgb(var(--mdui-color-surface-variant));
 		word-break: break-all;
 	}
 
@@ -145,8 +148,8 @@ const ROWS = [...PRESETS, 'custom'];
 
 	.conv .tag {
 		display: inline-block;
-		margin-left: 0.5rem;
-		padding: 0 0.35rem;
+		margin-left: var(--space-100);
+		padding: 0 var(--space-75);
 		border-radius: var(--mdui-shape-corner-extra-small);
 		font-family: system-ui, sans-serif;
 		font-size: var(--mdui-typescale-label-small-size);

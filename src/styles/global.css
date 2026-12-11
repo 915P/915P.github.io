@@ -103,10 +103,21 @@
    影响面是全站每个按钮/卡片/标题。已恢复 mdui 默认值。
    唯一保留：body 行高仍比默认松一档（1.75/1.5rem vs 默认 1.5/1.25rem），
    这是中文正文可读性需要，方向与 M3 一致，刻意不动。
+
+   2026-12 二次校准：恢复默认后标题 400 又偏细了半档 —— 实测 m3.material.io
+   官网 H1/H2/H3 全是 475（Google Sans 可变字体；整页分布 475×13 全标题、
+   500×110 正文标签、600×5 极少），对应 M3 Expressive 新增的 emphasized 字重。
+   mdui 令牌给的是经典规范 400，无 emphasized 档，站点标题类改走本站令牌
+   --site-heading-weight。475 匹配安全：可变字体精确 475、有 medium 档的 CJK
+   字体就近取 500、只有 400/700 的字体仍取 400（不会冲到 700 重蹈 M2 覆辙）。
    -------------------------------------------------------------------------- */
 :root {
 	--mdui-typescale-body-large-line-height: 1.75rem;
 	--mdui-typescale-body-medium-line-height: 1.5rem;
+	/* 标题类字重 475 —— m3.material.io 实测（H1/H2/H3 全 475，M3 Expressive
+	   emphasized 档），mdui 令牌只有经典规范 400。用法与安全性见上方 2026-12
+	   二次校准注释；500 档的（品牌/表头/块标题/按钮标签）不走此令牌。 */
+	--site-heading-weight: 475;
 }
 
 /* --------------------------------------------------------------------------
@@ -141,8 +152,12 @@
 	--space-250: 1.25rem; /*   20dp */
 	--space-300: 1.5rem; /*    24dp */
 	--space-400: 2rem; /*      32dp */
+	--space-450: 2.25rem; /*   36dp */
 	--space-500: 2.5rem; /*    40dp */
 	--space-600: 3rem; /*      48dp */
+	--space-700: 3.5rem; /*    56dp */
+	--space-800: 4rem; /*      64dp */
+	--space-900: 4.5rem; /*    72dp */
 }
 
 /* --------------------------------------------------------------------------
@@ -194,7 +209,7 @@ body {
 	display: block;
 	width: 1.75rem;
 	height: 1.75rem;
-	border-radius: 50%;
+	border-radius: var(--mdui-shape-corner-full);
 	object-fit: contain;
 }
 
@@ -301,14 +316,14 @@ body {
 .page-title {
 	font-size: var(--mdui-typescale-headline-medium-size);
 	line-height: var(--mdui-typescale-headline-medium-line-height);
-	font-weight: var(--mdui-typescale-headline-medium-weight);
+	font-weight: var(--site-heading-weight);
 	letter-spacing: -0.015em;
 }
 
 .section-title {
 	font-size: var(--mdui-typescale-title-large-size);
 	line-height: var(--mdui-typescale-title-large-line-height);
-	font-weight: var(--mdui-typescale-title-large-weight);
+	font-weight: var(--site-heading-weight);
 }
 
 .page-lead {
@@ -350,7 +365,7 @@ body {
 	否则内容会紧贴圆角边框，见 AGENT.md §4.10。
 */
 .tool-card > * {
-	padding: 1rem;
+	padding: var(--space-200);
 	box-sizing: border-box;
 }
 
@@ -390,7 +405,7 @@ body {
 .panel {
 	background-color: rgb(var(--mdui-color-surface-container-low));
 	border-radius: var(--mdui-shape-corner-medium);
-	padding: 1.15rem;
+	padding: var(--space-200);
 }
 
 /*
@@ -410,7 +425,7 @@ body {
 .panel-lg {
 	background-color: rgb(var(--mdui-color-surface-container));
 	border-radius: var(--mdui-shape-corner-large);
-	padding: 1.5rem;
+	padding: var(--space-300);
 }
 
 /*
@@ -443,7 +458,7 @@ body {
 
 .prose h2 {
 	font-size: var(--mdui-typescale-headline-small-size);
-	font-weight: var(--mdui-typescale-headline-small-weight);
+	font-weight: var(--site-heading-weight);
 	line-height: var(--mdui-typescale-headline-small-line-height);
 	margin-top: 2.4em;
 	scroll-margin-top: 5rem;
@@ -451,7 +466,7 @@ body {
 
 .prose h3 {
 	font-size: var(--mdui-typescale-title-large-size);
-	font-weight: var(--mdui-typescale-title-large-weight);
+	font-weight: var(--site-heading-weight);
 	margin-top: 1.8em;
 	scroll-margin-top: 5rem;
 }
@@ -504,7 +519,7 @@ body {
 
 .prose pre {
 	background-color: rgb(var(--mdui-color-surface-container-highest));
-	padding: 1rem 1.15rem;
+	padding: var(--space-200) var(--space-200);
 	border-radius: var(--mdui-shape-corner-medium);
 	overflow-x: auto;
 	line-height: 1.6;
@@ -514,7 +529,7 @@ body {
 	background: none;
 	padding: 0;
 	color: inherit;
-	font-size: 0.875rem;
+	font-size: var(--mdui-typescale-body-medium-size);
 }
 
 .prose img,
@@ -540,7 +555,7 @@ body {
 	   padding 从 0.5em 加到 0.875rem/1rem 更透气。竖线保留 —— 官方 .mdui-table
 	   有 border-left，「M3 表格不画竖线」是误传。 */
 	border: 0.0625rem solid rgb(var(--mdui-color-surface-variant));
-	padding: 0.875rem 1rem;
+	padding: var(--space-175) var(--space-200);
 	text-align: left;
 }
 
@@ -584,7 +599,7 @@ body {
 .tool-head h1 {
 	font-size: var(--mdui-typescale-headline-small-size);
 	line-height: var(--mdui-typescale-headline-small-line-height);
-	font-weight: var(--mdui-typescale-headline-small-weight);
+	font-weight: var(--site-heading-weight);
 }
 
 .tool-head p {
@@ -657,7 +672,7 @@ justify-content: space-between;
 	align-items: center;
 	justify-content: center;
 	min-height: 18rem;
-	padding: 1rem;
+	padding: var(--space-200);
 	border-radius: var(--mdui-shape-corner-medium);
 	background-color: rgb(var(--mdui-color-surface-container-highest));
 }
@@ -693,14 +708,14 @@ justify-content: space-between;
 /* 结果数值 */
 .result-value {
 	font-size: var(--mdui-typescale-headline-large-size);
-	font-weight: var(--mdui-typescale-headline-large-weight);
+	font-weight: var(--site-heading-weight);
 	font-variant-numeric: tabular-nums;
 	line-height: 1.2;
 }
 
 .result-panel {
-	margin-top: 1.25rem;
-	padding: 1rem;
+	margin-top: var(--space-250);
+	padding: var(--space-200);
 	border-radius: var(--mdui-shape-corner-medium);
 	text-align: center;
 }
@@ -725,12 +740,12 @@ justify-content: space-between;
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: var(--space-100);
-	margin-top: 0.75rem;
+	margin-top: var(--space-150);
 }
 
 .key {
 	cursor: pointer;
-	padding: 0.7rem 0;
+	padding: var(--space-150) 0;
 	border-radius: var(--mdui-shape-corner-medium);
 	font-size: var(--mdui-typescale-body-large-size);
 	font-weight: 500;
@@ -786,7 +801,7 @@ justify-content: space-between;
 /* 分隔线 */
 /* 说明脚注 */
 .footnote {
-	margin-top: 1.5rem;
+	margin-top: var(--space-300);
 	font-size: var(--mdui-typescale-body-small-size, 0.75rem);
 	line-height: 1.6;
 	color: rgb(var(--mdui-color-outline));
@@ -823,7 +838,7 @@ mdui-layout-main.site-main {
 .readout {
 	display: block;
 	overflow-x: auto;
-	padding: 0.9rem 1rem;
+	padding: var(--space-175) var(--space-200);
 	border-radius: var(--mdui-shape-corner-medium);
 	background-color: rgb(var(--mdui-color-surface-container-highest));
 	font-size: var(--mdui-typescale-headline-small-size);
@@ -869,7 +884,7 @@ mdui-layout-main.site-main {
 .weight-map {
 	display: grid;
 	column-gap: var(--space-400);
-	margin-top: 0.75rem;
+	margin-top: var(--space-150);
 }
 
 @media (min-width: 600px) {
@@ -881,7 +896,7 @@ mdui-layout-main.site-main {
 .weight-row {
 	display: flex;
 	gap: var(--space-150);
-	padding-block: 0.25rem;
+	padding-block: var(--space-50);
 	font-size: var(--mdui-typescale-body-medium-size);
 	border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
 }
@@ -893,7 +908,7 @@ mdui-layout-main.site-main {
 }
 
 .symbol-line {
-	margin-top: 0.5rem;
+	margin-top: var(--space-100);
 	font-size: var(--mdui-typescale-title-large-size);
 	line-height: 1.8;
 	letter-spacing: 0.03em;

@@ -69,8 +69,8 @@ const days = Math.floor((Date.now() - new Date('2019-08-22').getTime()) / 86_400
 
 <style is:global>
 	.site-footer {
-		margin-top: 3rem;
-		padding: 2rem 1.25rem 3rem;
+		margin-top: var(--space-600);
+		padding: var(--space-400) var(--space-250) var(--space-600);
 		border-top: 1px solid rgb(var(--mdui-color-outline-variant));
 		width: 100%;
 		max-width: 72rem;
@@ -79,7 +79,7 @@ const days = Math.floor((Date.now() - new Date('2019-08-22').getTime()) / 86_400
 
 	@media (min-width: 840px) {
 		.site-footer {
-			padding: 2.5rem 2rem 3.5rem;
+			padding: var(--space-500) var(--space-400) 3.5rem;
 		}
 	}
 
@@ -164,7 +164,7 @@ const days = Math.floor((Date.now() - new Date('2019-08-22').getTime()) / 86_400
 
 
 	.disclaimer {
-		margin: 1rem 0 0;
+		margin: var(--space-200) 0 0;
 		font-size: var(--mdui-typescale-body-small-size);
 		line-height: 1.6;
 		color: rgb(var(--mdui-color-outline));

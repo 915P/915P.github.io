@@ -648,7 +648,7 @@ import Page from '../../layouts/Page.astro';
  * （margin 会与相邻兄弟的 margin-bottom 折叠，所以这里只会变松不会叠加。）
  */
 .media-stack {
-	margin-top: 1.5rem;
+	margin-top: var(--space-300);
 }
 
 /*
@@ -678,7 +678,7 @@ import Page from '../../layouts/Page.astro';
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-50);
-	padding: 1.15rem;
+	padding: var(--space-200);
 }
 
 .media-tab-body > * + * {
@@ -698,7 +698,7 @@ import Page from '../../layouts/Page.astro';
 	display: grid;
 	gap: var(--space-175);
 	align-items: start;
-	margin-top: 1.5rem;
+	margin-top: var(--space-300);
 	grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
 }
 
@@ -721,7 +721,7 @@ import Page from '../../layouts/Page.astro';
 
 /* 命令输入框下方的「将执行 N 个参数」实时预览 */
 .media-preview {
-	margin-top: 1rem;
+	margin-top: var(--space-200);
 }
 
 .media-preview[hidden],
@@ -735,7 +735,7 @@ import Page from '../../layouts/Page.astro';
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--space-175);
-	padding: 1.1rem 1.25rem;
+	padding: var(--space-200) var(--space-250);
 	border: 1px dashed rgb(var(--mdui-color-outline-variant));
 	border-radius: var(--mdui-shape-corner-medium);
 	transition: background-color var(--mdui-motion-duration-short4) var(--mdui-motion-easing-standard);
@@ -743,7 +743,7 @@ import Page from '../../layouts/Page.astro';
 
 /* 合并音视频是两个选择框，上下叠放时留出间距 */
 .media-picker .media-drop + .media-drop {
-	margin-top: 0.85rem;
+	margin-top: var(--space-175);
 }
 
 .media-drop.is-over {
@@ -765,8 +765,8 @@ import Page from '../../layouts/Page.astro';
 .media-check {
 	display: grid;
 	gap: var(--space-100);
-	margin-top: 1.35rem;
-	padding: 0.85rem 1rem;
+	margin-top: var(--space-250);
+	padding: var(--space-175) var(--space-200);
 	border-radius: var(--mdui-shape-corner-medium);
 	background: rgb(var(--mdui-color-surface-container-high));
 	line-height: 1.7;
@@ -819,7 +819,7 @@ import Page from '../../layouts/Page.astro';
 
 .media-notice-actions {
 	gap: var(--space-100);
-	margin-top: 0.85rem;
+	margin-top: var(--space-175);
 }
 
 /* 进度面板：贴住进度条的头部，label 与百分比分列两端 */
@@ -828,14 +828,14 @@ import Page from '../../layouts/Page.astro';
 }
 
 .media-hint {
-	margin-top: 1.35rem;
+	margin-top: var(--space-250);
 	color: rgb(var(--mdui-color-on-surface-variant));
 	line-height: 1.7;
 }
 
 .media-actions {
 	gap: var(--space-150);
-	margin-top: 1.5rem;
+	margin-top: var(--space-300);
 }
 
 /*
@@ -851,7 +851,7 @@ import Page from '../../layouts/Page.astro';
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--space-175);
-	margin-top: 1.1rem;
+	margin-top: var(--space-200);
 }
 
 .media-stopbar[hidden] {
@@ -862,7 +862,7 @@ import Page from '../../layouts/Page.astro';
 .media-list {
 	display: grid;
 	gap: var(--space-100);
-	margin: 1.35rem 0 0;
+	margin: var(--space-250) 0 0;
 	padding: 0;
 	list-style: none;
 }
@@ -875,7 +875,7 @@ import Page from '../../layouts/Page.astro';
 	display: flex;
 	align-items: center;
 	gap: var(--space-125);
-	padding: 0.5rem 0.75rem;
+	padding: var(--space-100) var(--space-150);
 	border: 1px solid rgb(var(--mdui-color-outline-variant));
 	border-radius: var(--mdui-shape-corner-small);
 	font-size: var(--mdui-typescale-body-medium-size);
@@ -914,7 +914,7 @@ import Page from '../../layouts/Page.astro';
 
 /* 支持格式的折叠清单 */
 .media-formats {
-	padding: 0.4rem 0.75rem;
+	padding: var(--space-100) var(--space-150);
 }
 
 /* 折叠标题：沿用原来 summary 的强调色与字重 */
@@ -948,7 +948,7 @@ import Page from '../../layouts/Page.astro';
 }
 
 .media-formats p {
-	margin-top: 0.85rem;
+	margin-top: var(--space-175);
 	line-height: 1.7;
 }
 
@@ -956,7 +956,7 @@ import Page from '../../layouts/Page.astro';
 .media-info {
 	display: grid;
 	gap: var(--space-200);
-	margin-top: 1.35rem;
+	margin-top: var(--space-250);
 }
 
 .media-info:empty {
@@ -964,7 +964,7 @@ import Page from '../../layouts/Page.astro';
 }
 
 .media-info-card {
-	padding: 1rem 1.15rem;
+	padding: var(--space-200) var(--space-200);
 	border: 1px solid rgb(var(--mdui-color-outline-variant));
 	border-radius: var(--mdui-shape-corner-medium);
 	background-color: rgb(var(--mdui-color-surface-container-lowest));
@@ -975,7 +975,7 @@ import Page from '../../layouts/Page.astro';
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--space-100);
-	margin: 0 0 0.65rem;
+	margin: 0 0 var(--space-150);
 	color: rgb(var(--mdui-color-primary));
 	font-size: var(--mdui-typescale-title-small-size);
 	font-weight: var(--mdui-typescale-title-small-weight);
@@ -983,7 +983,7 @@ import Page from '../../layouts/Page.astro';
 }
 
 .media-info-badge {
-	padding: 0.1rem 0.5rem;
+	padding: var(--space-25) var(--space-100);
 	border-radius: var(--mdui-shape-corner-full);
 	background-color: rgb(var(--mdui-color-secondary-container));
 	color: rgb(var(--mdui-color-on-secondary-container));
@@ -995,7 +995,7 @@ import Page from '../../layouts/Page.astro';
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--space-100) var(--space-175);
-	padding: 0.2rem 0;
+	padding: var(--space-50) 0;
 	font-size: var(--mdui-typescale-body-small-size);
 	line-height: 1.6;
 }
@@ -1020,7 +1020,7 @@ import Page from '../../layouts/Page.astro';
 
 	.media-info-val {
 		flex-basis: 100%;
-		padding-left: 0.75rem;
+		padding-left: var(--space-150);
 	}
 }
 
@@ -1035,8 +1035,8 @@ import Page from '../../layouts/Page.astro';
 /* 日志区：等宽、不换行、纵向滚动 */
 .media-log {
 	max-height: 20rem;
-	margin-top: 0.85rem;
-	padding: 0.85rem;
+	margin-top: var(--space-175);
+	padding: var(--space-175);
 	overflow: auto;
 	border: 1px solid rgb(var(--mdui-color-outline-variant));
 	border-radius: var(--mdui-shape-corner-medium);

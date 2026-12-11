@@ -10,7 +10,7 @@ import Page from '../../layouts/Page.astro';
 
 	<div class="duo">
 		<div>
-			<div class="row-between" style="margin-bottom: 0.5rem">
+			<div class="row-between" style="margin-bottom: var(--space-100)">
 				<span class="block-title">HTML</span>
 				<mdui-button variant="text" id="clear">清空</mdui-button>
 			</div>
@@ -23,7 +23,7 @@ import Page from '../../layouts/Page.astro';
 			></mdui-text-field>
 		</div>
 		<div>
-			<span class="block-title" style="display: block; margin-bottom: 0.5rem">预览</span>
+			<span class="block-title" style="display: block; margin-bottom: var(--space-100)">预览</span>
 			<iframe id="out" title="预览" sandbox="allow-scripts" class="preview"></iframe>
 		</div>
 	</div>
@@ -48,7 +48,7 @@ import Page from '../../layouts/Page.astro';
 
 	function render() {
 		out.srcdoc = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<style>body{font-family:system-ui,sans-serif;padding:16px;line-height:1.7;color:#1c1b1f;margin:0}</style>
+<style>body{font-family:system-ui,sans-serif;padding:var(--space-200);line-height:1.7;color:#1c1b1f;margin:0}</style>
 </head><body>${src.value}</body></html>`;
 	}
 

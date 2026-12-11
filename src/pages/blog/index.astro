@@ -69,14 +69,14 @@ const fmt = (d: Date) =>
 
 <style is:global>
 	.post-list {
-		margin-top: 1.5rem;
+		margin-top: var(--space-300);
 		max-width: 42rem;
 	}
 
 	/* mdui-list-item 的 padding 是 0，MD3 把它交给使用者，这里补回来 */
 	.post-item {
-		padding: 0.85rem 1rem;
-		margin-bottom: 0.5rem;
+		padding: var(--space-175) var(--space-200);
+		margin-bottom: var(--space-100);
 		border-radius: var(--mdui-shape-corner-medium);
 		background: rgb(var(--mdui-color-surface-container));
 	}

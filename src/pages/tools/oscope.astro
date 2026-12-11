@@ -655,7 +655,7 @@ import Page from '../../layouts/Page.astro';
 	}
 
 	.scope-row + .scope-row {
-		margin-top: 0.9rem;
+		margin-top: var(--space-175);
 	}
 
 	/* 覆盖 .field 的 display: flex，让 [hidden] 真正生效 */
@@ -687,14 +687,14 @@ import Page from '../../layouts/Page.astro';
 	}
 
 	.scope-hint {
-		margin: 0.6rem 0 0;
+		margin: var(--space-125) 0 0;
 		min-height: 1.2em;
 		font-size: var(--mdui-typescale-body-small-size);
 		color: rgb(var(--mdui-color-outline));
 	}
 
 	.scope-screen {
-		margin-block: 1rem;
+		margin-block: var(--space-200);
 		border: 1px solid rgb(var(--mdui-color-outline-variant));
 		border-radius: var(--mdui-shape-corner-medium);
 		background-color: rgb(var(--mdui-color-surface-container-lowest));

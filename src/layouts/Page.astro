@@ -41,12 +41,12 @@ const { title, description, image, type, active, live2d = false } = Astro.props;
 			width: 100%;
 			max-width: 72rem;
 			margin-inline: auto;
-			padding: 2rem 1.25rem 2.5rem;
+			padding: var(--space-400) var(--space-250) var(--space-500);
 		}
 
 		@media (min-width: 840px) {
 			.page {
-				padding: 2.5rem 2rem 3rem;
+				padding: var(--space-500) var(--space-400) var(--space-600);
 			}
 		}
 	</style>

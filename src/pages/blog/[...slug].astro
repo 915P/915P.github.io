@@ -29,7 +29,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
 		<header class="article-head">
 			<h1 class="page-title">{post.data.title}</h1>
-			<div class="row" style="margin-top: 0.75rem; gap: var(--space-175)">
+			<div class="row" style="margin-top: var(--space-150); gap: var(--space-175)">
 				<time datetime={post.data.pubDate.toISOString()} class="text-sm muted"
 					>{fmt(post.data.pubDate)}</time
 				>
@@ -43,7 +43,7 @@ const toc = headings.filter((h) => h.depth === 2);
 			</div>
 			{
 				post.data.description && (
-					<p class="muted" style="margin-top: 0.6rem">{post.data.description}</p>
+					<p class="muted" style="margin-top: var(--space-125)">{post.data.description}</p>
 				)
 			}
 		</header>
@@ -61,7 +61,7 @@ const toc = headings.filter((h) => h.depth === 2);
 			)
 		}
 
-		<div class="prose" style="margin-top: 2rem">
+		<div class="prose" style="margin-top: var(--space-400)">
 			<Content />
 		</div>
 	</article>
@@ -69,15 +69,15 @@ const toc = headings.filter((h) => h.depth === 2);
 
 <style is:global>
 	.toc-list {
-		margin-top: 1.5rem;
+		margin-top: var(--space-300);
 		border-radius: var(--mdui-shape-corner-large);
 		background: rgb(var(--mdui-color-surface-container));
-		padding: 0.5rem 0.5rem 0.75rem;
+		padding: var(--space-100) var(--space-100) var(--space-150);
 	}
 
 	.toc-list mdui-list-item {
 		/* 同上：mdui-list-item 自身 padding 为 0 */
-		padding: 0.4rem 0.75rem;
+		padding: var(--space-100) var(--space-150);
 		border-radius: var(--mdui-shape-corner-small);
 	}
 
@@ -103,8 +103,8 @@ const toc = headings.filter((h) => h.depth === 2);
 	}
 
 	.article-head {
-		margin-top: 1.25rem;
-		padding-bottom: 1.5rem;
+		margin-top: var(--space-250);
+		padding-bottom: var(--space-300);
 		border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
 	}
 </style>

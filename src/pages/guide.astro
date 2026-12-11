@@ -488,7 +488,7 @@ import { guideTabs } from '../data/guide';
 			width: 3rem;
 			height: 3rem;
 			padding: 0;
-			border-radius: 50%;
+			border-radius: var(--mdui-shape-corner-full);
 			background: rgb(var(--mdui-color-surface-container-high));
 			transition: background-color var(--mdui-motion-duration-short2);
 		}
@@ -527,10 +527,10 @@ import { guideTabs } from '../data/guide';
 
 		.guide-search mdui-text-field::part(container) {
 			background: rgb(var(--mdui-color-surface-container-high)) !important;
-			border-radius: 999px !important;
+			border-radius: var(--mdui-shape-corner-full) !important;
 			border: none !important;
 			box-shadow: none !important;
-			padding-inline: 1.15rem !important;
+			padding-inline: var(--space-200) !important;
 		}
 
 		/* ------------------------------------------------------ 搜索引擎选择 */
@@ -546,7 +546,7 @@ import { guideTabs } from '../data/guide';
 			width: 3rem;
 			height: 3rem;
 			padding: 0;
-			border-radius: 50%;
+			border-radius: var(--mdui-shape-corner-full);
 			background: rgb(var(--mdui-color-surface-container-high));
 			transition: background-color var(--mdui-motion-duration-short2);
 		}
@@ -594,7 +594,7 @@ import { guideTabs } from '../data/guide';
 			min-width: 14rem;
 			max-width: min(100%, 20rem);
 			box-sizing: border-box;
-			padding: 0.35rem;
+			padding: var(--space-75);
 			border-radius: var(--mdui-shape-corner-medium);
 			background: rgb(var(--mdui-color-surface-container-high));
 			box-shadow: 0 0 1px rgb(var(--mdui-color-outline-variant)), 0 8px 24px rgb(0 0 0 / 0.18);
@@ -610,7 +610,7 @@ import { guideTabs } from '../data/guide';
 		/* MD3 把菜单项内边距交给使用者，这里给回常规间距 */
 		.engine-menu mdui-menu-item {
 			--mdui-comp-list-item-label-text-size: var(--mdui-typescale-body-medium-size);
-			padding: 0.5rem 0.75rem;
+			padding: var(--space-100) var(--space-150);
 			border-radius: var(--mdui-shape-corner-small);
 		}
 
@@ -620,7 +620,7 @@ import { guideTabs } from '../data/guide';
 			place-items: center;
 			width: 1.5rem;
 			height: 1.5rem;
-			margin-right: 0.75rem;
+			margin-right: var(--space-150);
 		}
 
 		.engine-menu .engine-item-icon img {
@@ -671,8 +671,8 @@ import { guideTabs } from '../data/guide';
 			align-items: center;
 			gap: var(--space-100);
 			max-width: calc(100vw - 2.5rem);
-			padding: 0.3rem 0.4rem 0.3rem 0.85rem;
-			border-radius: 999px;
+			padding: var(--space-75) var(--space-100) var(--space-75) var(--space-175);
+			border-radius: var(--mdui-shape-corner-full);
 			background: rgb(var(--mdui-color-surface-container-high));
 			box-shadow: 0 0 1px rgb(var(--mdui-color-outline-variant));
 			font-size: var(--mdui-typescale-label-small-size);
@@ -714,7 +714,7 @@ import { guideTabs } from '../data/guide';
 		.net-dot {
 			width: 0.5rem;
 			height: 0.5rem;
-			border-radius: 50%;
+			border-radius: var(--mdui-shape-corner-full);
 			background: currentColor;
 			flex: 0 0 auto;
 		}
@@ -777,7 +777,7 @@ import { guideTabs } from '../data/guide';
 		height: 2.75rem;
 		margin-top: var(--space-100);
 		border: none;
-		border-radius: 50%;
+		border-radius: var(--mdui-shape-corner-full);
 		background: rgb(var(--mdui-color-surface));
 		color: rgb(var(--mdui-color-on-surface-variant));
 		box-shadow: 0 0 1px rgb(var(--mdui-color-outline-variant));
@@ -799,7 +799,7 @@ import { guideTabs } from '../data/guide';
 		z-index: 2000;
 		display: grid;
 		min-width: 8rem;
-		padding: 0.25rem;
+		padding: var(--space-50);
 		border-radius: var(--mdui-shape-corner-medium);
 		background: rgb(var(--mdui-color-surface-container-high));
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
@@ -811,7 +811,7 @@ import { guideTabs } from '../data/guide';
 		color: rgb(var(--mdui-color-on-surface));
 		font: inherit;
 		text-align: left;
-		padding: 0.5rem 0.85rem;
+		padding: var(--space-100) var(--space-175);
 		border-radius: var(--mdui-shape-corner-small);
 		cursor: pointer;
 	}
@@ -883,7 +883,7 @@ import { guideTabs } from '../data/guide';
 			align-items: center;
 			gap: var(--space-100);
 			width: 6.5rem;
-			padding: 0.5rem 0.25rem;
+			padding: var(--space-100) var(--space-50);
 			border-radius: var(--mdui-shape-corner-medium);
 			color: inherit;
 			text-decoration: none;
@@ -918,10 +918,10 @@ import { guideTabs } from '../data/guide';
 			place-items: center;
 			width: 3.75rem;
 			height: 3.75rem;
-			border-radius: 1.1rem;
+			border-radius: var(--mdui-shape-corner-large);
 			background: rgb(var(--mdui-color-surface-container-highest));
 			overflow: hidden;
-			font-size: 1.6rem;
+			font-size: var(--mdui-typescale-headline-small-size);
 			line-height: 1;
 		}
 
@@ -949,9 +949,9 @@ import { guideTabs } from '../data/guide';
 		 * 用 currentColor，两套主题都对。
 		 */
 		.guide-tile-icon .mdui-icon {
-			font-size: 2.25rem;
-			width: 2.25rem;
-			height: 2.25rem;
+			font-size: var(--mdui-typescale-display-small-size);
+			width: var(--mdui-typescale-display-small-size);
+			height: var(--mdui-typescale-display-small-size);
 		}
 
 		/*
@@ -961,7 +961,7 @@ import { guideTabs } from '../data/guide';
 		.guide-tile-icon.is-monogram {
 			color: #fff;
 			font-weight: 600;
-			font-size: 1.5rem;
+			font-size: var(--mdui-typescale-headline-small-size);
 		}
 
 		.guide-tile-label {
@@ -988,11 +988,11 @@ import { guideTabs } from '../data/guide';
 			position: absolute;
 			top: -0.15rem;
 			right: -0.15rem;
-			padding: 0.1rem 0.35rem;
-			border-radius: 999px;
+			padding: var(--space-25) var(--space-75);
+			border-radius: var(--mdui-shape-corner-full);
 			background: rgb(var(--mdui-color-tertiary-container));
 			color: rgb(var(--mdui-color-on-tertiary-container));
-			font-size: 0.6rem;
+			font-size: var(--mdui-typescale-label-small-size);
 			line-height: 1.4;
 			white-space: nowrap;
 			pointer-events: none;
@@ -1046,7 +1046,7 @@ import { guideTabs } from '../data/guide';
 		width: min(24rem, calc(100vw - 2rem));
 		/* 左右内边距收窄：分段按钮组（4 个）需要 ~253px，
 		   mdui 默认 24px 内边距会让窄屏下的内容宽度不够，撑出横向滚动条 */
-		padding-inline: 0.75rem;
+		padding-inline: var(--space-150);
 	}
 
 	/*
@@ -1079,7 +1079,7 @@ import { guideTabs } from '../data/guide';
 		margin: 0;
 		color: rgb(var(--mdui-color-on-surface-variant));
 		font-size: var(--mdui-typescale-label-medium-size);
-		font-weight: 500;
+		font-weight: var(--mdui-typescale-label-large-weight);
 	}
 
 	/* 分段按钮组用 mdui 的 full-width（见 HTML 属性），四等分撑满整行，
@@ -1103,7 +1103,7 @@ import { guideTabs } from '../data/guide';
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 1.1rem;
+		font-size: var(--mdui-typescale-body-large-size);
 		font-weight: 600;
 		line-height: 1;
 	}
@@ -1118,14 +1118,14 @@ import { guideTabs } from '../data/guide';
 	.guide-set-dialog .set-group {
 		display: grid;
 		gap: var(--space-100);
-		margin-bottom: 1.1rem;
+		margin-bottom: var(--space-200);
 	}
 
 	.set-group-title {
 		margin: 0;
 		color: rgb(var(--mdui-color-on-surface-variant));
 		font-size: var(--mdui-typescale-label-medium-size);
-		font-weight: 500;
+		font-weight: var(--mdui-typescale-title-medium-weight);
 	}
 
 	.set-note {
@@ -1188,7 +1188,7 @@ import { guideTabs } from '../data/guide';
 		height: 2rem;
 		padding: 0;
 		border: 2px solid transparent;
-		border-radius: 50%;
+		border-radius: var(--mdui-shape-corner-full);
 		cursor: pointer;
 		box-shadow: inset 0 0 0 1px rgb(var(--mdui-color-outline-variant));
 		transition: transform var(--mdui-motion-duration-short2);
@@ -1261,7 +1261,7 @@ import { guideTabs } from '../data/guide';
 	}
 
 	.set-danger {
-		padding-top: 0.4rem;
+		padding-top: var(--space-100);
 		border-top: 1px solid rgb(var(--mdui-color-outline-variant));
 	}
 
@@ -1276,7 +1276,7 @@ import { guideTabs } from '../data/guide';
 
 	.guide-io-detail {
 		max-width: 32rem;
-		margin-bottom: 0.75rem;
+		margin-bottom: var(--space-150);
 		line-height: 1.6;
 		white-space: pre-wrap;
 		word-break: break-word;

@@ -262,14 +262,14 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 		display: block;
 		/* 上下 0.75rem —— 删掉两个 <mdui-divider> 后靠这里提供分区间距
 		   （相邻两块合计约 1.8rem，M3 弹窗分区的常见量级） */
-		padding: 0.75rem 0.25rem;
+		padding: var(--space-150) var(--space-50);
 		min-width: 15rem;
 	}
 
 	.theme-sec-title {
 		font-size: var(--mdui-typescale-label-medium-size);
 		color: rgb(var(--mdui-color-on-surface-variant));
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-100);
 	}
 
 	/* 色板 */
@@ -285,7 +285,7 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 		display: grid;
 		place-items: center;
 		aspect-ratio: 1;
-		border-radius: 50%;
+		border-radius: var(--mdui-shape-corner-full);
 		cursor: pointer;
 		background-color: var(--sw);
 		/* 逗号令牌带 alpha 必须用 rgba()：rgb(121,116,126 / 0.25) 非法，描边会整条丢失，
@@ -302,7 +302,7 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 		content: '';
 		width: 0.55rem;
 		height: 0.55rem;
-		border-radius: 50%;
+		border-radius: var(--mdui-shape-corner-full);
 		background-color: #fff;
 		/* 用 shadow 令牌而非手写黑：值相同（shadow light/dark 都是 0,0,0），
 		   但走令牌统一写法。白色标记不能换令牌 —— 它要叠在任意颜色的色板上，
@@ -315,8 +315,8 @@ import { THEME_MODES, THEME_COLORS } from '../data/theme';
 		display: flex;
 		align-items: center;
 		gap: var(--space-100);
-		margin-top: 0.6rem;
-		padding: 0.35rem 0.6rem;
+		margin-top: var(--space-125);
+		padding: var(--space-75) var(--space-125);
 		border-radius: var(--mdui-shape-corner-medium);
 		cursor: pointer;
 		font-size: var(--mdui-typescale-body-medium-size);

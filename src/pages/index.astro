@@ -31,15 +31,15 @@ const fmt = (d: Date) =>
 		<div class="hero-text">
 			<h1 class="page-title text-balance">欢迎来到这里</h1>
 			<p class="page-lead">折腾笔记、小工具与一些没用的实验。</p>
-			<div class="row" style="margin-top: 1.25rem">
+			<div class="row" style="margin-top: var(--space-250)">
 				<mdui-button variant="filled" href="/tools/">看看有什么</mdui-button>
 				<mdui-button variant="outlined" href="/blog/">读博客</mdui-button>
 			</div>
 		</div>
 	</section>
 
-	<section style="margin-top: 3.5rem">
-		<div class="row-between" style="margin-bottom: 1rem">
+	<section style="margin-top: var(--space-700)">
+		<div class="row-between" style="margin-bottom: var(--space-200)">
 			<h2 class="section-title">常用</h2>
 			<a href="/tools/" class="more-link">全部
 				<mdui-icon-arrow-back class="flip"></mdui-icon-arrow-back>
@@ -53,8 +53,8 @@ const fmt = (d: Date) =>
 
 	{
 		posts.length > 0 && (
-			<section style="margin-top: 3.5rem">
-				<h2 class="section-title" style="margin-bottom: 1rem">最新文章</h2>
+			<section style="margin-top: var(--space-700)">
+				<h2 class="section-title" style="margin-bottom: var(--space-200)">最新文章</h2>
 				<div class="stack-sm">
 					{posts.map((p) => (
 						<a href={`/blog/${p.id}/`} class="post-row">
@@ -76,13 +76,13 @@ const fmt = (d: Date) =>
 		)
 	}
 
-	<section class="panel" style="margin-top: 3.5rem">
+	<section class="panel" style="margin-top: var(--space-700)">
 		<h2 class="section-title">关于本站</h2>
 		<ul class="about-list">
 			<li>不出售友链、不出租二级目录、不接下载器和捆绑类广告。</li>
 			<li>所有工具均在浏览器本地运行，输入内容不会离开你的设备。</li>
 		</ul>
-		<div class="row" style="margin-top: 1rem">
+		<div class="row" style="margin-top: var(--space-200)">
 			<a
 				href="https://github.com/915P/915P.github.io"
 				class="more-link"
@@ -162,7 +162,7 @@ const fmt = (d: Date) =>
 		display: flex;
 		align-items: center;
 		gap: var(--space-200);
-		padding: 0.9rem 1.1rem;
+		padding: var(--space-175) var(--space-200);
 		border-radius: var(--mdui-shape-corner-medium);
 		background-color: rgb(var(--mdui-color-surface-container-low));
 		text-decoration: none;
@@ -185,7 +185,7 @@ const fmt = (d: Date) =>
 	}
 
 	.about-list {
-		margin: 0.6rem 0 0;
+		margin: var(--space-125) 0 0;
 		padding-left: 1.2em;
 		list-style: disc;
 		font-size: var(--mdui-typescale-body-medium-size);
@@ -212,7 +212,7 @@ const fmt = (d: Date) =>
 	.trace-wrap {
 		max-height: 55vh;
 		overflow: auto;
-		padding-right: 0.25rem;
+		padding-right: var(--space-50);
 	}
 
 	.trace-table {
@@ -223,10 +223,11 @@ const fmt = (d: Date) =>
 
 	.trace-table th,
 	.trace-table td {
-		padding: 0.4rem 0.2rem;
+		/* 照官方 .mdui-table：14/16dp。原 8/4dp 水平只有 4px，文字贴边 */
+		padding: var(--space-175) var(--space-200);
 		text-align: left;
 		vertical-align: top;
-		border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
+		border-bottom: 1px solid rgb(var(--mdui-color-surface-variant));
 	}
 
 	.trace-table tr:last-child th,
@@ -237,7 +238,7 @@ const fmt = (d: Date) =>
 	/* 左列字段名弱化，右列值等宽并允许折行（UA 那种长串） */
 	.trace-table th {
 		width: 7.5rem;
-		font-weight: 500;
+		font-weight: var(--mdui-typescale-title-medium-weight);
 		color: rgb(var(--mdui-color-on-surface-variant));
 	}
 

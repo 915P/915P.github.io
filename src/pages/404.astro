@@ -10,8 +10,8 @@ import Page from '../layouts/Page.astro';
 		<h1
 			class="mono"
 			style="
-				font-size: 4rem;
-				font-weight: var(--mdui-typescale-display-large-weight);
+				font-size: var(--mdui-typescale-display-large-size);
+				font-weight: var(--site-heading-weight);
 				line-height: 1;
 				color: rgb(var(--mdui-color-primary));
 				margin: 0;
@@ -23,7 +23,7 @@ import Page from '../layouts/Page.astro';
 		<p class="muted" style="max-width: 24rem; text-align: center">
 			你要找的页面可能已被移动、重命名，或从未存在过。
 		</p>
-		<div class="btn-row" style="margin-top: 0.75rem">
+		<div class="btn-row" style="margin-top: var(--space-150)">
 			<mdui-button variant="filled" href="/">回到首页</mdui-button>
 			<mdui-button variant="outlined" href="/tools/">看看工具</mdui-button>
 		</div>

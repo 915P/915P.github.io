@@ -40,13 +40,13 @@ step="0.1"
 <p class="text-sm">BMI</p>
 <p id="val" class="result-value mono"></p>
 <p id="cat" class="block-title" style="margin-top: var(--space-75)"></p>
-<p id="ideal" class="text-sm" style="margin-top: 0.5rem; opacity: 0.85"></p>
+<p id="ideal" class="text-sm" style="margin-top: var(--space-100); opacity: 0.85"></p>
 <p id="advice" class="text-xs" style="margin-top: var(--space-100); opacity: 0.85"></p>
 </div>
 </div>
 
-<section class="panel" style="margin-top: 1.25rem">
-<div class="row-between" style="align-items: baseline; margin-bottom: 0.6rem">
+<section class="panel" style="margin-top: var(--space-250)">
+<div class="row-between" style="align-items: baseline; margin-bottom: var(--space-125)">
 <h2 class="block-title">成人 BMI 范围标准</h2>
 <span class="text-xs faint">中国现行标准</span>
 </div>
@@ -70,7 +70,7 @@ step="0.1"
 </tbody>
 </table>
 </div>
-<p class="text-xs faint" style="margin-top: 0.7rem">
+<p class="text-xs faint" style="margin-top: var(--space-150)">
 依据中国成人超重和肥胖症预防控制指南、WS/T 428-2013 与《成人肥胖食养指南（2024 年版）》：
 BMI &lt; 18.5 为偏瘦，18.5–23.9 为正常，24.0–27.9 为超重，≥ 28.0 为肥胖。
 </p>
@@ -92,16 +92,18 @@ font-size: var(--mdui-typescale-body-medium-size);
 
 .bmi-table th,
 .bmi-table td {
-padding: 0.55rem 0.65rem;
+/* 照官方 .mdui-table：.875rem 1rem = 14/16dp（原 8/12dp 偏紧） */
+padding: var(--space-175) var(--space-200);
 text-align: left;
-border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
+border-bottom: 1px solid rgb(var(--mdui-color-surface-variant));
 white-space: nowrap;
 }
 
 .bmi-table th {
+background-color: rgb(var(--mdui-color-surface-container));
 color: rgb(var(--mdui-color-on-surface-variant));
 font-size: var(--mdui-typescale-label-large-size);
-font-weight: 500;
+font-weight: var(--mdui-typescale-title-medium-weight);
 }
 
 .bmi-table tr.is-current {

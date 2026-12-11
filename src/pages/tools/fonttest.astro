@@ -52,13 +52,13 @@ const weightNames: Record<number, string> = {
 		<mdui-switch id="showW" checked>显示字重数值</mdui-switch>
 	</div>
 
-	<section style="margin-top: 2.5rem">
+	<section style="margin-top: var(--space-500)">
 		<h2 class="section-title">一、字体族 × 字重</h2>
-		<p class="muted" style="margin-top: var(--space-100); font-size: 0.875rem">
+		<p class="muted" style="margin-top: var(--space-100); font-size: var(--mdui-typescale-body-medium-size)">
 			同一段文字在不同字体族、不同字重下的实际表现。若某两个字重看起来完全相同，说明该字体没有提供独立的字重文件。
 		</p>
 
-		<mdui-tabs id="tabs" value={families[0].key} variant="primary" full-width style="margin-top: 1rem">
+		<mdui-tabs id="tabs" value={families[0].key} variant="primary" full-width style="margin-top: var(--space-200)">
 			{
 				families.map((f) => (
 					<mdui-tab value={f.key}>
@@ -70,14 +70,14 @@ const weightNames: Record<number, string> = {
 		{
 			families.map((f) => (
 				<mdui-tab-panel slot="panel" value={f.key}>
-						<h3 class="block-title muted" style="margin-bottom: 0.6rem">
+						<h3 class="block-title muted" style="margin-bottom: var(--space-125)">
 							正常 · {f.label}
 						</h3>
 						<div class="stack-xs" style={f.stack ? `font-family:${f.stack}` : ''}>
 							{weights.map((w) => (
 								<div class="sample-row">
 									<span class="sample-w">{w}</span>
-									<span style={`font-weight:${w};font-size:1.3rem`}>
+									<span style={`font-weight:${w};font-size:var(--mdui-typescale-title-large-size)`}>
 										这是一个示例 ABCDEFG abcdefg 012345 常用字
 									</span>
 								</div>
@@ -86,7 +86,7 @@ const weightNames: Record<number, string> = {
 
 						<h3
 							class="block-title muted"
-							style="margin-top: 1.75rem; margin-bottom: 0.6rem"
+							style="margin-top: var(--space-400); margin-bottom: var(--space-125)"
 						>
 							倾斜 · {f.label}
 						</h3>
@@ -94,7 +94,7 @@ const weightNames: Record<number, string> = {
 							{weights.map((w) => (
 								<div class="sample-row">
 									<span class="sample-w">{w}</span>
-									<span style={`font-weight:${w};font-style:italic;font-size:1.3rem`}>
+									<span style={`font-weight:${w};font-style:italic;font-size:var(--mdui-typescale-title-large-size)`}>
 										这是一个示例 ABCDEFG abcdefg 012345 常用字
 									</span>
 								</div>
@@ -105,7 +105,7 @@ const weightNames: Record<number, string> = {
 		}
 		</mdui-tabs>
 
-		<mdui-collapse class="media-collapse" style="margin-top: 2rem">
+		<mdui-collapse class="media-collapse" style="margin-top: var(--space-400)">
 			<mdui-collapse-item header="常用字重映射">
 			<div class="weight-map">
 				{
@@ -117,7 +117,7 @@ const weightNames: Record<number, string> = {
 					))
 				}
 			</div>
-			<p class="text-xs faint" style="margin-top: 0.75rem">
+			<p class="text-xs faint" style="margin-top: var(--space-150)">
 				字重名称参考
 				<a
 					href="https://developer.mozilla.org/en-US/docs/Web/CSS/font-weight"
@@ -129,19 +129,19 @@ const weightNames: Record<number, string> = {
 		</mdui-collapse>
 	</section>
 
-	<section style="margin-top: 3rem">
+	<section style="margin-top: var(--space-600)">
 		<h2 class="section-title">二、Unicode 符号覆盖</h2>
-		<p class="muted" style="margin-top: var(--space-100); font-size: 0.875rem">
+		<p class="muted" style="margin-top: var(--space-100); font-size: var(--mdui-typescale-body-medium-size)">
 			共 {blocks.length} 组符号。显示为方框（豆腐块）说明当前字体缺少该字形。
 		</p>
 
-		<div class="stack" style="margin-top: 1.25rem; gap: var(--space-175)">
+		<div class="stack" style="margin-top: var(--space-250); gap: var(--space-175)">
 			{
 				blocks.map((b) => (
 					<div class="panel">
 						<h3 class="block-title">{b.name}</h3>
 						<p class="symbol-line">{b.symbols}</p>
-						<p class="text-xs faint" style="margin-top: 0.5rem">
+						<p class="text-xs faint" style="margin-top: var(--space-100)">
 							{countChars(b.symbols)} 个字符
 						</p>
 					</div>
@@ -150,21 +150,21 @@ const weightNames: Record<number, string> = {
 		</div>
 	</section>
 
-	<section style="margin-top: 3rem">
+	<section style="margin-top: var(--space-600)">
 		<h2 class="section-title">三、中文编码与扩展区覆盖</h2>
-		<p class="muted" style="margin-top: var(--space-100); font-size: 0.875rem">
+		<p class="muted" style="margin-top: var(--space-100); font-size: var(--mdui-typescale-body-medium-size)">
 			共 {encBlocks.length} 组、{encTotal} 个字符。GB2312 / GBK /
 			GB18030-2000 是中文编码实际会遇到的字符集，CJK 各扩展区则是 Unicode
 			补充汉字的分布范围 —— 两者都是「装了字体却不一定有字形」的高发区。
 		</p>
 
-		<div class="stack" style="margin-top: 1.25rem; gap: var(--space-175)">
+		<div class="stack" style="margin-top: var(--space-250); gap: var(--space-175)">
 			{
 				encBlocks.map((b) => (
 					<div class="panel">
 						<h3 class="block-title">{b.name}</h3>
 						<p class="symbol-line">{b.symbols}</p>
-						<p class="text-xs faint" style="margin-top: 0.5rem">
+						<p class="text-xs faint" style="margin-top: var(--space-100)">
 							{countChars(b.symbols)} 个字符
 						</p>
 					</div>

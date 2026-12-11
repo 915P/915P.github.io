@@ -33,7 +33,7 @@ import { ENCODINGS } from '../../lib/hanzi-encoding';
 	</div>
 
 	<div class="panel" id="resultPanel" hidden>
-		<div class="row-between" style="align-items: baseline; margin-bottom: 0.8rem">
+		<div class="row-between" style="align-items: baseline; margin-bottom: var(--space-175)">
 			<h2 class="block-title">编码结果</h2>
 			<span class="text-xs faint" id="charCount"></span>
 		</div>
@@ -72,7 +72,7 @@ import { ENCODINGS } from '../../lib/hanzi-encoding';
 
 	<div class="panel">
 		<h2 class="block-title">由字节反查汉字</h2>
-		<div class="row" style="gap: var(--space-125); flex-wrap: wrap; margin-bottom: 0.6rem">
+		<div class="row" style="gap: var(--space-125); flex-wrap: wrap; margin-bottom: var(--space-125)">
 			<mdui-segmented-button-group id="revSrc" selects="single" value="hex">
 				<mdui-segmented-button value="hex">十六进制</mdui-segmented-button>
 				<mdui-segmented-button value="octal">八进制</mdui-segmented-button>
@@ -89,7 +89,7 @@ import { ENCODINGS } from '../../lib/hanzi-encoding';
 				spellcheck="false"
 			></mdui-text-field>
 		</label>
-		<div class="row" style="gap: var(--space-125); flex-wrap: wrap; align-items: center; margin-top: 0.8rem">
+		<div class="row" style="gap: var(--space-125); flex-wrap: wrap; align-items: center; margin-top: var(--space-175)">
 			<div class="field" style="flex: 1 1 12rem; min-width: 10rem">
 				<span class="field-label">按此编码解码</span>
 				<mdui-select id="revEnc" value="gb2312">
@@ -118,14 +118,16 @@ import { ENCODINGS } from '../../lib/hanzi-encoding';
 
 	.data-table th,
 	.data-table td {
-		padding: 0.6rem 0.7rem;
+		/* 照官方 .mdui-table：14/16dp（原 10/12dp） */
+		padding: var(--space-175) var(--space-200);
 		text-align: left;
 		white-space: nowrap;
-		border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
+		border-bottom: 1px solid rgb(var(--mdui-color-surface-variant));
 	}
 
 	.data-table th {
-		font-weight: 500;
+		background-color: rgb(var(--mdui-color-surface-container));
+		font-weight: var(--mdui-typescale-title-medium-weight);
 		color: rgb(var(--mdui-color-on-surface-variant));
 		font-size: var(--mdui-typescale-label-large-size);
 	}
@@ -159,7 +161,7 @@ import { ENCODINGS } from '../../lib/hanzi-encoding';
 	/* 二进制按字节分组显示 */
 	.byte {
 		display: inline-block;
-		margin-right: 0.5rem;
+		margin-right: var(--space-100);
 	}
 
 	.unsupported {
@@ -167,8 +169,8 @@ import { ENCODINGS } from '../../lib/hanzi-encoding';
 	}
 
 	.rev-out {
-		margin-top: 1rem;
-		padding: 0.9rem 1rem;
+		margin-top: var(--space-200);
+		padding: var(--space-175) var(--space-200);
 		border-radius: var(--mdui-shape-corner-medium);
 		background-color: rgb(var(--mdui-color-surface-container-high));
 	}

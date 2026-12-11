@@ -56,12 +56,12 @@ active="tools"
 ></mdui-text-field>
 </label>
 
-<div class="row" style="gap: var(--space-125); flex-wrap: wrap; align-items: center; margin-top: 0.8rem">
+<div class="row" style="gap: var(--space-125); flex-wrap: wrap; align-items: center; margin-top: var(--space-175)">
 <mdui-button variant="filled" id="go">开始计算</mdui-button>
 <mdui-button variant="outlined" id="clear">清空</mdui-button>
 </div>
 
-<div class="row" style="gap: var(--space-100); flex-wrap: wrap; margin-top: 0.9rem">
+<div class="row" style="gap: var(--space-100); flex-wrap: wrap; margin-top: var(--space-175)">
 <span class="text-xs faint" style="align-self: center">试试：</span>
 {EXAMPLES.map((e) => (
 <mdui-chip class="example-chip" variant="suggestion" data-expr={e}>{e}</mdui-chip>
@@ -69,14 +69,14 @@ active="tools"
 </div>
 </div>
 
-<div id="resultPanel" class="result-panel hidden" style="margin-top: 1rem" aria-live="polite">
+<div id="resultPanel" class="result-panel hidden" style="margin-top: var(--space-200)" aria-live="polite">
 <p class="text-sm">结果</p>
 <p id="result" class="result-value"></p>
 <p id="error" class="text-sm" style="color: rgb(var(--mdui-color-error)); margin-top: var(--space-100)"></p>
 </div>
 
-<section id="stackPanel" class="panel" style="margin-top: 1.25rem">
-<div class="row-between stack-only" style="align-items: baseline; margin-bottom: 0.6rem">
+<section id="stackPanel" class="panel" style="margin-top: var(--space-250)">
+<div class="row-between stack-only" style="align-items: baseline; margin-bottom: var(--space-125)">
 <h2 class="block-title">双栈演示</h2>
 <span class="text-xs faint" id="stepLabel"></span>
 </div>
@@ -109,7 +109,7 @@ active="tools"
 
 <div id="stepAction" class="stack-action stack-only" aria-live="polite"></div>
 
-<div class="row stack-only" style="gap: var(--space-100); flex-wrap: wrap; margin-top: 0.9rem">
+<div class="row stack-only" style="gap: var(--space-100); flex-wrap: wrap; margin-top: var(--space-175)">
 <mdui-button variant="outlined" id="prevStep">上一步</mdui-button>
 <mdui-button variant="filled" id="playStep">▶ 自动演示</mdui-button>
 <mdui-button variant="outlined" id="nextStep">下一步</mdui-button>
@@ -117,8 +117,8 @@ active="tools"
 </div>
 </section>
 
-<section id="stepsPanel" class="panel" style="margin-top: 1.25rem" hidden>
-<div class="row-between" style="align-items: baseline; margin-bottom: 0.6rem">
+<section id="stepsPanel" class="panel" style="margin-top: var(--space-250)" hidden>
+<div class="row-between" style="align-items: baseline; margin-bottom: var(--space-125)">
 <h2 class="block-title">逐步记录</h2>
 <span class="text-xs faint" id="stepCount"></span>
 </div>
@@ -196,8 +196,8 @@ active="tools"
 
 <style>
 .syntax-help {
-	margin-top: 1.25rem;
-	padding: 0.7rem 0.9rem;
+	margin-top: var(--space-250);
+	padding: var(--space-150) var(--space-175);
 	border: 1px solid rgb(var(--mdui-color-outline-variant));
 	border-radius: var(--mdui-shape-corner-medium);
 	background-color: rgb(var(--mdui-color-surface-container-low));
@@ -206,7 +206,7 @@ active="tools"
 .syntax-help mdui-collapse-item::part(header) {
 	cursor: pointer;
 	font-weight: var(--mdui-typescale-label-large-weight);
-	font-size: 0.875rem;
+	font-size: var(--mdui-typescale-label-large-size);
 	color: rgb(var(--mdui-color-primary));
 	list-style-position: inside;
 }
@@ -216,8 +216,8 @@ active="tools"
 	/* 类别名一列、内容一列，窄屏自动塌成单列 */
 	grid-template-columns: max-content 1fr;
 	gap: var(--space-100) var(--space-175);
-	margin: 0.7rem 0 0;
-	font-size: 0.8125rem;
+	margin: var(--space-150) 0 0;
+	font-size: var(--mdui-typescale-body-medium-size);
 	line-height: 1.7;
 }
 
@@ -232,20 +232,20 @@ active="tools"
 }
 
 .syntax-help .rules {
-	margin-top: 0.7rem;
-	padding-top: 0.6rem;
+	margin-top: var(--space-150);
+	padding-top: var(--space-125);
 	border-top: 1px dashed rgb(var(--mdui-color-outline-variant));
-	font-size: 0.8125rem;
+	font-size: var(--mdui-typescale-body-medium-size);
 	line-height: 1.7;
 	color: rgb(var(--mdui-color-on-surface-variant));
 }
 
 .syntax-help .rules p {
-	margin: 0 0 0.3rem;
+	margin: 0 0 var(--space-75);
 }
 
 .syntax-help code {
-	font-size: 0.8125rem;
+	font-size: var(--mdui-typescale-body-medium-size);
 }
 
 @media (max-width: 599px) {
@@ -255,7 +255,7 @@ active="tools"
 	}
 
 	.syntax-help dd {
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-100);
 	}
 }
 </style>
@@ -279,7 +279,7 @@ display: grid;
 /* 操作数栈 · 运算符栈 · 变量 并排；变量列略宽以容下名称+数值两个输入框 */
 grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(15rem, 1.3fr);
 gap: var(--space-200);
-margin-top: 0.5rem;
+margin-top: var(--space-100);
 align-items: start;
 }
 
@@ -288,7 +288,7 @@ min-width: 0;
 }
 
 .stack-title {
-margin: 0 0 0.4rem;
+margin: 0 0 var(--space-100);
 font-size: var(--mdui-typescale-label-large-size);
 color: rgb(var(--mdui-color-on-surface-variant));
 }
@@ -299,14 +299,14 @@ flex-direction: column;
 justify-content: flex-end;
 gap: var(--space-75);
 min-height: 12rem;
-padding: 0.5rem;
+padding: var(--space-100);
 border: 1px solid rgb(var(--mdui-color-outline-variant));
 border-radius: var(--mdui-shape-corner-medium);
 background-color: rgb(var(--mdui-color-surface-container-lowest));
 }
 
 .stack-item {
-padding: 0.35rem 0.55rem;
+padding: var(--space-75) var(--space-100);
 border-radius: var(--mdui-shape-corner-small);
 background-color: rgb(var(--mdui-color-primary-container));
 color: rgb(var(--mdui-color-on-primary-container));
@@ -327,8 +327,8 @@ text-align: center;
 }
 
 .stack-action {
-margin-top: 0.8rem;
-padding: 0.6rem 0.8rem;
+margin-top: var(--space-175);
+padding: var(--space-125) var(--space-175);
 border-radius: var(--mdui-shape-corner-medium);
 background-color: rgb(var(--mdui-color-surface-container-low));
 font-size: var(--mdui-typescale-body-medium-size);
@@ -347,10 +347,11 @@ font-size: var(--mdui-typescale-body-medium-size);
 
 .stack-table th,
 .stack-table td {
-padding: 0.55rem 0.7rem;
+/* 照官方 .mdui-table：14/16dp（原 8/12dp） */
+padding: var(--space-175) var(--space-200);
 text-align: left;
 vertical-align: top;
-border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
+border-bottom: 1px solid rgb(var(--mdui-color-surface-variant));
 }
 
 .stack-table th {
@@ -359,7 +360,7 @@ top: 0;
 z-index: 1;
 background-color: rgb(var(--mdui-color-surface-container));
 color: rgb(var(--mdui-color-on-surface-variant));
-font-weight: 500;
+font-weight: var(--mdui-typescale-title-medium-weight);
 }
 
 .stack-table td:nth-child(3),
@@ -401,7 +402,7 @@ margin-top: var(--space-100);
 }
 
 .var-hint {
-margin: 0.5rem 0 0;
+margin: var(--space-100) 0 0;
 	line-height: 1.5;
 }
 
@@ -414,9 +415,9 @@ align-items: center;
 }
 
 .var-empty {
-font-size: 0.8125rem;
+font-size: var(--mdui-typescale-body-medium-size);
 color: rgb(var(--mdui-color-on-surface-variant));
-padding: 0.35rem 0;
+padding: var(--space-75) 0;
 }
 
 .example-chip {
